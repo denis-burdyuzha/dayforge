@@ -860,6 +860,10 @@ export type Database = {
     };
     Functions: {
       _are_friends: { Args: { p_a: string; p_b: string }; Returns: boolean };
+      _assert_date_editable: {
+        Args: { p_character_id: string; p_date: string; p_now?: string };
+        Returns: undefined;
+      };
       _check_character_name: { Args: { p_name: string }; Returns: string };
       _check_quest_fields: {
         Args: { p_duration_minutes: number; p_title: string };

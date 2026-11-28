@@ -49,3 +49,17 @@ export async function asAnon<T>(db: PGlite, sql: string, params: unknown[] = [])
     return tx.query<T>(sql, params);
   });
 }
+
+/**
+ * Turns the «today / yesterday only» rule (_assert_date_editable, migration 20261130120000) into a no-op for tests
+ * written around fixed dates (2026-11-20 …): their subject is XP, snapshots, limits — not the date rule, which
+ * editable_dates.test.ts checks against the real function.
+ */
+export async function allowAnyEditableDate(db: PGlite): Promise<void> {
+  await db.exec(`
+    create or replace function public._assert_date_editable(
+      p_character_id uuid, p_date date, p_now timestamptz default now())
+    returns void language plpgsql as $$ begin return; end; $$;
+    revoke all on function public._assert_date_editable(uuid, date, timestamptz) from public, anon, authenticated;
+  `);
+}

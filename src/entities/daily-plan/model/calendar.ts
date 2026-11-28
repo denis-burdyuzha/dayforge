@@ -3,7 +3,7 @@
  * line, error texts of the quest RPCs. The hour range and the overlap columns come from layoutTimeline.
  */
 import { getLocalDateString, parseLocalDate } from "@/shared/lib/localDate";
-import { addDays } from "@/shared/lib/userDay";
+import { addDays, DATE_NOT_EDITABLE_MESSAGE } from "@/shared/lib/userDay";
 
 import { toHHMM } from "./aiDayPlan";
 
@@ -84,6 +84,7 @@ export function questErrorMessage(error: unknown): string {
   if (/INVALID_TITLE/.test(raw)) return "Название — от 1 до 120 символов.";
   if (/SKILL_NOT_FOUND/.test(raw)) return "Навык не найден — выбери другой.";
   if (/QUEST_NOT_FOUND/.test(raw)) return "Квест не найден — возможно, его уже удалили.";
+  if (/DATE_NOT_EDITABLE/.test(raw)) return `${DATE_NOT_EDITABLE_MESSAGE}.`;
   if (/INVALID_DATE/.test(raw)) return "Укажи дату.";
   if (/Failed to fetch|NetworkError|network/i.test(raw))
     return "Нет связи с сервером — изменения не сохранены.";

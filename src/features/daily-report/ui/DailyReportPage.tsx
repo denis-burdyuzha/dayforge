@@ -12,7 +12,12 @@ import type { ApplyDayReportResult } from "@/entities/daily-report/model/aiDayRe
 import type { DayCompletionResult } from "@/entities/daily-report/model/dailyReportTypes";
 import { useUserToday } from "@/entities/profile/model/useProfile";
 import { supabase } from "@/shared/api/supabase/client";
-import { getUserDayRangeIso } from "@/shared/lib/userDay";
+import {
+  DATE_NOT_EDITABLE_MESSAGE,
+  getUserDayDate,
+  getUserDayRangeIso,
+  isDateEditable,
+} from "@/shared/lib/userDay";
 import { EmptyState } from "@/shared/ui/EmptyState/ui/EmptyState";
 import { LevelUp } from "@/shared/ui/LevelUp/ui/LevelUp";
 import { Loading } from "@/shared/ui/Loading/ui/Loading";
@@ -201,7 +206,7 @@ export function DailyReportPage() {
       const charBefore = await characterRepository.getCurrentCharacter(userId!);
       await finishDay(text, charBefore?.level ?? 1);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Ошибка завершения дня");
+      setError(errorText(err, "Ошибка завершения дня"));
     } finally {
       setSubmitting(false);
     }
@@ -247,6 +252,18 @@ export function DailyReportPage() {
       onApplied={handleApplied}
       onCompleteWithoutParsing={(text) => void handleCompleteWithoutParsing(text)}
       completingWithoutParsing={submitting}
+      // the page's date can go stale if it stays open past the day boundary
+      lockedReason={
+        isDateEditable(reportDate, getUserDayDate(new Date(), dayStartTime))
+          ? null
+          : DATE_NOT_EDITABLE_MESSAGE
+      }
     />
   );
+}
+
+/** Error text of the day finish: DATE_NOT_EDITABLE → the readable rule, otherwise the message */
+function errorText(err: unknown, fallback: string): string {
+  if (!(err instanceof Error)) return fallback;
+  return err.message.includes("DATE_NOT_EDITABLE") ? DATE_NOT_EDITABLE_MESSAGE : err.message;
 }

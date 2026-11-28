@@ -26,7 +26,7 @@ import {
 import { QuestUndoBar } from "@/features/quest-completion/ui/QuestUndoBar";
 import type { QuestCompletionResult } from "@/shared/api/supabase/rpcTypes";
 import { dayLabel } from "@/shared/lib/dayLabel";
-import { addDays } from "@/shared/lib/userDay";
+import { addDays, DATE_NOT_EDITABLE_MESSAGE, isDateEditable } from "@/shared/lib/userDay";
 import { ErrorState } from "@/shared/ui/ErrorState/ui/ErrorState";
 import { LevelUp } from "@/shared/ui/LevelUp/ui/LevelUp";
 import { Loading } from "@/shared/ui/Loading/ui/Loading";
@@ -348,6 +348,9 @@ export function CalendarPage() {
         onSave={(input) => void save(input)}
         onDelete={() => void remove()}
         onComplete={complete}
+        completeLockedReason={
+          draft?.id && !isDateEditable(draft.date, today) ? DATE_NOT_EDITABLE_MESSAGE : null
+        }
       />
 
       <QuestUndoBar pending={completion.pending} onUndoLast={completion.undoLast} />

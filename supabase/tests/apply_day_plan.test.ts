@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import type { PGlite } from "@electric-sql/pglite";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { asUser, createTestDb } from "./pglite/db";
+import { allowAnyEditableDate, asUser, createTestDb } from "./pglite/db";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const USER_A = "11111111-1111-1111-1111-111111111111";
@@ -79,12 +79,15 @@ async function count(sql: string, params: unknown[] = []) {
 beforeEach(async () => {
   db = await createTestDb();
   await db.exec(readFileSync(path.join(here, "pglite/seed.sql"), "utf8"));
+  await allowAnyEditableDate(db);
   await db.exec(
     `update public.character_skills set aliases = array['англ', 'English'] where id = '${SKILL_EN}'`,
   );
 }, 60_000);
 
-describe("apply_day_plan", () => {
+// PGlite runs in WASM on the main thread: these tests take 3–12 s when the whole suite runs in parallel, above
+// vitest's 5 s default — under load the timeout timer sometimes won (the rare failure of the full run).
+describe("apply_day_plan", { timeout: 30_000 }, () => {
   it("creates pending ai_plan quests in time order with hours = duration/60; repeat = stored result", async () => {
     const parseId = await newParse();
     const items = [
@@ -379,7 +382,7 @@ describe("apply_day_plan", () => {
   });
 });
 
-describe("apply_day_plan — plan date and the next day", () => {
+describe("apply_day_plan — plan date and the next day", { timeout: 30_000 }, () => {
   const NEXT = "2026-11-21";
 
   it("items go to their dates; the next day's plan is created; planned_at = scheduled_at", async () => {

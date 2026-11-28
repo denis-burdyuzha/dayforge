@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { createTestDb } from "./pglite/db";
+import { allowAnyEditableDate, createTestDb } from "./pglite/db";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -13,6 +13,7 @@ describe("apply_day_report (SQL checks)", () => {
   it("idempotency, 16h day limit, skill dedup by alias, foreign data, grants", async () => {
     const db = await createTestDb();
     await db.exec(readFileSync(path.join(here, "pglite/seed.sql"), "utf8"));
+    await allowAnyEditableDate(db);
     await expect(
       db.exec(readFileSync(path.join(here, "apply_day_report.sql"), "utf8")),
     ).resolves.toBeDefined();

@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import type { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { asAnon, asUser, createTestDb } from "./pglite/db";
+import { allowAnyEditableDate, asAnon, asUser, createTestDb } from "./pglite/db";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const USER_A = "11111111-1111-1111-1111-111111111111";
@@ -48,6 +48,7 @@ const pause = () => new Promise((r) => setTimeout(r, 5)); // now() differs betwe
 beforeAll(async () => {
   db = await createTestDb();
   await db.exec(readFileSync(path.join(here, "pglite/seed.sql"), "utf8"));
+  await allowAnyEditableDate(db);
 }, 60_000);
 
 describe("direct writes of game tables are rejected", () => {

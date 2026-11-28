@@ -20,6 +20,17 @@ export function addDays(date: string, n: number): string {
   return getLocalDateString(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
 }
 
+/** Shown when a date is outside «today / yesterday» (server error DATE_NOT_EDITABLE) */
+export const DATE_NOT_EDITABLE_MESSAGE = "Отчёт и отметки доступны только за сегодня и вчера";
+
+/**
+ * Report and quest completion are allowed only for the user's today and yesterday — the same rule as the server's
+ * _assert_date_editable (planning is not restricted).
+ */
+export function isDateEditable(date: string, today: string): boolean {
+  return date === today || date === addDays(today, -1);
+}
+
 /** The user's day date of the moment `now`: the local date, or the previous one before `dayStartTime` */
 export function getUserDayDate(
   now: Date = new Date(),

@@ -555,3 +555,10 @@ $label-width: 48px;
   border-radius: var(--radius-lg);
   border-color: var(--color-danger, #ef4444);
 }
+
+.lockedHint {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-warning);
+  text-align: center;
+}

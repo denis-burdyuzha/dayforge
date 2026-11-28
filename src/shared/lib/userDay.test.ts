@@ -6,6 +6,7 @@ import {
   defaultPlanTarget,
   getUserDayDate,
   getUserDayRangeIso,
+  isDateEditable,
   isInUserDay,
 } from "./userDay";
 
@@ -76,5 +77,16 @@ describe("defaultPlanTarget", () => {
     expect(defaultPlanTarget(at("2026-11-27T18:00:00"), "04:00")).toBe("tomorrow");
     expect(defaultPlanTarget(at("2026-11-27T12:00:00"), "04:00")).toBe("today");
     expect(defaultPlanTarget(at("2026-11-27T00:30:00"), "00:00")).toBe("today");
+  });
+});
+
+describe("isDateEditable (server: _assert_date_editable)", () => {
+  it("today and yesterday only", () => {
+    expect(isDateEditable("2026-11-30", "2026-11-30")).toBe(true);
+    expect(isDateEditable("2026-11-29", "2026-11-30")).toBe(true);
+    expect(isDateEditable("2026-11-28", "2026-11-30")).toBe(false);
+    expect(isDateEditable("2026-12-01", "2026-11-30")).toBe(false);
+    // across a month boundary
+    expect(isDateEditable("2026-11-30", "2026-12-01")).toBe(true);
   });
 });

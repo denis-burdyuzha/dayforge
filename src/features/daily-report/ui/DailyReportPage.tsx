@@ -11,7 +11,10 @@ import { dailyReportRepository } from "@/entities/daily-report/api/dailyReportRe
 import type { ApplyDayReportResult } from "@/entities/daily-report/model/aiDayReport";
 import type { DayCompletionResult } from "@/entities/daily-report/model/dailyReportTypes";
 import { useUserToday } from "@/entities/profile/model/useProfile";
+import { rewardsOf, useRewardQueue } from "@/features/rewards/model/useRewardQueue";
+import { RewardOverlay } from "@/features/rewards/ui/RewardOverlay";
 import { supabase } from "@/shared/api/supabase/client";
+import type { QuestCompletionResult } from "@/shared/api/supabase/rpcTypes";
 import {
   DATE_NOT_EDITABLE_MESSAGE,
   getUserDayDate,
@@ -19,7 +22,6 @@ import {
   isDateEditable,
 } from "@/shared/lib/userDay";
 import { EmptyState } from "@/shared/ui/EmptyState/ui/EmptyState";
-import { LevelUp } from "@/shared/ui/LevelUp/ui/LevelUp";
 import { Loading } from "@/shared/ui/Loading/ui/Loading";
 
 import { AiDayReport } from "./AiDayReport";
@@ -48,9 +50,8 @@ export function DailyReportPage() {
   // the user's day (by the profile's day boundary): the night before it still reports the previous day
   const { today: reportDate, dayStartTime, ready: dayReady } = useUserToday(userId);
 
-  // LevelUp overlay
-  const [showLevelUp, setShowLevelUp] = useState(false);
-  const [levelUpLevel, setLevelUpLevel] = useState(1);
+  // LevelUp, then relics one by one
+  const rewards = useRewardQueue();
 
   // Load character + check if today'"'"'s report already done
   useEffect(() => {
@@ -165,7 +166,12 @@ export function DailyReportPage() {
   }, [userId, dayReady, reportDate, dayStartTime]);
 
   /** Saves the report text and shows the day result (the existing flow after quests were credited) */
-  async function finishDay(text: string, levelBefore: number, levelAfter?: number) {
+  async function finishDay(
+    text: string,
+    levelBefore: number,
+    levelAfter?: number,
+    newRelics?: QuestCompletionResult["newRelics"],
+  ) {
     if (!characterId) return;
     const result = await dailyReportRepository.completeDay(
       characterId,
@@ -187,15 +193,12 @@ export function DailyReportPage() {
         queryKey: ["character", characterId, "character-skills"],
       });
     }
-    if (didLevelUp) {
-      setLevelUpLevel(newLevel);
-      setShowLevelUp(true);
-    }
+    rewards.push(rewardsOf({ oldLevel: levelBefore, newLevel, newRelics: newRelics ?? [] }));
   }
 
   /** AI flow: apply_day_report already credited XP — save the text and show the result */
   async function handleApplied(result: ApplyDayReportResult, text: string) {
-    await finishDay(text, result.oldLevel, result.newLevel);
+    await finishDay(text, result.oldLevel, result.newLevel, result.newRelics);
   }
 
   /** Old flow: complete the day without parsing (quests were marked on the plan page) */
@@ -237,7 +240,7 @@ export function DailyReportPage() {
   if (freshResult) {
     return (
       <>
-        {showLevelUp && <LevelUp level={levelUpLevel} onComplete={() => setShowLevelUp(false)} />}
+        <RewardOverlay reward={rewards.current} onNext={rewards.next} />
         <DayCompletionView result={freshResult} isFresh />
       </>
     );

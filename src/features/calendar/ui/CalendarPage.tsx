@@ -24,11 +24,12 @@ import {
   useDeferredQuestCompletion,
 } from "@/features/quest-completion/model/useDeferredQuestCompletion";
 import { QuestUndoBar } from "@/features/quest-completion/ui/QuestUndoBar";
+import { rewardsOf, useRewardQueue } from "@/features/rewards/model/useRewardQueue";
+import { RewardOverlay } from "@/features/rewards/ui/RewardOverlay";
 import type { QuestCompletionResult } from "@/shared/api/supabase/rpcTypes";
 import { dayLabel } from "@/shared/lib/dayLabel";
 import { addDays, DATE_NOT_EDITABLE_MESSAGE, isDateEditable } from "@/shared/lib/userDay";
 import { ErrorState } from "@/shared/ui/ErrorState/ui/ErrorState";
-import { LevelUp } from "@/shared/ui/LevelUp/ui/LevelUp";
 import { Loading } from "@/shared/ui/Loading/ui/Loading";
 
 import styles from "./Calendar.module.scss";
@@ -86,7 +87,7 @@ export function CalendarPage() {
   const [busy, setBusy] = useState(false);
   const [sheetError, setSheetError] = useState<string | null>(null);
   const [toast, setToast] = useState<{ id: number; text: string; error: boolean } | null>(null);
-  const [levelUp, setLevelUp] = useState<number | null>(null);
+  const rewards = useRewardQueue();
 
   function showToast(text: string, error = false) {
     const id = Date.now();
@@ -103,13 +104,13 @@ export function CalendarPage() {
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["calendar", characterId] });
 
-  /** complete_quest answered (after the undo window): XP toast, LevelUp, caches */
+  /** complete_quest answered (after the undo window): XP toast, LevelUp + relics, caches */
   function handleCompleted(_quest: CompletingQuest, result: QuestCompletionResult) {
     let text = result.xpAwarded > 0 ? `+${result.xpAwarded} XP` : "Выполнено ✓";
     if (result.attributeGained > 0) text += ` · +${result.attributeGained} к хар.`;
     if (result.skillXpGained > 0) text += ` · +${result.skillXpGained} к навыку`;
     showToast(text);
-    if (result.newLevel > result.oldLevel) setLevelUp(result.newLevel);
+    rewards.push(rewardsOf(result));
     void refresh();
     if (userId) void queryClient.invalidateQueries({ queryKey: characterQueryKey(userId) });
     void queryClient.invalidateQueries({ queryKey: ["character", characterId] });
@@ -355,7 +356,7 @@ export function CalendarPage() {
 
       <QuestUndoBar pending={completion.pending} onUndoLast={completion.undoLast} />
 
-      {levelUp !== null && <LevelUp level={levelUp} onComplete={() => setLevelUp(null)} />}
+      <RewardOverlay reward={rewards.current} onNext={rewards.next} />
 
       {toast && (
         <div

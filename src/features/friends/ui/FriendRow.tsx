@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 
 import { characterClasses } from "@/entities/character/model/classes";
 import { ModularAvatar } from "@/entities/character/ui/ModularAvatar";
+import { RelicRow } from "@/entities/character/ui/Relic";
 import { StreakBadge } from "@/entities/character/ui/Streak";
 
 import type { FriendCard } from "../model/friendTypes";
@@ -25,10 +26,13 @@ export function FriendRow({ friend }: { friend: FriendCard }) {
             </span>
             <StreakBadge value={friend.streak} active={friend.todayDone} />
           </div>
-          <p className={styles.rowMeta}>
-            {charClass ? `${charClass.name} · ` : ""}ур. {friend.level}
-            {title ? ` · ${title.rank} · ${title.name}` : ""}
-          </p>
+          <div className={styles.rowMetaLine}>
+            <p className={styles.rowMeta}>
+              {charClass ? `${charClass.name} · ` : ""}ур. {friend.level}
+              {title ? ` · ${title.rank} · ${title.name}` : ""}
+            </p>
+            <RelicRow relics={friend.relics} size={24} compact className={styles.rowRelics} />
+          </div>
           <p
             className={[styles.rowSummary, friend.summary ? "" : styles.muted].join(" ")}
             data-testid="friend-summary"

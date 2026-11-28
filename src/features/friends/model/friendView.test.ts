@@ -24,6 +24,7 @@ const card: FriendCard = {
   streak: 4,
   todayDone: true,
   summary: null,
+  relics: [],
 };
 
 describe("summaryLine", () => {

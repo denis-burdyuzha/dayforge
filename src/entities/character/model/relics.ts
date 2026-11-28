@@ -122,3 +122,34 @@ export function mapRelicProgress(raw: unknown): SkillRelicProgress[] {
     };
   });
 }
+
+/** «Реликвия II · Английский · 63 ч · до золота 87 ч» (IV — «Высшая ступень») */
+export function relicTooltip(r: Relic): string {
+  const parts = [`Реликвия ${romanTier(r.tier)}`, r.skillName];
+  if (r.hours != null) {
+    parts.push(formatRelicHours(r.hours));
+    const progress = relicProgressText(r.hours, r.tier);
+    parts.push(r.tier === 4 ? progress : progress[0]!.toLowerCase() + progress.slice(1));
+  } else if (r.tier === 4) {
+    parts.push("Высшая ступень");
+  }
+  return parts.join(" · ");
+}
+
+/** The character's top relics: the highest tier per skill, tier desc then hours desc, at most 3 (= _top_relics) */
+export function topRelics(progress: readonly SkillRelicProgress[], limit = 3): Relic[] {
+  return progress
+    .filter((p): p is SkillRelicProgress & { currentTier: 1 | 2 | 3 | 4 } => p.currentTier > 0)
+    .sort(
+      (a, b) => b.currentTier - a.currentTier || b.hours - a.hours || a.name.localeCompare(b.name),
+    )
+    .slice(0, limit)
+    .map((p) => ({
+      skillId: p.skillId,
+      skillName: p.name,
+      icon: p.icon,
+      primaryAttribute: p.primaryAttribute,
+      tier: p.currentTier,
+      hours: p.hours,
+    }));
+}

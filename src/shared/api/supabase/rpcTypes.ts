@@ -9,4 +9,15 @@ export interface QuestCompletionResult {
   attributeGained: number;
   skillXpGained: number;
   skillLevel: number;
+  /** relics granted by this credit (RPC key new_relics; mapped by entities/character/model/relics) */
+  newRelics?: readonly NewRelicPayload[];
+}
+
+/** One relic of new_relics as the server sends it */
+export interface NewRelicPayload {
+  skill_id: string;
+  skill_name: string;
+  icon: string | null;
+  primary_attribute: string | null;
+  tier: number;
 }

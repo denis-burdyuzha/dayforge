@@ -1,3 +1,4 @@
+import { mapRelics, type Relic } from "@/entities/character/model/relics";
 import { mapStreak, type StreakDay } from "@/entities/character/model/streakTypes";
 import type { CharacterClassId } from "@/entities/character/model/types";
 
@@ -31,6 +32,8 @@ export interface FriendCard {
   todayDone: boolean;
   /** null — the friend hides the day summary */
   summary: DaySummary | null;
+  /** up to 3 top relics (the highest tier per skill) */
+  relics: Relic[];
 }
 
 /** A friend's profile: the card + longest streak, the week row, the last 7 days (null when hidden) */
@@ -111,6 +114,7 @@ export function mapFriendCard(raw: unknown): FriendCard {
     streak: Number(r.streak ?? 0),
     todayDone: r.today_done === true,
     summary: mapDaySummary(r.summary),
+    relics: mapRelics(r.relics),
   };
 }
 

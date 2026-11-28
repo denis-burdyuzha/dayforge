@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { characterClasses } from "@/entities/character/model/classes";
 import { AttributeRuneRing } from "@/entities/character/ui/AttributeRuneRing";
 import { ModularAvatar } from "@/entities/character/ui/ModularAvatar";
+import { RelicRow } from "@/entities/character/ui/Relic";
 import { SkillTitlePlate } from "@/entities/character/ui/SkillBadge";
 import { StreakBadge, StreakWeek } from "@/entities/character/ui/Streak";
 import { useNotifications } from "@/shared/lib/notifications/context";
@@ -106,6 +107,7 @@ export function FriendProfilePage() {
         <AttributeRuneRing attributes={params.attributeValues} size={RING_SIZE} showAspectSigil>
           <ModularAvatar params={params} size={150} />
         </AttributeRuneRing>
+        <RelicRow relics={friend.relics} size={36} />
         <h1 className={styles.heroName} data-testid="friend-profile-name">
           {friend.name}
         </h1>

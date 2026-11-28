@@ -12,11 +12,14 @@ import {
   xpWithinCurrentLevel,
 } from "@/entities/character/model/characterTypes";
 import { characterClasses } from "@/entities/character/model/classes";
+import { topRelics } from "@/entities/character/model/relics";
 import { pickTitleSkill, toSkillView } from "@/entities/character/model/skillPresentation";
 import { useCharacterData } from "@/entities/character/model/useCharacterData";
+import { useMyRelics } from "@/entities/character/model/useRelics";
 import { useStreak } from "@/entities/character/model/useStreak";
 import { AttributeRune, AttributeRuneRing } from "@/entities/character/ui/AttributeRuneRing";
 import { ModularAvatar } from "@/entities/character/ui/ModularAvatar";
+import { RelicRow } from "@/entities/character/ui/Relic";
 import { SkillCard, SkillTitlePlate } from "@/entities/character/ui/SkillBadge";
 import { StreakBadge, StreakWeek } from "@/entities/character/ui/Streak";
 import { isInUserDay } from "@/shared/lib/userDay";
@@ -194,6 +197,7 @@ const HomePage = () => {
     error,
   } = useCharacterData(userId);
   const { data: streak } = useStreak(userId);
+  const { data: relicProgress } = useMyRelics(userId);
 
   if (isLoading) {
     return (
@@ -252,6 +256,10 @@ const HomePage = () => {
   // Skills: presentation (rank, icon, form) + the title skill shown under the avatar
   const skillViews = characterSkills.map((skill) => toSkillView(skill, attributes));
   const titleSkill = pickTitleSkill(skillViews);
+  const relicOf = (skillId: string) => {
+    const p = relicProgress?.find((r) => r.skillId === skillId);
+    return p ? { tier: p.currentTier, hours: p.hours } : undefined;
+  };
 
   return (
     <div className={styles.page}>
@@ -283,6 +291,8 @@ const HomePage = () => {
               </div>
             </AttributeRuneRing>
           </div>
+
+          {relicProgress && <RelicRow relics={topRelics(relicProgress)} size={36} />}
 
           <h1 className={styles.heroName} data-testid="hero-name">
             {character.name}
@@ -366,6 +376,7 @@ const HomePage = () => {
                 key={skill.id}
                 skill={skill}
                 attributeValues={avatarParams.attributeValues}
+                relic={relicOf(skill.id)}
               />
             ))}
           </div>

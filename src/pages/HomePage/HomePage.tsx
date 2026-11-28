@@ -1,4 +1,6 @@
+import { Share2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 
 import { useAppState } from "@/entities/auth/model/useAppState";
 import {
@@ -274,6 +276,16 @@ const HomePage = () => {
           <div className={styles.heroBgOrb1} style={{ background: accentColor }} />
           <div className={styles.heroBgOrb2} style={{ background: accentColor }} />
         </div>
+
+        <Link
+          to="/app/showcase"
+          className={styles.shareButton}
+          aria-label="Поделиться персонажем"
+          data-testid="open-showcase"
+        >
+          <Share2 size={18} aria-hidden="true" />
+          <span>Поделиться</span>
+        </Link>
 
         <div className={styles.heroContent}>
           {/* Modular Vector Avatar */}

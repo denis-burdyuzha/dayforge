@@ -778,6 +778,45 @@ export type Database = {
           },
         ];
       };
+      skill_relics: {
+        Row: {
+          character_id: string;
+          earned_at: string;
+          earned_date: string;
+          skill_id: string;
+          tier: number;
+        };
+        Insert: {
+          character_id: string;
+          earned_at?: string;
+          earned_date: string;
+          skill_id: string;
+          tier: number;
+        };
+        Update: {
+          character_id?: string;
+          earned_at?: string;
+          earned_date?: string;
+          skill_id?: string;
+          tier?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "skill_relics_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "skill_relics_skill_id_fkey";
+            columns: ["skill_id"];
+            isOneToOne: false;
+            referencedRelation: "character_skills";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       skills: {
         Row: {
           code: string;
@@ -890,6 +929,10 @@ export type Database = {
         }[];
       };
       _friend_card: { Args: { p_user_id: string }; Returns: Json };
+      _grant_relics: {
+        Args: { p_character_id: string; p_date: string; p_skill_id: string };
+        Returns: Json;
+      };
       _new_friend_code: { Args: never; Returns: string };
       _normalize_name_for_ban: { Args: { p_text: string }; Returns: string };
       _normalize_skill_name: { Args: { p_name: string }; Returns: string };
@@ -897,6 +940,8 @@ export type Database = {
         Args: { p_character_id: string; p_skill_id: string };
         Returns: string;
       };
+      _relic_threshold: { Args: { p_tier: number }; Returns: number };
+      _relic_tier_for_hours: { Args: { p_hours: number }; Returns: number };
       _resolve_event_skill: {
         Args: { p_character_id: string; p_invalid_code: string; p_skill: Json };
         Returns: {
@@ -914,6 +959,7 @@ export type Database = {
         Args: { p_character_id: string; p_now?: string };
         Returns: Json;
       };
+      _top_relics: { Args: { p_character_id: string }; Returns: Json };
       _upsert_character_snapshot: {
         Args: { p_character_id: string; p_date: string };
         Returns: undefined;

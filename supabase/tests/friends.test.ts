@@ -22,6 +22,7 @@ const CARD_KEYS = [
   "class",
   "level",
   "name",
+  "relics",
   "streak",
   "summary",
   "tier",

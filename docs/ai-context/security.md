@@ -19,6 +19,7 @@ Edge Functions пишут через `service_role` — не затронуты.
 | quests                                         | SELECT своих                                                                                                                      | —      | `create_quest`, `update_quest`, `delete_quest`, `apply_day_plan`; завершение — `complete_quest`, `apply_day_report` |
 | daily_reports                                  | SELECT своих                                                                                                                      | —      | `save_daily_report`; триггер после `apply_day_report`                                                               |
 | friendships                                    | SELECT строк, где ты одна из сторон                                                                                               | —      | `add_friend_by_code`, `remove_friend`                                                                               |
+| skill_relics                                   | SELECT своих                                                                                                                      | —      | ядро начислений (`_grant_relics`)                                                                                   |
 | banned_words                                   | —                                                                                                                                 | —      | миграции                                                                                                            |
 | xp_transactions                                | SELECT своих                                                                                                                      | —      | ядро начислений                                                                                                     |
 | day_report_parses, day_plan_parses             | SELECT своих                                                                                                                      | —      | Edge Functions (service_role)                                                                                       |
@@ -45,6 +46,7 @@ anon сохраняет SELECT на справочниках на будущее
 | `add_friend_by_code`, `remove_friend`, `regenerate_friend_code`, `get_my_friend_code`        | только свои пары и свой код; лимиты 100 друзей / 20 добавлений в сутки                                                                                                                                                         |
 | `get_friends()`, `get_friend_profile(p_friend_user_id)`                                      | только друзья (`NOT_FRIENDS`); отбирают поля сами — без текстов отчётов, планов и названий квестов; сводка null, если друг её скрыл                                                                                            |
 | `get_invite_preview(p_code)` — **также anon**                                                | только `{ name, class }` владельца кода или null                                                                                                                                                                               |
+| `get_my_relics()`                                                                            | свои навыки и реликвии (STABLE, без блокировок)                                                                                                                                                                                |
 | `complete_quest`, `apply_day_report`, `apply_day_plan`, `complete_onboarding`                | XP/уровни от клиента не принимают                                                                                                                                                                                              |
 
 Чужой квест во всех RPC → `QUEST_NOT_FOUND` (существование не раскрывается). Будущее правило лиги считает по
@@ -66,6 +68,15 @@ anon сохраняет SELECT на справочниках на будущее
   → `42501 permission denied for table characters` (уровень остался 1); update атрибутов, insert `xp_transactions`,
   insert `daily_plans`, update `profiles.username` — 42501; update `display_name` — ок; RPC create/delete_quest — ок;
   anon update/select `characters` — 42501, select `attribute_definitions` — ок.
+
+## Изменения 28.11.2026 (fix/editable-dates, feature/relics-and-showcase)
+
+- `save_daily_report`, `apply_day_report`, `complete_quest` принимают только пользовательские «сегодня» и «вчера»
+  (`_assert_date_editable`, внутренняя) — серию нельзя удлинить задним числом. Живая база: отчёт за сегодня — ок, за
+  позавчера — `DATE_NOT_EDITABLE`.
+- `skill_relics`: RLS чтение своих, клиенту только SELECT; пишет ядро начислений. Живая база: прямой insert →
+  `42501 permission denied for table skill_relics`; anon `get_my_relics` — отказ; внутренние `_grant_relics`,
+  `_top_relics`, `_relic_tier_for_hours`, `_relic_threshold` клиентам не исполнимы (PGlite-тест).
 
 ## Изменения 28.11.2026 (feature/friends-and-streak)
 

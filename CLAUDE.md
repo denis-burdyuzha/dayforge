@@ -95,6 +95,8 @@ solution-style с `"files": []`). Все прошлые отчёты «tsc ✅ 0
 `quest_counts_for_league` (по `scheduled_at`, пока не используется) — 27.11.2026.
 Социальный слой (28.11.2026, `social.md`): имя с бан-листом, серия с недельной заморозкой, друзья по коду/ссылке
 `/invite/:code`; данные друзей — только RPC, отбирающие поля (`features/friends`).
+Реликвии навыков и витрина `/app/showcase` с картинкой 1080×1920 (28.11.2026, `relics-and-showcase.md`); отчёт и
+отметки — только за сегодня и вчера (`DATE_NOT_EDITABLE`).
 AI-разбор отчёта и AI-план дня (26.11.2026). Следующий шаг — экспорт плана во внешние календари через фид-подписку.
 Supabase CLI: Docker не запускать; удалённый проект — `npx supabase db push` (linked), типы — `gen types --linked`.
 
@@ -135,6 +137,7 @@ Supabase CLI: Docker не запускать; удалённый проект �
 - [ai-day-plan.md](docs/ai-context/ai-day-plan.md) — AI-план дня: схема, лимиты, коды, таймлайн, eval.
 - [adding-creature.md](docs/ai-context/adding-creature.md) — добавить/обновить зверя: SVG, разметка aspectAccent, сборка.
 - [social.md](docs/ai-context/social.md) — имя, серия, друзья, приглашение: правила, RPC, ограничения.
+- [relics-and-showcase.md](docs/ai-context/relics-and-showcase.md) — реликвии, даты отчёта, витрина и картинка.
 - [security.md](docs/ai-context/security.md) — доступ к данным: что клиент может, RPC записи, проверки.
 - [progress.md](docs/ai-context/progress.md) — что сделано, текущий статус, открытые задачи, расхождения, результат сборки.
 

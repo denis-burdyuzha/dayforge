@@ -17,6 +17,7 @@ const KNOWN_CODES: readonly DayReportErrorCode[] = [
   "SKILL_NOT_FOUND",
   "QUEST_NOT_FOUND",
   "PARSE_NOT_FOUND",
+  "DATE_NOT_EDITABLE",
 ];
 
 /** functions.invoke error → DayReportError (HTTP body is `{ error: { code, message } }`) */

@@ -23,6 +23,8 @@ interface QuestEditSheetProps {
   onSave: (input: QuestUpdateInput) => void;
   onDelete: () => void;
   onComplete: () => void;
+  /** non-null → «Выполнено» is disabled and this hint is shown (date outside today / yesterday) */
+  completeLockedReason?: string | null;
 }
 
 /**
@@ -56,6 +58,7 @@ function QuestForm({
   onSave,
   onDelete,
   onComplete,
+  completeLockedReason = null,
 }: QuestEditSheetProps & { draft: QuestDraft }) {
   const ids = {
     title: useId(),
@@ -197,11 +200,21 @@ function QuestForm({
               variant="secondary"
               fullWidth
               onClick={onComplete}
-              disabled={busy}
+              disabled={busy || completeLockedReason !== null}
+              aria-describedby={completeLockedReason ? "sheet-complete-locked" : undefined}
               data-testid="sheet-complete"
             >
               ✓ Выполнено
             </Button>
+            {completeLockedReason && (
+              <p
+                id="sheet-complete-locked"
+                className={styles.lockedHint}
+                data-testid="sheet-complete-locked"
+              >
+                {completeLockedReason}
+              </p>
+            )}
             <Button
               type="button"
               variant="danger"

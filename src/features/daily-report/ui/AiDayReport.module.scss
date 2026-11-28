@@ -301,3 +301,10 @@
   color: var(--color-text-secondary);
   text-align: center;
 }
+
+.lockedHint {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-warning);
+  text-align: center;
+}

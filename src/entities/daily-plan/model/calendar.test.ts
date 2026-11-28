@@ -72,6 +72,7 @@ describe("calendar model", () => {
   it("error messages of the quest RPCs", () => {
     expect(questErrorMessage(new Error("QUEST_COMPLETED"))).toMatch(/только название/);
     expect(questErrorMessage(new Error("INVALID_DURATION"))).toMatch(/от 5 до 480/);
+    expect(questErrorMessage(new Error("DATE_NOT_EDITABLE"))).toMatch(/только за сегодня и вчера/);
     expect(questErrorMessage(new Error("TypeError: Failed to fetch"))).toMatch(/Нет связи/);
     expect(questErrorMessage("x")).toMatch(/Не удалось/);
   });

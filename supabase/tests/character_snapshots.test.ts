@@ -16,7 +16,7 @@ import {
   getAspect,
 } from "../../src/entities/character/model/aspect";
 import { assetTierForLevel } from "../../src/entities/character/ui/ModularAvatar/tierFx";
-import { asUser, createTestDb } from "./pglite/db";
+import { allowAnyEditableDate, asUser, createTestDb } from "./pglite/db";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const USER_A = "11111111-1111-1111-1111-111111111111";
@@ -80,6 +80,7 @@ const complete = (questId: string) =>
 beforeAll(async () => {
   db = await createTestDb();
   await db.exec(readFileSync(path.join(here, "pglite/seed.sql"), "utf8"));
+  await allowAnyEditableDate(db);
 }, 60_000);
 
 describe("character snapshots", () => {

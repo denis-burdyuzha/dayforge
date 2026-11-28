@@ -7,6 +7,7 @@ import {
   type DayReportError,
   estimateCharacterXp,
 } from "@/entities/daily-report/model/aiDayReport";
+import { DATE_NOT_EDITABLE_MESSAGE } from "@/shared/lib/userDay";
 import { Button } from "@/shared/ui/Button/ui/Button";
 import { Loading } from "@/shared/ui/Loading/ui/Loading";
 
@@ -23,6 +24,8 @@ interface AiDayReportProps {
   /** the old flow: save the text without AI parsing */
   onCompleteWithoutParsing: (text: string) => void;
   completingWithoutParsing: boolean;
+  /** the report date is outside «today / yesterday»: buttons are disabled and this hint is shown */
+  lockedReason?: string | null;
 }
 
 const MANUAL_PATH = "/app/plan";
@@ -69,6 +72,11 @@ function ErrorBanner({
       onRetry = null;
       break;
     }
+    case "DATE_NOT_EDITABLE":
+      title = DATE_NOT_EDITABLE_MESSAGE;
+      text = null;
+      onRetry = null;
+      break;
     case "INVALID_INPUT":
       title = "Проверь текст";
       text = error.message;
@@ -109,7 +117,9 @@ export function AiDayReport({
   onApplied,
   onCompleteWithoutParsing,
   completingWithoutParsing,
+  lockedReason = null,
 }: AiDayReportProps) {
+  const locked = lockedReason !== null;
   const flow = useAiDayReport({ reportDate, onApplied });
 
   if (flow.phase === "parsing") {
@@ -158,7 +168,7 @@ export function AiDayReport({
             fullWidth
             size="lg"
             onClick={() => void flow.parse()}
-            disabled={!flow.canParse}
+            disabled={!flow.canParse || locked}
             data-testid="parse-day-btn"
           >
             ✦ Разобрать день
@@ -171,11 +181,16 @@ export function AiDayReport({
               type="button"
               className={styles.linkButton}
               onClick={() => onCompleteWithoutParsing(flow.text.trim())}
-              disabled={completingWithoutParsing}
+              disabled={completingWithoutParsing || locked}
             >
               {completingWithoutParsing ? "Завершаем день…" : "Завершить день без разбора"}
             </button>
           </div>
+          {locked && (
+            <p className={styles.lockedHint} data-testid="report-locked">
+              {lockedReason}
+            </p>
+          )}
         </div>
       </div>
     );
@@ -235,11 +250,16 @@ export function AiDayReport({
           fullWidth
           size="lg"
           onClick={() => void flow.confirm()}
-          disabled={!flow.canConfirm || flow.enabledCount === 0 || applying}
+          disabled={!flow.canConfirm || flow.enabledCount === 0 || applying || locked}
           data-testid="confirm-day-btn"
         >
           {applying ? "Начисляю…" : "Подтвердить"}
         </Button>
+        {locked && (
+          <p className={styles.lockedHint} data-testid="report-locked">
+            {lockedReason}
+          </p>
+        )}
         <button
           type="button"
           className={styles.linkButton}

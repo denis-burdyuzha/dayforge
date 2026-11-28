@@ -74,6 +74,7 @@ export type DayReportErrorCode =
   | "SKILL_NOT_FOUND"
   | "QUEST_NOT_FOUND"
   | "PARSE_NOT_FOUND"
+  | "DATE_NOT_EDITABLE"
   | "NETWORK"
   | "UNKNOWN";
 

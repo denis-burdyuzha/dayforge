@@ -25,7 +25,13 @@ import { QuestUndoBar } from "@/features/quest-completion/ui/QuestUndoBar";
 import type { QuestCompletionResult } from "@/shared/api/supabase/rpcTypes";
 import { dayLabel } from "@/shared/lib/dayLabel";
 import { parseLocalDate } from "@/shared/lib/localDate";
-import { addDays, defaultPlanTarget, type PlanTarget } from "@/shared/lib/userDay";
+import {
+  addDays,
+  DATE_NOT_EDITABLE_MESSAGE,
+  defaultPlanTarget,
+  isDateEditable,
+  type PlanTarget,
+} from "@/shared/lib/userDay";
 import { Card } from "@/shared/ui/Card/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState/ui/EmptyState";
 import { LevelUp } from "@/shared/ui/LevelUp/ui/LevelUp";
@@ -521,6 +527,11 @@ export function DailyPlanPage() {
   });
 
   function handleCompleteQuest(quest: Quest) {
+    // tomorrow's (or an old) plan: the server would answer DATE_NOT_EDITABLE after the undo window
+    if (!isDateEditable(planDate, today)) {
+      pushToast(DATE_NOT_EDITABLE_MESSAGE);
+      return;
+    }
     completion.complete({ id: quest.id, title: quest.title });
   }
 

@@ -78,4 +78,15 @@ describe("resend on the next start", () => {
     expect(answered.sort()).toEqual(["done", "gone"]);
     expect(readPending(s).map((e) => e.id)).toEqual(["offline"]);
   });
+
+  it("DATE_NOT_EDITABLE (the day of the quest is past «yesterday» now) drops the entry", async () => {
+    const s = memory();
+    addPending({ id: "stale", title: "S", at: 0 }, s);
+    const send = vi.fn(async (_id: string): Promise<{ xpAwarded: number }> => {
+      throw new Error("DATE_NOT_EDITABLE");
+    });
+    const answered = await resendStalePending(send, { now: 60_000, storage: s });
+    expect(answered).toEqual(["stale"]);
+    expect(readPending(s)).toEqual([]);
+  });
 });

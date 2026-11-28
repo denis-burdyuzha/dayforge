@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import type { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { asUser, createTestDb } from "./pglite/db";
+import { allowAnyEditableDate, asUser, createTestDb } from "./pglite/db";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const USER_A = "11111111-1111-1111-1111-111111111111";
@@ -21,6 +21,7 @@ let db: PGlite;
 beforeAll(async () => {
   db = await createTestDb();
   await db.exec(readFileSync(path.join(here, "pglite/seed.sql"), "utf8"));
+  await allowAnyEditableDate(db);
 }, 60_000);
 
 describe("complete_quest", () => {

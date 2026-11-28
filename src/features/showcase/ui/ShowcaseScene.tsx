@@ -25,6 +25,10 @@ export interface ShowcaseSceneProps {
   relicSize: number;
   /** the share image: a still frame (no turning, floating, motion) */
   still?: boolean;
+  /** long titles wrap (the share image) */
+  wrapTitle?: boolean;
+  /** name font size, px (default — the stylesheet's) */
+  nameSize?: number;
   onAvatarClick?: () => void;
 }
 
@@ -40,6 +44,8 @@ export function ShowcaseScene({
   ringSize,
   relicSize,
   still = false,
+  wrapTitle = false,
+  nameSize,
   onAvatarClick,
 }: ShowcaseSceneProps) {
   const appear = (visible: boolean, delay = 0) =>
@@ -97,11 +103,15 @@ export function ShowcaseScene({
       )}
 
       <motion.div className={styles.text} {...appear(frame.text)}>
-        <h1 className={styles.name} data-testid="showcase-name">
+        <h1
+          className={styles.name}
+          style={nameSize ? { fontSize: nameSize } : undefined}
+          data-testid="showcase-name"
+        >
           {name}
         </h1>
         {className && <p className={styles.className}>{className}</p>}
-        <SkillTitlePlate skill={titleSkill} className={styles.title} />
+        <SkillTitlePlate skill={titleSkill} className={styles.title} wrap={wrapTitle} />
         <p className={styles.stats} data-testid="showcase-stats">
           {stats.join(" · ")}
         </p>

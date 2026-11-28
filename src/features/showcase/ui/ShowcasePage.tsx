@@ -1,6 +1,6 @@
 import { useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { useAppState } from "@/entities/auth/model/useAppState";
@@ -12,12 +12,15 @@ import { pickTitleSkill, toSkillView } from "@/entities/character/model/skillPre
 import { useCharacterData } from "@/entities/character/model/useCharacterData";
 import { useMyRelics } from "@/entities/character/model/useRelics";
 import { useStreak } from "@/entities/character/model/useStreak";
+import { useNotifications } from "@/shared/lib/notifications/context";
 import { Button } from "@/shared/ui/Button/ui/Button";
 import { LoadingScreen } from "@/shared/ui/LoadingScreen/LoadingScreen";
 
+import { renderShareImage, shareFileName, shareOrDownload } from "../model/shareImage";
 import { showcaseBackground } from "../model/showcaseBackground";
 import { showcaseStats } from "../model/showcaseStats";
 import { useShowcaseTimeline } from "../model/useShowcaseTimeline";
+import { ShareCard } from "./ShareCard";
 import styles from "./Showcase.module.scss";
 import { ShowcaseScene } from "./ShowcaseScene";
 
@@ -32,12 +35,42 @@ export function ShowcasePage() {
   const reduce = useReducedMotion() ?? false;
   const [runKey, setRunKey] = useState(0);
   const frame = useShowcaseTimeline(runKey, reduce);
+  const { notify } = useNotifications();
+  // the share card is mounted only while the image is prepared
+  const [preparing, setPreparing] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const characterName = character?.name ?? "";
+
+  useEffect(() => {
+    if (!preparing) return;
+    let cancelled = false;
+    const node = cardRef.current;
+    (async () => {
+      try {
+        if (!node) throw new Error("NO_NODE");
+        const blob = await renderShareImage(node);
+        if (cancelled) return;
+        const result = await shareOrDownload(blob, shareFileName(characterName));
+        if (result === "downloaded") notify("Картинка сохранена", "success");
+      } catch {
+        if (!cancelled) notify("Не удалось подготовить картинку", "error");
+      } finally {
+        if (!cancelled) setPreparing(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [preparing, characterName, notify]);
 
   if (isLoading || !character) return <LoadingScreen />;
 
   const avatarParams = computeAvatarParams(character, attributes, characterSkills);
   const aspect = getAspect(avatarParams.attributeValues);
   const charClass = characterClasses.find((c) => c.id === character.class);
+  const aspectColor = aspect ? ATTRIBUTE_COLORS[aspect] : null;
+  const relics = relicProgress ? topRelics(relicProgress) : [];
+  const classLabel = charClass ? `${charClass.avatarIcon} ${charClass.name}` : null;
   const titleSkill = pickTitleSkill(characterSkills.map((s) => toSkillView(s, attributes)));
   const stats = showcaseStats({
     createdAt: character.createdAt,
@@ -52,11 +85,7 @@ export function ShowcasePage() {
   };
 
   return (
-    <div
-      className={styles.page}
-      style={showcaseBackground(aspect ? ATTRIBUTE_COLORS[aspect] : null)}
-      data-testid="showcase"
-    >
+    <div className={styles.page} style={showcaseBackground(aspectColor)} data-testid="showcase">
       <button
         type="button"
         className={styles.close}
@@ -69,10 +98,10 @@ export function ShowcasePage() {
 
       <ShowcaseScene
         name={character.name}
-        className={charClass ? `${charClass.avatarIcon} ${charClass.name}` : null}
+        className={classLabel}
         avatarParams={avatarParams}
         titleSkill={titleSkill}
-        relics={relicProgress ? topRelics(relicProgress) : []}
+        relics={relics}
         stats={stats}
         frame={frame}
         ringSize={Math.min(340, Math.round(window.innerWidth * 0.86))}
@@ -82,10 +111,28 @@ export function ShowcasePage() {
 
       <footer className={styles.footer}>
         <p className={styles.brand}>Dayforge</p>
-        <Button variant="secondary" disabled data-testid="showcase-save">
-          Сохранить картинку
+        <Button
+          variant="secondary"
+          onClick={() => setPreparing(true)}
+          disabled={preparing}
+          data-testid="showcase-save"
+        >
+          {preparing ? "Готовлю картинку…" : "Сохранить картинку"}
         </Button>
       </footer>
+
+      {preparing && (
+        <ShareCard
+          ref={cardRef}
+          name={character.name}
+          className={classLabel}
+          avatarParams={avatarParams}
+          titleSkill={titleSkill}
+          relics={relics}
+          stats={stats}
+          aspectColor={aspectColor}
+        />
+      )}
     </div>
   );
 }

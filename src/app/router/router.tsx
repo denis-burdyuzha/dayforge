@@ -6,6 +6,7 @@ import { DailyReportPage } from "@/features/daily-report/ui/DailyReportPage";
 import { FriendProfilePage } from "@/features/friends/ui/FriendProfilePage";
 import { FriendsPage } from "@/features/friends/ui/FriendsPage";
 import { OnboardingPage } from "@/features/onboarding/ui/OnboardingPage";
+import { ShowcasePage } from "@/features/showcase/ui/ShowcasePage";
 import { AuthCallbackPage } from "@/pages/AuthCallbackPage/AuthCallbackPage";
 import { AvatarPlaygroundPage } from "@/pages/AvatarPlaygroundPage/AvatarPlaygroundPage";
 import HomePage from "@/pages/HomePage/HomePage";
@@ -57,6 +58,11 @@ export const appRouter = createBrowserRouter([
     path: "/app",
     element: <ProtectedLayout />,
     children: [
+      // full screen, outside AppShell (no header / tabs)
+      {
+        path: "showcase",
+        element: <ShowcasePage />,
+      },
       {
         element: <AppShell />,
         children: [

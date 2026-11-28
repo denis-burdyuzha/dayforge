@@ -3,6 +3,7 @@ import { supabase } from "@/shared/api/supabase/client";
 import type { CharacterSkill } from "../model/characterSkillTypes";
 import { type CharacterSnapshot, mapSnapshotRow } from "../model/characterSnapshotTypes";
 import type { Character, CharacterAttribute, DailyState, XpEvent } from "../model/characterTypes";
+import { mapRelicProgress, type SkillRelicProgress } from "../model/relics";
 import { mapStreak, type Streak } from "../model/streakTypes";
 
 export const characterRepository = {
@@ -164,6 +165,13 @@ export const characterRepository = {
     const { data, error } = await supabase.rpc("rename_character", { p_name: name });
     if (error) throw new Error(error.message);
     return (data as { name: string }).name;
+  },
+
+  /** Every skill of the caller with its highest relic and the next threshold (RPC get_my_relics) */
+  async getMyRelics(): Promise<SkillRelicProgress[]> {
+    const { data, error } = await supabase.rpc("get_my_relics");
+    if (error) throw new Error(error.message);
+    return mapRelicProgress(data);
   },
 
   /** The caller's daily streak (RPC get_my_streak; the server counts by the user's day and the weekly freeze) */

@@ -41,6 +41,7 @@ describe("complete_quest", () => {
       attributeGained: 1,
       skillXpGained: 20,
       skillLevel: 2,
+      new_relics: [], // 1 h of «Бег» — below the first threshold
     });
 
     const state = await db.query<{

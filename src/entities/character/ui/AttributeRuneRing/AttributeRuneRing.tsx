@@ -36,6 +36,12 @@ export interface AttributeRuneRingProps {
   /** draw the aspect sigil (0.78 x size) behind the avatar */
   showAspectSigil?: boolean;
   className?: string;
+  /** reveal animation (showcase): how many runes are lit, in ring order (default — all 7) */
+  litRunes?: number;
+  /** reveal animation (showcase): the sigil fades in when true (default true) */
+  sigilVisible?: boolean;
+  /** no turning / floating — a still frame (the share image) */
+  still?: boolean;
 }
 
 const FLASH_MS = 400;
@@ -58,6 +64,9 @@ export function AttributeRuneRing({
   children,
   showAspectSigil = false,
   className,
+  litRunes = 7,
+  sigilVisible = true,
+  still = false,
 }: AttributeRuneRingProps) {
   const values = Object.fromEntries(ATTRIBUTE_ORDER.map((a) => [a, attributes[a] ?? 1])) as Record<
     AttributeKey,
@@ -150,7 +159,9 @@ export function AttributeRuneRing({
       data-testid="attribute-rune-fit"
     >
       <div
-        className={[styles.ring, active ? styles.paused : ""].filter(Boolean).join(" ")}
+        className={[styles.ring, active ? styles.paused : "", still ? styles.still : ""]
+          .filter(Boolean)
+          .join(" ")}
         style={
           {
             width: outer,
@@ -164,7 +175,9 @@ export function AttributeRuneRing({
         data-paused={active ? "true" : undefined}
       >
         {showAspectSigil && (
-          <AspectSigil attributes={values} diameter={size * ASPECT_SIGIL_FACTOR} />
+          <div className={styles.sigilLayer} style={{ opacity: sigilVisible ? 1 : 0 }}>
+            <AspectSigil attributes={values} diameter={size * ASPECT_SIGIL_FACTOR} />
+          </div>
         )}
 
         <div ref={avatarRef} className={styles.avatar}>
@@ -197,7 +210,12 @@ export function AttributeRuneRing({
                   ? { left: gap, top: 0, transform: "translate(0, -50%)" }
                   : { left: -gap, top: 0, transform: "translate(-100%, -50%)" };
             return (
-              <div key={p.attribute} className={styles.spoke} data-spoke={p.attribute}>
+              <div
+                key={p.attribute}
+                className={styles.spoke}
+                data-spoke={p.attribute}
+                data-lit={i < litRunes ? "true" : "false"}
+              >
                 <div className={styles.slot} style={{ left: p.x, top: p.y }}>
                   <div className={styles.upright}>
                     <div

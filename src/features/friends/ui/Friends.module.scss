@@ -385,3 +385,18 @@
   text-align: right;
   color: var(--color-text);
 }
+
+.rowMetaLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+
+  .rowMeta {
+    min-width: 0;
+  }
+}
+
+.rowRelics {
+  flex-shrink: 0;
+}

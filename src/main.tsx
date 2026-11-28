@@ -1,3 +1,5 @@
+// Inter (variable, self-hosted): the app and the share image use the same font everywhere
+import "@fontsource-variable/inter";
 import "./index.css";
 
 import { StrictMode } from "react";

@@ -3,6 +3,7 @@
  * DayReportError with a code the UI can act on.
  */
 import { supabase } from "@/shared/api/supabase/client";
+import type { NewRelicPayload } from "@/shared/api/supabase/rpcTypes";
 
 import {
   type ApplyDayReportResult,
@@ -40,7 +41,10 @@ export const aiDayReportRepository = {
       throw mapRpcError({ message: error instanceof Error ? error.message : String(error) });
     }
     if (response.error) throw mapRpcError(response.error);
-    return response.data as unknown as ApplyDayReportResult;
+    const raw = response.data as unknown as ApplyDayReportResult & {
+      new_relics?: NewRelicPayload[];
+    };
+    return { ...raw, newRelics: raw.new_relics ?? [] };
   },
 };
 

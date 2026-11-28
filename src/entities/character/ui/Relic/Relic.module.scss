@@ -1,0 +1,50 @@
+.relic {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.cut {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.glyph {
+  position: relative;
+  display: grid;
+  place-items: center;
+  line-height: 0;
+}
+
+/* IV: the attribute colour shimmers (hue ±30° over 6 s) and glows */
+.relic[data-tier="4"] {
+  filter: drop-shadow(0 0 6px var(--relic-glow)) drop-shadow(0 0 2px var(--relic-glow));
+}
+
+.mythicFacets {
+  animation: mythicHue 6s ease-in-out infinite;
+}
+
+@keyframes mythicHue {
+  0%,
+  100% {
+    filter: hue-rotate(-30deg);
+  }
+
+  50% {
+    filter: hue-rotate(30deg);
+  }
+}
+
+/* III: a faint warm glow */
+.relic[data-tier="3"] {
+  filter: drop-shadow(0 0 3px rgb(245 197 66 / 45%));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mythicFacets {
+    animation: none;
+  }
+}

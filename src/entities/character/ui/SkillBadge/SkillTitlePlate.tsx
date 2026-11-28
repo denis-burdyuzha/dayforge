@@ -6,10 +6,12 @@ export interface SkillTitlePlateProps {
   /** the title skill (pickTitleSkill); null → nothing is rendered */
   skill: SkillView | null;
   className?: string | undefined;
+  /** long titles wrap instead of an ellipsis (the share image) */
+  wrap?: boolean;
 }
 
 /** Title plate under the avatar: skill icon (20px) in its form ring + «{ранг} · {навык}» */
-export function SkillTitlePlate({ skill, className }: SkillTitlePlateProps) {
+export function SkillTitlePlate({ skill, className, wrap = false }: SkillTitlePlateProps) {
   if (!skill) return null;
   const text = `${skill.rank} · ${skill.name}`;
   return (
@@ -26,7 +28,7 @@ export function SkillTitlePlate({ skill, className }: SkillTitlePlateProps) {
         size={28}
         iconSize={20}
       />
-      <span className={styles.plateText}>{text}</span>
+      <span className={[styles.plateText, wrap ? styles.plateTextWrap : ""].join(" ")}>{text}</span>
     </div>
   );
 }

@@ -65,23 +65,53 @@ export function SkillIcon({
         />
       </svg>
       <span className={styles.iconGlyph}>
-        {icon.kind === "icon" ? (
-          // lucide glyphs fill their box almost edge to edge (rune glyphs have a frame margin) → ×0.8
-          <icon.Icon
-            size={Math.round(iconSize * 0.8)}
-            color={icon.color}
-            strokeWidth={2}
-            aria-hidden="true"
-          />
-        ) : icon.attribute ? (
-          <AttributeRune attribute={icon.attribute} value={18} size={iconSize} plain />
-        ) : (
-          <span
-            className={styles.neutralDot}
-            style={{ width: iconSize / 3, height: iconSize / 3, background: icon.color }}
-          />
-        )}
+        <SkillGlyph
+          name={name}
+          primaryAttribute={primaryAttribute}
+          iconKey={iconKey}
+          iconSize={iconSize}
+        />
       </span>
     </span>
+  );
+}
+
+/**
+ * The bare skill glyph (no ring): stored icon / keyword icon in the attribute colour, else the attribute rune, else a
+ * neutral dot. `color` overrides the icon colour (e.g. a light glyph on a dark relic facet).
+ */
+export function SkillGlyph({
+  name,
+  primaryAttribute,
+  iconKey,
+  iconSize,
+  color,
+}: {
+  name: string;
+  primaryAttribute: AttributeKey | null;
+  iconKey?: string | null | undefined;
+  iconSize: number;
+  color?: string | undefined;
+}) {
+  const icon = getSkillIcon(name, primaryAttribute, iconKey);
+  if (icon.kind === "icon") {
+    // lucide glyphs fill their box almost edge to edge (rune glyphs have a frame margin) → ×0.8
+    return (
+      <icon.Icon
+        size={Math.round(iconSize * 0.8)}
+        color={color ?? icon.color}
+        strokeWidth={2}
+        aria-hidden="true"
+      />
+    );
+  }
+  if (icon.attribute) {
+    return <AttributeRune attribute={icon.attribute} value={18} size={iconSize} plain />;
+  }
+  return (
+    <span
+      className={styles.neutralDot}
+      style={{ width: iconSize / 3, height: iconSize / 3, background: color ?? icon.color }}
+    />
   );
 }

@@ -180,3 +180,31 @@
   pointer-events: none;
   box-shadow: var(--shadow-md);
 }
+
+/* Showcase reveal: unlit runes are dim; the sigil fades in */
+.spoke[data-lit="false"] .rune {
+  opacity: 0.12;
+  filter: grayscale(1);
+}
+
+.spoke .rune {
+  transition:
+    opacity 0.25s ease-out,
+    filter 0.25s ease-out;
+}
+
+.sigilLayer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition: opacity 0.3s ease-out;
+}
+
+/* A still frame (share image): no turning, no floating */
+.still .spoke,
+.still .upright,
+.still .float {
+  animation: none;
+}

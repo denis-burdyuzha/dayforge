@@ -63,7 +63,9 @@ beforeAll(async () => {
 const CLASSES = Object.keys(CREATURE_REGISTRY) as AssetCreatureClassId[];
 const LEVELS = [1, 3, 5, 10, 20, 35, 50];
 
-describe("AssetCreatureAvatar — every SVG-pipeline class", () => {
+// Each test renders every level of a class (full SVG polygons): ~1–5.5 s when the whole suite runs in parallel —
+// at the 5 s default the lion test sometimes timed out. Not a rendering bug.
+describe("AssetCreatureAvatar — every SVG-pipeline class", { timeout: 30_000 }, () => {
   for (const classId of CLASSES) {
     const creature = CREATURE_REGISTRY[classId];
     it(`${classId} (${creature.animal}): every level renders its tier asset with all polygons`, () => {

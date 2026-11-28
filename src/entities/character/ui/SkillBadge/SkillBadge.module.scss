@@ -90,3 +90,21 @@
   gap: 6px;
   flex-shrink: 0;
 }
+
+.cardNameRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.cardRelic {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.plateTextWrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}

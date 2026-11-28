@@ -22,6 +22,8 @@ import {
   useDeferredQuestCompletion,
 } from "@/features/quest-completion/model/useDeferredQuestCompletion";
 import { QuestUndoBar } from "@/features/quest-completion/ui/QuestUndoBar";
+import { rewardsOf, useRewardQueue } from "@/features/rewards/model/useRewardQueue";
+import { RewardOverlay } from "@/features/rewards/ui/RewardOverlay";
 import type { QuestCompletionResult } from "@/shared/api/supabase/rpcTypes";
 import { dayLabel } from "@/shared/lib/dayLabel";
 import { parseLocalDate } from "@/shared/lib/localDate";
@@ -34,7 +36,6 @@ import {
 } from "@/shared/lib/userDay";
 import { Card } from "@/shared/ui/Card/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState/ui/EmptyState";
-import { LevelUp } from "@/shared/ui/LevelUp/ui/LevelUp";
 import { Loading } from "@/shared/ui/Loading/ui/Loading";
 
 import { AiDayPlan } from "./AiDayPlan";
@@ -397,8 +398,7 @@ export function DailyPlanPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
-  const [showLevelUp, setShowLevelUp] = useState(false);
-  const [levelUpLevel, setLevelUpLevel] = useState(1);
+  const rewards = useRewardQueue();
   const [existingSkillNames, setExistingSkillNames] = useState<string[]>([]);
   const [attributes, setAttributes] = useState<CharacterAttribute[]>([]);
   const [skills, setSkills] = useState<SkillView[]>([]);
@@ -485,10 +485,7 @@ export function DailyPlanPage() {
     if (result.skillXpGained > 0) toastMsg += ` · +${result.skillXpGained} к навыку`;
     pushToast(toastMsg);
 
-    if (result.newLevel > result.oldLevel) {
-      setLevelUpLevel(result.newLevel);
-      setShowLevelUp(true);
-    }
+    rewards.push(rewardsOf(result));
 
     setPlan((prev) =>
       prev
@@ -725,8 +722,8 @@ export function DailyPlanPage() {
         )}
       </div>
 
-      {/* LevelUp modal */}
-      {showLevelUp && <LevelUp level={levelUpLevel} onComplete={() => setShowLevelUp(false)} />}
+      {/* LevelUp, then relics one by one */}
+      <RewardOverlay reward={rewards.current} onNext={rewards.next} />
 
       {/* Micro-toast layer */}
       <QuestUndoBar pending={completion.pending} onUndoLast={completion.undoLast} />

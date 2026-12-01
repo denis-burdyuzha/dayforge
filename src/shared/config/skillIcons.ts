@@ -131,3 +131,14 @@ export const FALLBACK_SKILL_ICON_KEY = "misc";
 export function getSkillIconByKey(key: string | null | undefined): SkillIconOption | undefined {
   return key ? BY_KEY.get(key) : undefined;
 }
+
+/**
+ * The icon of a key with the «misc» fallback: unknown / empty keys → misc (Sparkles). For places that show a key only
+ * (the playground gallery, pickers); a skill's display chain (stored key → name keywords → rune) is getSkillIcon.
+ */
+export function skillIconForKey(key: string | null | undefined): SkillIconOption {
+  return getSkillIconByKey(key) ?? (BY_KEY.get(FALLBACK_SKILL_ICON_KEY) as SkillIconOption);
+}
+
+/** The lucide component names of the shared list mapped here (the integrity test compares with lucide-react) */
+export const MAPPED_LUCIDE_NAMES: readonly string[] = Object.keys(LUCIDE);

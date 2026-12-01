@@ -81,7 +81,7 @@
     }
   }
 
-  input[type='range'] {
+  input[type="range"] {
     width: 100%;
     accent-color: var(--color-primary, #6366f1);
     cursor: pointer;
@@ -129,7 +129,7 @@
   border-radius: 6px;
   user-select: none;
 
-  input[type='checkbox'] {
+  input[type="checkbox"] {
     accent-color: var(--color-primary, #6366f1);
     cursor: pointer;
   }
@@ -182,4 +182,47 @@
       }
     }
   }
+}
+
+/* skill icon gallery */
+.iconGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.iconCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border: 1px solid var(--color-border, #1e293b);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.iconKey {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--color-text-secondary, #94a3b8);
+}
+
+.iconLabel {
+  font-size: 12px;
+}
+
+.relicRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.relicName {
+  width: 90px;
+  font-size: 13px;
 }

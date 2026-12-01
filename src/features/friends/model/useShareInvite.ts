@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 
 import { useNotifications } from "@/shared/lib/notifications/context";
+import { isMobileShareContext } from "@/shared/lib/shareContext";
 
 import { inviteLink } from "./friendCode";
 
@@ -13,7 +14,8 @@ export function useShareInvite(code: string | undefined) {
   return useCallback(async () => {
     if (!code) return;
     const url = inviteLink(code);
-    if (typeof navigator.share === "function") {
+    // the system share sheet only on a phone; a desktop copies (the Windows share window is not expected there)
+    if (isMobileShareContext()) {
       try {
         await navigator.share({ title: "Dayforge", text: SHARE_TEXT, url });
         return;

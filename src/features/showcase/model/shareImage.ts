@@ -5,6 +5,8 @@
  */
 import { getFontEmbedCSS, toBlob } from "html-to-image";
 
+import { isMobileShareContext } from "@/shared/lib/shareContext";
+
 export const SHARE_WIDTH = 1080;
 export const SHARE_HEIGHT = 1920;
 const SHARE_TEXT = "Мой персонаж в Dayforge";
@@ -54,13 +56,20 @@ export function shareFileName(characterName: string): string {
   return `dayforge-${safe || "персонаж"}.png`;
 }
 
-/** Web Share with the file when the device can share files; otherwise a download. Returns what happened. */
+/**
+ * A phone that can share files → the system share sheet with the file; otherwise (a desktop, or no file sharing) a
+ * download. Returns what happened.
+ */
 export async function shareOrDownload(
   blob: Blob,
   fileName: string,
 ): Promise<"shared" | "downloaded" | "cancelled"> {
   const file = new File([blob], fileName, { type: "image/png" });
-  if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
+  if (
+    isMobileShareContext() &&
+    typeof navigator.canShare === "function" &&
+    navigator.canShare({ files: [file] })
+  ) {
     try {
       await navigator.share({ files: [file], text: SHARE_TEXT });
       return "shared";

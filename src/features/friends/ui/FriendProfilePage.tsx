@@ -9,6 +9,7 @@ import { ModularAvatar } from "@/entities/character/ui/ModularAvatar";
 import { RelicRow } from "@/entities/character/ui/Relic";
 import { SkillTitlePlate } from "@/entities/character/ui/SkillBadge";
 import { StreakBadge, StreakWeek } from "@/entities/character/ui/Streak";
+import { AwardsBadge } from "@/entities/league";
 import { useNotifications } from "@/shared/lib/notifications/context";
 import { Badge } from "@/shared/ui/Badge/ui/Badge";
 import { Button } from "@/shared/ui/Button/ui/Button";
@@ -48,7 +49,7 @@ export function FriendProfilePage() {
   const [removing, setRemoving] = useState(false);
 
   const back = (
-    <Link to="/app/friends" className={styles.back}>
+    <Link to="/app/league?section=friends" className={styles.back}>
       <ChevronLeft size={18} aria-hidden="true" />
       Друзья
     </Link>
@@ -71,7 +72,7 @@ export function FriendProfilePage() {
           title={friendErrorMessage(profile.error)}
           description="Вернись к списку друзей."
           action={
-            <Button variant="secondary" onClick={() => navigate("/app/friends")}>
+            <Button variant="secondary" onClick={() => navigate("/app/league?section=friends")}>
               К друзьям
             </Button>
           }
@@ -92,7 +93,7 @@ export function FriendProfilePage() {
       queryClient.removeQueries({ queryKey: friendsKeys.profile(friend.userId) });
       await queryClient.invalidateQueries({ queryKey: friendsKeys.list() });
       notify(`${friend.name} больше не в друзьях`, "success");
-      navigate("/app/friends", { replace: true });
+      navigate("/app/league?section=friends", { replace: true });
     } catch (err) {
       notify(friendErrorMessage(err), "error");
       setRemoving(false);
@@ -107,7 +108,10 @@ export function FriendProfilePage() {
         <AttributeRuneRing attributes={params.attributeValues} size={RING_SIZE} showAspectSigil>
           <ModularAvatar params={params} size={150} />
         </AttributeRuneRing>
-        <RelicRow relics={friend.relics} size={36} />
+        <div className={styles.trophies}>
+          <RelicRow relics={friend.relics} size={36} />
+          <AwardsBadge count={friend.awards} />
+        </div>
         <h1 className={styles.heroName} data-testid="friend-profile-name">
           {friend.name}
         </h1>

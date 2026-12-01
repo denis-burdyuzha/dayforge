@@ -1,0 +1,16 @@
+.on,
+.off {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  vertical-align: -1px;
+}
+
+.on {
+  color: #f5c542;
+}
+
+.off {
+  color: var(--color-text-secondary);
+  opacity: 0.55;
+}

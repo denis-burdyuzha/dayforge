@@ -41,6 +41,8 @@ export interface FriendProfile extends FriendCard {
   longest: number;
   week: StreakDay[];
   days: DaySummary[] | null;
+  /** league weeks won (places 1–3) */
+  awards: number;
 }
 
 export interface MyFriendCode {
@@ -130,6 +132,7 @@ export function mapFriendProfile(raw: unknown): FriendProfile {
     days: Array.isArray(r.days)
       ? r.days.map(mapDaySummary).filter((d): d is DaySummary => d !== null)
       : null,
+    awards: Number(r.awards ?? 0),
   };
 }
 

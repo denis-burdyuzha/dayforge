@@ -16,7 +16,9 @@ import {
   type TimedEntry,
 } from "@/entities/daily-plan/model/aiDayPlan";
 import type { DailyPlan, NewQuestInput, Quest } from "@/entities/daily-plan/model/dailyPlanTypes";
-import { useUserToday } from "@/entities/profile/model/useProfile";
+import type { LeagueEligibilityProfile } from "@/entities/daily-plan/model/leagueEligibility";
+import { QuestLeagueMark } from "@/entities/daily-plan/ui/QuestLeagueMark";
+import { useProfile, useUserToday } from "@/entities/profile/model/useProfile";
 import {
   type CompletingQuest,
   useDeferredQuestCompletion,
@@ -320,10 +322,16 @@ function AddQuestForm({ onAdd, onCancel, existingSkillNames, attributes }: AddQu
 
 function QuestItem({
   quest,
+  date,
+  leagueProfile,
   onComplete,
   completing,
 }: {
   quest: Quest;
+  /** the date of the plan */
+  date: string;
+  /** null — the profile is not loaded yet (no league mark) */
+  leagueProfile: LeagueEligibilityProfile | null;
   onComplete: (q: Quest) => void;
   completing: boolean;
 }) {
@@ -362,7 +370,15 @@ function QuestItem({
       </div>
 
       <div className={styles.questBody}>
-        <div className={styles.questTitle}>{quest.title}</div>
+        <div className={styles.questTitle}>
+          {quest.title}
+          {leagueProfile && (
+            <>
+              {" "}
+              <QuestLeagueMark quest={quest} date={date} profile={leagueProfile} />
+            </>
+          )}
+        </div>
         {(quest.startTime || quest.skillName || quest.durationMinutes != null) && (
           <div className={styles.questMeta}>
             <span className={styles.questSkill}>
@@ -433,6 +449,10 @@ export function DailyPlanPage() {
       ? dateParam
       : null;
   const planDate = customDate ?? (target === "tomorrow" ? tomorrow : today);
+  const { data: profile } = useProfile(userId);
+  const leagueProfile: LeagueEligibilityProfile | null = profile
+    ? { timezone: profile.timezone, dayStartTime: profile.dayStartTime }
+    : null;
   const nextDate = addDays(planDate, 1);
   const textInputId = "ai-day-plan-text";
 
@@ -674,6 +694,8 @@ export function DailyPlanPage() {
               <QuestItem
                 key={quest.id}
                 quest={quest}
+                date={plan?.date ?? planDate}
+                leagueProfile={leagueProfile}
                 onComplete={handleCompleteQuest}
                 completing={false}
               />

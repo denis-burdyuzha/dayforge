@@ -164,3 +164,17 @@
     outline-offset: 2px;
   }
 }
+
+/* a row that opens another screen (История → Недельные обзоры) */
+.linkRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--color-text);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--color-primary);
+  }
+}

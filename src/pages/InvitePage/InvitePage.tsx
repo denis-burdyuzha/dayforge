@@ -50,7 +50,7 @@ function AddNow({ code }: { code: string }) {
         notify(r.alreadyFriends ? "Уже в друзьях" : `Вы теперь друзья с ${r.name}`, "success");
       })
       .catch((err: unknown) => notify(friendErrorMessage(err), "error"))
-      .finally(() => navigate("/app/friends", { replace: true }));
+      .finally(() => navigate("/app/league?section=friends", { replace: true }));
   }, [code, navigate, notify, queryClient]);
 
   return <LoadingScreen />;

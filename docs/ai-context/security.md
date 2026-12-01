@@ -20,6 +20,8 @@ Edge Functions пишут через `service_role` — не затронуты.
 | daily_reports                                  | SELECT своих                                                                                                                      | —      | `save_daily_report`; триггер после `apply_day_report`                                                               |
 | friendships                                    | SELECT строк, где ты одна из сторон                                                                                               | —      | `add_friend_by_code`, `remove_friend`                                                                               |
 | skill_relics                                   | SELECT своих                                                                                                                      | —      | ядро начислений (`_grant_relics`)                                                                                   |
+| league_memberships, league_awards              | SELECT своих                                                                                                                      | —      | `_assign_league_member` (лениво: триггеры зачёта/отчёта, `get_my_league`; cron), `_league_week_finalize` (cron)     |
+| league_groups, league_reports                  | —                                                                                                                                 | —      | `_assign_league_member`; `report_league_member`                                                                     |
 | banned_words                                   | —                                                                                                                                 | —      | миграции                                                                                                            |
 | xp_transactions                                | SELECT своих                                                                                                                      | —      | ядро начислений                                                                                                     |
 | day_report_parses, day_plan_parses             | SELECT своих                                                                                                                      | —      | Edge Functions (service_role)                                                                                       |
@@ -47,6 +49,10 @@ anon сохраняет SELECT на справочниках на будущее
 | `get_friends()`, `get_friend_profile(p_friend_user_id)`                                      | только друзья (`NOT_FRIENDS`); отбирают поля сами — без текстов отчётов, планов и названий квестов; сводка null, если друг её скрыл                                                                                            |
 | `get_invite_preview(p_code)` — **также anon**                                                | только `{ name, class }` владельца кода или null                                                                                                                                                                               |
 | `get_my_relics()`                                                                            | свои навыки и реликвии (STABLE, без блокировок)                                                                                                                                                                                |
+| `get_my_league()`                                                                            | своя группа текущей недели (лениво распределяет); участники — только имя, класс, уровень, тир, аспект, 7 атрибутов, очки, ранг, серия, `is_me`, `is_friend`                                                                    |
+| `get_my_league_result()`, `mark_league_result_seen(p_week_start)`, `get_my_awards()`         | только свои строки                                                                                                                                                                                                             |
+| `report_league_member(p_user_id, p_reason)`                                                  | только участник своей группы текущей недели, не сам себя (`NOT_IN_GROUP`), одна жалоба на человека за неделю (`ALREADY_REPORTED`), ≤ 5 в сутки (`RATE_LIMIT`), причина 1–200 (`INVALID_REASON`)                                |
+| `get_week_review(p_week_start)`, `get_week_review_list()`                                    | только свои данные (STABLE)                                                                                                                                                                                                    |
 | `complete_quest`, `apply_day_report`, `apply_day_plan`, `complete_onboarding`                | XP/уровни от клиента не принимают                                                                                                                                                                                              |
 
 Чужой квест во всех RPC → `QUEST_NOT_FOUND` (существование не раскрывается). Будущее правило лиги считает по
@@ -56,7 +62,8 @@ anon сохраняет SELECT на справочниках на будущее
 `_current_character_id`, `_ensure_daily_plan`, `_check_quest_fields`, `_own_skill_name`, `calculate_quest_effects`,
 `_normalize_skill_name`, `_snapshot_*`, `_skill_level_for_xp`, `handle_new_user`, `quest_counts_for_league`,
 `_check_character_name`, `_normalize_name_for_ban`, `_user_today`, `_streak_info`, `_new_friend_code`, `_are_friends`,
-`_friend_card`, `_day_summary`, триггерные `_day_report_applied`, `_daily_report_snapshot`)
+`_friend_card`, `_day_summary`, `_league_*`, `_assign_league_member`, `_user_day_start`, `_skill_hours`, триггерные
+`_day_report_applied`, `_daily_report_snapshot`, `_quest_completed_league`, `_daily_report_league`)
 клиентам не исполнимы.
 `test_quest_engine` удалена. Default privileges на **функции** Supabase по-прежнему дают EXECUTE anon/authenticated —
 каждая новая функция обязана явно `REVOKE … FROM PUBLIC, anon` (и `authenticated`, если внутренняя).
@@ -68,6 +75,22 @@ anon сохраняет SELECT на справочниках на будущее
   → `42501 permission denied for table characters` (уровень остался 1); update атрибутов, insert `xp_transactions`,
   insert `daily_plans`, update `profiles.username` — 42501; update `display_name` — ок; RPC create/delete_quest — ок;
   anon update/select `characters` — 42501, select `attribute_definitions` — ок.
+
+## Изменения 01.12.2026 (feature/league-and-weekly-review)
+
+- `profiles.league_division` — колонке нет UPDATE-гранта (клиент может менять только перечисленные колонки).
+- `league_memberships`, `league_awards`: RLS «select own»; `league_groups`, `league_reports`: RLS без политик и без
+  грантов — клиенту ничего. Запись — только функции (`_assign_league_member`, `_league_week_open`,
+  `_league_week_finalize`, `report_league_member`). Внутренние и cron-функции (`_league_*`, `_assign_league_member`,
+  `_quest_completed_league`, `_daily_report_league`, `_user_day_start`, `_skill_hours`) — REVOKE у всех, без GRANT.
+- Данные других игроков — только через `get_my_league` (поля из таблицы выше), без сводок дня и текстов.
+- Живая база 01.12.2026 (anon-ключ, одноразовые `dayforge-league-bf64c4e7@example.com`,
+  `dayforge-league-30769877@example.com` — удалить вручную): ключи `get_my_league` и участников — ровно разрешённые;
+  select `league_memberships` — только своя строка; select `league_groups` — 42501; прямой insert
+  `league_memberships` — `42501 permission denied for table league_memberships`; update `profiles.league_division` —
+  42501; `_league_week_finalize` через RPC — отказ; жалоба на себя — `NOT_IN_GROUP`, повтор — `ALREADY_REPORTED`;
+  anon `get_my_league` — отказ. Строки лиги этих двух пользователей после проверки удалены (они раздували живую
+  группу до 10 и включали зоны).
 
 ## Изменения 28.11.2026 (fix/editable-dates, feature/relics-and-showcase)
 

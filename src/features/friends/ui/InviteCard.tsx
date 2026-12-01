@@ -10,7 +10,7 @@ import { friendsRepository } from "../api/friendsRepository";
 import { parseFriendCode } from "../model/friendCode";
 import { friendErrorMessage } from "../model/friendErrors";
 import { friendsKeys, useMyFriendCode } from "../model/useFriends";
-import type { InvitePost } from "../model/useInvitePost";
+import { INVITE_LINK_FIELD_ID, type InvitePost } from "../model/useInvitePost";
 import styles from "./Friends.module.scss";
 
 /**
@@ -137,6 +137,7 @@ export function InviteCard({ post }: { post: InvitePost }) {
 
       <div className={styles.linkRow}>
         <input
+          id={INVITE_LINK_FIELD_ID}
           className={styles.linkInput}
           value={post.link}
           readOnly

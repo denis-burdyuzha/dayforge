@@ -179,3 +179,38 @@
   display: flex;
   justify-content: center;
 }
+
+/* cold start: a dark screen with a soft pulse until the creature is loaded */
+.coldStart {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+
+.coldPulse {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 255 255 / 14%) 0%, transparent 65%);
+  animation: coldPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes coldPulse {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.5;
+  }
+
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coldPulse {
+    animation: none;
+  }
+}

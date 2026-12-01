@@ -4,6 +4,7 @@ import { useAppState } from "@/entities/auth/model/useAppState";
 import { ATTRIBUTE_COLORS, getAspect } from "@/entities/character/model/aspect";
 import { computeAvatarParams } from "@/entities/character/model/avatarEngine";
 import { useCharacterData } from "@/entities/character/model/useCharacterData";
+import { COPY_FAILED_MESSAGE, copyText } from "@/shared/lib/copyText";
 import { useNotifications } from "@/shared/lib/notifications/context";
 import { isMobileShareContext } from "@/shared/lib/shareContext";
 import {
@@ -17,16 +18,10 @@ import { InviteCardImage } from "../ui/InviteCardImage";
 import { inviteLink } from "./friendCode";
 import { buildInviteMessage } from "./inviteMessage";
 
-const INVITE_CARD_SIZE = { width: 1080, height: 1350 } as const;
+/** the id of the read-only link field in InviteCard */
+export const INVITE_LINK_FIELD_ID = "invite-link-field";
 
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return false;
-  }
-}
+const INVITE_CARD_SIZE = { width: 1080, height: 1350 } as const;
 
 /**
  * The invite post: the text (buildInviteMessage, link inside) + the 1080×1350 card.
@@ -40,6 +35,15 @@ export function useInvitePost(code: string | undefined) {
   const { notify } = useNotifications();
   const mobile = isMobileShareContext();
   const cardRef = useRef<HTMLDivElement>(null);
+  /** copying failed: the link field gets selected, so the user copies it by hand */
+  const failedCopy = useCallback(() => {
+    notify(COPY_FAILED_MESSAGE, "error");
+    const field = document.getElementById(INVITE_LINK_FIELD_ID);
+    if (field instanceof HTMLInputElement) {
+      field.focus();
+      field.select();
+    }
+  }, [notify]);
   const [cardBlob, setCardBlob] = useState<Blob | null>(null);
   const [downloadRequested, setDownloadRequested] = useState(false);
   const [prepareFailed, setPrepareFailed] = useState(false);
@@ -110,14 +114,14 @@ export function useInvitePost(code: string | undefined) {
     }
     if (await copyText(message))
       notify("Приглашение скопировано — вставь его в мессенджер", "success");
-    else notify("Не удалось скопировать — скопируй ссылку из поля ниже", "error");
-  }, [message, mobile, cardBlob, character?.name, notify]);
+    else failedCopy();
+  }, [message, mobile, cardBlob, character?.name, notify, failedCopy]);
 
   const copyLink = useCallback(async () => {
     if (!link) return;
     if (await copyText(link)) notify("Ссылка скопирована", "success");
-    else notify("Не удалось скопировать — выдели ссылку и скопируй вручную", "error");
-  }, [link, notify]);
+    else failedCopy();
+  }, [link, notify, failedCopy]);
 
   const downloadCard = useCallback(() => {
     if (cardBlob) {

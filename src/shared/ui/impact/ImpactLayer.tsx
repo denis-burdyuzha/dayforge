@@ -4,13 +4,13 @@ import { prefersReducedMotion } from "./impactCore";
 import styles from "./ImpactLayer.module.scss";
 
 export interface BurstOptions {
-  /** particles (24 for a main hit, 8 for a rune) */
+  /** particles (32 for the showcase hit, 24 for level up / relic, 8 for a rune) */
   count?: number;
   colors?: readonly string[];
   /** flight distance, px */
   minDistance?: number;
   maxDistance?: number;
-  /** triangle size, px */
+  /** triangle size (width), px — 10–16 by default */
   minSize?: number;
   maxSize?: number;
 }
@@ -115,8 +115,8 @@ export const ImpactLayer = forwardRef<ImpactHandle>(function ImpactLayer(_props,
           colors = ["#ffffff"],
           minDistance = 120,
           maxDistance = 260,
-          minSize = 4,
-          maxSize = 8,
+          minSize = 10,
+          maxSize = 16,
         } = options;
         const now = performance.now();
         for (let i = 0; i < count; i += 1) {

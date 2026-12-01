@@ -24,6 +24,7 @@ import { ModularAvatar } from "@/entities/character/ui/ModularAvatar";
 import { RelicRow } from "@/entities/character/ui/Relic";
 import { SkillCard, SkillTitlePlate } from "@/entities/character/ui/SkillBadge";
 import { StreakBlock } from "@/entities/character/ui/Streak";
+import { AwardsBadge, useMyAwards } from "@/entities/league";
 import { isInUserDay } from "@/shared/lib/userDay";
 import { Badge } from "@/shared/ui/Badge/ui/Badge";
 import { Card } from "@/shared/ui/Card/ui/Card";
@@ -200,6 +201,7 @@ const HomePage = () => {
   } = useCharacterData(userId);
   const { data: streak } = useStreak(userId);
   const { data: relicProgress } = useMyRelics(userId);
+  const { data: awards } = useMyAwards(Boolean(userId));
 
   if (isLoading) {
     return (
@@ -304,7 +306,12 @@ const HomePage = () => {
             </AttributeRuneRing>
           </div>
 
-          {relicProgress && <RelicRow relics={topRelics(relicProgress)} size={36} />}
+          {(relicProgress || (awards && awards.length > 0)) && (
+            <div className={styles.trophies}>
+              {relicProgress && <RelicRow relics={topRelics(relicProgress)} size={36} />}
+              {awards && <AwardsBadge awards={awards} />}
+            </div>
+          )}
 
           <h1 className={styles.heroName} data-testid="hero-name">
             {character.name}

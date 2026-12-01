@@ -24,6 +24,11 @@ export interface Quest {
   /** planned duration, minutes (null for quests created without one) */
   durationMinutes: number | null;
   source: QuestSource;
+  /**
+   * when the quest was put on its date and time (moved by update_quest): decides whether it counts for the league
+   * (leagueEligibility.ts); null — unknown (an optimistic quest not saved yet)
+   */
+  scheduledAt: string | null;
 }
 
 /** A quest with the date of its plan (calendar views) */

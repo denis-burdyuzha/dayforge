@@ -4,6 +4,7 @@ import { BottomNavigation } from "@/widgets/bottom-navigation/ui/BottomNavigatio
 import { Header } from "@/widgets/header/ui/Header";
 
 import styles from "./AppShell.module.scss";
+import { WeeklyGates } from "./WeeklyGates";
 
 export const AppShell = () => {
   return (
@@ -17,6 +18,7 @@ export const AppShell = () => {
       </main>
 
       <BottomNavigation />
+      <WeeklyGates />
     </div>
   );
 };

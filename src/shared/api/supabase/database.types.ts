@@ -634,6 +634,129 @@ export type Database = {
         };
         Relationships: [];
       };
+      league_awards: {
+        Row: {
+          created_at: string;
+          place: number;
+          user_id: string;
+          week_start: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          place: number;
+          user_id: string;
+          week_start: string;
+        };
+        Update: {
+          created_at?: string;
+          place?: number;
+          user_id?: string;
+          week_start?: string;
+        };
+        Relationships: [];
+      };
+      league_groups: {
+        Row: {
+          created_at: string;
+          division: number;
+          id: string;
+          is_newcomer: boolean;
+          is_shadow: boolean;
+          week_start: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          division: number;
+          id?: string;
+          is_newcomer?: boolean;
+          is_shadow?: boolean;
+          week_start: string;
+        };
+        Update: {
+          created_at?: string;
+          division?: number;
+          id?: string;
+          is_newcomer?: boolean;
+          is_shadow?: boolean;
+          week_start?: string;
+        };
+        Relationships: [];
+      };
+      league_memberships: {
+        Row: {
+          final_points: number | null;
+          final_rank: number | null;
+          group_id: string;
+          joined_at: string;
+          new_division: number | null;
+          old_division: number | null;
+          result: string | null;
+          result_seen: boolean;
+          user_id: string;
+          week_start: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          final_points?: number | null;
+          final_rank?: number | null;
+          group_id: string;
+          joined_at?: string;
+          new_division?: number | null;
+          old_division?: number | null;
+          result?: string | null;
+          result_seen?: boolean;
+          user_id: string;
+          week_start: string;
+        };
+        Update: {
+          final_points?: number | null;
+          final_rank?: number | null;
+          group_id?: string;
+          joined_at?: string;
+          new_division?: number | null;
+          old_division?: number | null;
+          result?: string | null;
+          result_seen?: boolean;
+          user_id?: string;
+          week_start?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "league_memberships_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "league_groups";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      league_reports: {
+        Row: {
+          created_at: string;
+          reason: string;
+          reported_user_id: string;
+          reporter_id: string;
+          week_start: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          reason: string;
+          reported_user_id: string;
+          reporter_id: string;
+          week_start: string;
+        };
+        Update: {
+          created_at?: string;
+          reason?: string;
+          reported_user_id?: string;
+          reporter_id?: string;
+          week_start?: string;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           avatar_url: string | null;
@@ -642,6 +765,7 @@ export type Database = {
           display_name: string | null;
           friend_code: string;
           id: string;
+          league_division: number;
           onboarding_completed: boolean;
           share_daily_summary: boolean;
           timezone: string | null;
@@ -656,6 +780,7 @@ export type Database = {
           display_name?: string | null;
           friend_code?: string;
           id: string;
+          league_division?: number;
           onboarding_completed?: boolean;
           share_daily_summary?: boolean;
           timezone?: string | null;
@@ -669,6 +794,7 @@ export type Database = {
           display_name?: string | null;
           friend_code?: string;
           id?: string;
+          league_division?: number;
           onboarding_completed?: boolean;
           share_daily_summary?: boolean;
           timezone?: string | null;
@@ -924,6 +1050,10 @@ export type Database = {
         Args: { p_character_id: string; p_date: string; p_now?: string };
         Returns: undefined;
       };
+      _assign_league_member: {
+        Args: { p_min_total?: number; p_user_id: string; p_week_start: string };
+        Returns: string;
+      };
       _check_character_name: { Args: { p_name: string }; Returns: string };
       _check_quest_fields: {
         Args: { p_duration_minutes: number; p_title: string };
@@ -957,6 +1087,40 @@ export type Database = {
         Args: { p_character_id: string; p_date: string; p_skill_id: string };
         Returns: Json;
       };
+      _league_cron_finalize: { Args: { p_now?: string }; Returns: number };
+      _league_cron_open: { Args: { p_now?: string }; Returns: number };
+      _league_day_points: {
+        Args: { p_character_id: string; p_date: string };
+        Returns: Json;
+      };
+      _league_finalize_at: { Args: { p_week_start: string }; Returns: string };
+      _league_group_standings: {
+        Args: { p_group_id: string };
+        Returns: {
+          character_id: string;
+          last_report: string;
+          points: number;
+          rank: number;
+          streak: number;
+          user_id: string;
+        }[];
+      };
+      _league_touch: {
+        Args: { p_date: string; p_user_id: string };
+        Returns: undefined;
+      };
+      _league_week_ends_at: { Args: { p_week_start: string }; Returns: string };
+      _league_week_finalize: { Args: { p_week_start: string }; Returns: number };
+      _league_week_finalized: {
+        Args: { p_week_start: string };
+        Returns: boolean;
+      };
+      _league_week_open: { Args: { p_week_start: string }; Returns: number };
+      _league_week_points: {
+        Args: { p_character_id: string; p_week_start: string };
+        Returns: number;
+      };
+      _league_week_start: { Args: { p_at?: string }; Returns: string };
       _new_friend_code: { Args: Record<PropertyKey, never>; Returns: string };
       _normalize_name_for_ban: { Args: { p_text: string }; Returns: string };
       _normalize_skill_name: { Args: { p_name: string }; Returns: string };
@@ -1034,10 +1198,17 @@ export type Database = {
       get_friend_profile: { Args: { p_friend_user_id: string }; Returns: Json };
       get_friends: { Args: Record<PropertyKey, never>; Returns: Json };
       get_invite_preview: { Args: { p_code: string }; Returns: Json };
+      get_my_awards: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_friend_code: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_my_league: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_my_league_result: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_relics: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_streak: { Args: Record<PropertyKey, never>; Returns: Json };
       get_or_create_daily_plan: { Args: { p_date: string }; Returns: Json };
+      mark_league_result_seen: {
+        Args: { p_week_start: string };
+        Returns: undefined;
+      };
       quest_counts_for_league: {
         Args: { p_quest_id: string };
         Returns: boolean;
@@ -1048,6 +1219,10 @@ export type Database = {
       };
       remove_friend: { Args: { p_friend_user_id: string }; Returns: Json };
       rename_character: { Args: { p_name: string }; Returns: Json };
+      report_league_member: {
+        Args: { p_reason: string; p_user_id: string };
+        Returns: Json;
+      };
       save_daily_report: {
         Args: { p_content: string; p_date: string };
         Returns: Json;

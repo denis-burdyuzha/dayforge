@@ -723,3 +723,12 @@
     outline-offset: 2px;
   }
 }
+
+/* relics + league awards in one row */
+.trophies {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}

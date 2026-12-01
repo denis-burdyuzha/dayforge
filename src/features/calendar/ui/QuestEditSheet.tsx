@@ -3,6 +3,11 @@ import { useId, useState } from "react";
 import type { SkillView } from "@/entities/character/model/skillPresentation";
 import { DURATION_LIMITS } from "@/entities/daily-plan/model/calendar";
 import type { QuestUpdateInput } from "@/entities/daily-plan/model/dailyPlanTypes";
+import {
+  LEAGUE_HINTS,
+  type QuestLeagueStatus,
+} from "@/entities/daily-plan/model/leagueEligibility";
+import { LeagueStatusIcon } from "@/entities/daily-plan/ui/QuestLeagueMark";
 import { Button } from "@/shared/ui/Button/ui/Button";
 import { Drawer } from "@/shared/ui/Drawer/ui/Drawer";
 
@@ -25,6 +30,8 @@ interface QuestEditSheetProps {
   onComplete: () => void;
   /** non-null → «Выполнено» is disabled and this hint is shown (date outside today / yesterday) */
   completeLockedReason?: string | null;
+  /** an existing quest: does it count for the league plan points (null — unknown / a new quest) */
+  leagueStatus?: QuestLeagueStatus | null;
 }
 
 /**
@@ -59,6 +66,7 @@ function QuestForm({
   onDelete,
   onComplete,
   completeLockedReason = null,
+  leagueStatus = null,
 }: QuestEditSheetProps & { draft: QuestDraft }) {
   const ids = {
     title: useId(),
@@ -102,6 +110,16 @@ function QuestForm({
     <form className={styles.sheetForm} onSubmit={submit} data-testid="quest-sheet">
       {completed && (
         <p className={styles.sheetNote}>Квест выполнен — можно изменить только название.</p>
+      )}
+      {leagueStatus && (
+        <p
+          className={styles.sheetLeague}
+          data-testid="quest-sheet-league"
+          data-status={leagueStatus}
+        >
+          <LeagueStatusIcon status={leagueStatus} size={14} />
+          {LEAGUE_HINTS[leagueStatus]}
+        </p>
       )}
       <label className={styles.field} htmlFor={ids.title}>
         <span>Название</span>

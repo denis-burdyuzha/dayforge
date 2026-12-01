@@ -562,3 +562,13 @@ $label-width: 48px;
   color: var(--color-warning);
   text-align: center;
 }
+
+/* the quest card: does it count for the league */
+.sheetLeague {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}

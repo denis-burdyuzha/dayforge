@@ -4,7 +4,6 @@ import { CalendarPage } from "@/features/calendar/ui/CalendarPage";
 import { DailyPlanPage } from "@/features/daily-plan/ui/DailyPlanPage";
 import { DailyReportPage } from "@/features/daily-report/ui/DailyReportPage";
 import { FriendProfilePage } from "@/features/friends/ui/FriendProfilePage";
-import { FriendsPage } from "@/features/friends/ui/FriendsPage";
 import { OnboardingPage } from "@/features/onboarding/ui/OnboardingPage";
 import { ShowcasePage } from "@/features/showcase/ui/ShowcasePage";
 import { AuthCallbackPage } from "@/pages/AuthCallbackPage/AuthCallbackPage";
@@ -12,6 +11,7 @@ import { AvatarPlaygroundPage } from "@/pages/AvatarPlaygroundPage/AvatarPlaygro
 import HomePage from "@/pages/HomePage/HomePage";
 import { InvitePage } from "@/pages/InvitePage/InvitePage";
 import { LandingPage } from "@/pages/LandingPage/LandingPage";
+import { LeaguePage } from "@/pages/LeaguePage/LeaguePage";
 import { LoginPage } from "@/pages/LoginPage/LoginPage";
 import { SettingsPage } from "@/pages/SettingsPage/SettingsPage";
 
@@ -83,8 +83,13 @@ export const appRouter = createBrowserRouter([
             element: <DailyReportPage />,
           },
           {
+            path: "league",
+            element: <LeaguePage />,
+          },
+          // the old «Друзья» tab: now a section of «Лига» (invite links and bookmarks still land here)
+          {
             path: "friends",
-            element: <FriendsPage />,
+            element: <Navigate to="/app/league?section=friends" replace />,
           },
           {
             path: "friends/:userId",

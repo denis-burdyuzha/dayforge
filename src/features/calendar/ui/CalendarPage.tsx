@@ -18,7 +18,8 @@ import {
   weekTitle,
 } from "@/entities/daily-plan/model/calendar";
 import type { CalendarQuest, QuestUpdateInput } from "@/entities/daily-plan/model/dailyPlanTypes";
-import { useUserToday } from "@/entities/profile/model/useProfile";
+import { questLeagueStatus } from "@/entities/daily-plan/model/leagueEligibility";
+import { useProfile, useUserToday } from "@/entities/profile/model/useProfile";
 import {
   type CompletingQuest,
   useDeferredQuestCompletion,
@@ -51,6 +52,7 @@ export function CalendarPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { today, now, ready: dayReady } = useUserToday(userId);
+  const { data: profile } = useProfile(userId);
   const { data: character } = useCharacter(userId);
   const characterId = character?.id;
 
@@ -127,6 +129,16 @@ export function CalendarPage() {
     return completion.optimisticIds.has(q.id) ? { ...shown, status: "completed" as const } : shown;
   });
   const dayQuests = allQuests.filter((q) => q.date === date);
+
+  // the opened quest: does it count for the league (by the saved scheduled_at, not the unsaved form)
+  const sheetQuest = draft?.id ? allQuests.find((q) => q.id === draft.id) : undefined;
+  const sheetLeagueStatus =
+    sheetQuest && profile
+      ? questLeagueStatus(sheetQuest, sheetQuest.date, {
+          timezone: profile.timezone,
+          dayStartTime: profile.dayStartTime,
+        })
+      : null;
 
   function openQuest(q: CalendarQuest) {
     setSheetError(null);
@@ -352,6 +364,7 @@ export function CalendarPage() {
         completeLockedReason={
           draft?.id && !isDateEditable(draft.date, today) ? DATE_NOT_EDITABLE_MESSAGE : null
         }
+        leagueStatus={sheetLeagueStatus}
       />
 
       <QuestUndoBar pending={completion.pending} onUndoLast={completion.undoLast} />

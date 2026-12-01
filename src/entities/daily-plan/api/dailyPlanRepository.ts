@@ -25,6 +25,7 @@ function mapQuestRow(row: {
   start_time?: string | null;
   duration_minutes?: number | null;
   source?: string | null;
+  scheduled_at?: string | null;
 }): Quest {
   return {
     id: row.id,
@@ -42,6 +43,7 @@ function mapQuestRow(row: {
     startTime: row.start_time ? row.start_time.slice(0, 5) : null,
     durationMinutes: row.duration_minutes ?? null,
     source: (row.source as Quest["source"] | null | undefined) ?? "manual",
+    scheduledAt: row.scheduled_at ?? null,
   };
 }
 
@@ -50,7 +52,7 @@ function mapQuestRow(row: {
 // ---------------------------------------------------------------------------
 
 const QUEST_SELECT =
-  "id, daily_plan_id, title, description, status, position, xp_reward, attribute_id, skill_name, hours, skill_id, start_time, duration_minutes, source";
+  "id, daily_plan_id, title, description, status, position, xp_reward, attribute_id, skill_name, hours, skill_id, start_time, duration_minutes, source, scheduled_at";
 
 export const dailyPlanRepository = {
   /**

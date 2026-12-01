@@ -59,7 +59,7 @@ describe("friend view", () => {
   it("title skill: rank by level, capitalised name, full form", () => {
     expect(friendTitleSkill(card)).toMatchObject({
       name: "Зал",
-      rank: "Подмастерье",
+      rank: "Адепт",
       form: 100,
       primaryAttribute: "strength",
     });

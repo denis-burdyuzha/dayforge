@@ -206,7 +206,7 @@ AI-референс → векторизация (полигоны `segment_X_po
 
 **Навыки** (`model/skillPresentation.ts`, `ui/SkillBadge/`):
 
-- `getSkillRank(level)`: 1–2 Новичок, 3–5 Ученик, 6–9 Подмастерье, 10–14 Мастер, 15+ Грандмастер.
+- `getSkillRank(level)`: 1–2 Посвящённый, 3–5 Искатель, 6–9 Адепт, 10–14 Мастер, 15+ Грандмастер.
 - `detectSkillIconCategory(name)` — ключевые слова (рус. основы — подстрока; короткие англ. — с начала слова):
   code, running, fitness, reading, language, driving, design, video, music, marketing, meditation.
 - `getSkillIcon(name, primaryAttribute)` — категория → иконка `lucide-react` (`SKILL_ICON_COMPONENTS`): code →

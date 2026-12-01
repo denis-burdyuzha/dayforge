@@ -27,15 +27,19 @@ import type { AttributeKey } from "./types";
 
 // ── Rank ──
 
-export type SkillRank = "Новичок" | "Ученик" | "Подмастерье" | "Мастер" | "Грандмастер";
+export type SkillRank = "Посвящённый" | "Искатель" | "Адепт" | "Мастер" | "Грандмастер";
 
-/** 1–2 Новичок · 3–5 Ученик · 6–9 Подмастерье · 10–14 Мастер · 15+ Грандмастер */
+/**
+ * The only place of the skill ranks (titles, skill cards, friends, showcase, share image use it; SQL has no ranks —
+ * a friend card sends the level). «Искатель», not «Странник»: that is the wanderer class.
+ * 1–2 Посвящённый · 3–5 Искатель · 6–9 Адепт · 10–14 Мастер · 15+ Грандмастер
+ */
 export function getSkillRank(level: number): SkillRank {
   if (level >= 15) return "Грандмастер";
   if (level >= 10) return "Мастер";
-  if (level >= 6) return "Подмастерье";
-  if (level >= 3) return "Ученик";
-  return "Новичок";
+  if (level >= 6) return "Адепт";
+  if (level >= 3) return "Искатель";
+  return "Посвящённый";
 }
 
 // ── Icon ──

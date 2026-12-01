@@ -9,6 +9,7 @@ import styles from "./SettingsPage.module.scss";
 import { AccountSection } from "./ui/AccountSection";
 import { CharacterSection } from "./ui/CharacterSection";
 import { DaySection } from "./ui/DaySection";
+import { HistorySection } from "./ui/HistorySection";
 import { PrivacySection } from "./ui/PrivacySection";
 
 /** What every section receives */
@@ -30,6 +31,7 @@ const SECTIONS: ReadonlyArray<{ id: string; render: (ctx: SectionContext) => Rea
     id: "privacy",
     render: ({ userId, profile }) => <PrivacySection userId={userId} profile={profile} />,
   },
+  { id: "history", render: () => <HistorySection /> },
 ];
 
 export function SettingsPage() {

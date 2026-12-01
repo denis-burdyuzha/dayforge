@@ -14,6 +14,7 @@ import { LandingPage } from "@/pages/LandingPage/LandingPage";
 import { LeaguePage } from "@/pages/LeaguePage/LeaguePage";
 import { LoginPage } from "@/pages/LoginPage/LoginPage";
 import { SettingsPage } from "@/pages/SettingsPage/SettingsPage";
+import { WeekReviewDetailPage, WeekReviewsPage } from "@/pages/WeekReviewsPage/WeekReviewsPage";
 
 import { AppShell } from "../layouts/AppShell";
 import { GuestLayout } from "../layouts/GuestLayout";
@@ -106,6 +107,14 @@ export const appRouter = createBrowserRouter([
           {
             path: "settings",
             element: <SettingsPage />,
+          },
+          {
+            path: "settings/reviews",
+            element: <WeekReviewsPage />,
+          },
+          {
+            path: "settings/reviews/:weekStart",
+            element: <WeekReviewDetailPage />,
           },
         ],
       },

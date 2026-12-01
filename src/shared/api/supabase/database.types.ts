@@ -1140,6 +1140,13 @@ export type Database = {
           skill_name: string;
         }[];
       };
+      _skill_hours: {
+        Args: { p_character_id: string; p_from: string; p_to: string };
+        Returns: {
+          hours: number;
+          skill_id: string;
+        }[];
+      };
       _skill_level_for_xp: { Args: { p_xp: number }; Returns: number };
       _snapshot_aspect: { Args: { p_attributes: Json }; Returns: string };
       _snapshot_tier: { Args: { p_level: number }; Returns: number };
@@ -1151,6 +1158,10 @@ export type Database = {
       _upsert_character_snapshot: {
         Args: { p_character_id: string; p_date: string };
         Returns: undefined;
+      };
+      _user_day_start: {
+        Args: { p_date: string; p_user_id: string };
+        Returns: string;
       };
       _user_today: {
         Args: { p_now?: string; p_user_id: string };
@@ -1205,6 +1216,8 @@ export type Database = {
       get_my_relics: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_streak: { Args: Record<PropertyKey, never>; Returns: Json };
       get_or_create_daily_plan: { Args: { p_date: string }; Returns: Json };
+      get_week_review: { Args: { p_week_start: string }; Returns: Json };
+      get_week_review_list: { Args: Record<PropertyKey, never>; Returns: Json };
       mark_league_result_seen: {
         Args: { p_week_start: string };
         Returns: undefined;

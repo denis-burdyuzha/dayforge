@@ -1,8 +1,12 @@
 import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef } from "react";
 
+import { isAttributeKey } from "@/entities/character/model/aspect";
 import { RELIC_THRESHOLDS, romanTier } from "@/entities/character/model/relics";
-import { Relic } from "@/entities/character/ui/Relic";
+import { getSkillColor } from "@/entities/character/model/skillPresentation";
+import { Relic, relicMaterialColor } from "@/entities/character/ui/Relic";
 import { Button } from "@/shared/ui/Button/ui/Button";
+import { type ImpactHandle, ImpactLayer, impactVibrate, shakeElement } from "@/shared/ui/impact";
 import { LevelUp } from "@/shared/ui/LevelUp/ui/LevelUp";
 
 import type { Reward } from "../model/useRewardQueue";
@@ -29,7 +33,43 @@ function RelicReward({
   onNext: () => void;
 }) {
   const { relic } = reward;
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotion() ?? false;
+  const impact = useRef<ImpactHandle>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const relicRef = useRef<HTMLDivElement>(null);
+  const attr =
+    relic.primaryAttribute && isAttributeKey(relic.primaryAttribute)
+      ? relic.primaryAttribute
+      : null;
+  const material = relicMaterialColor(relic.tier, getSkillColor(attr));
+
+  // the hit when the relic lands (~0.4 s): particles of the material colour, shockwave, flash, shake;
+  // mythic — a second hit 250 ms later
+  useEffect(() => {
+    if (reduce) return;
+    const hit = (strength: number) => {
+      const r = relicRef.current?.getBoundingClientRect();
+      if (!r) return;
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      impact.current?.flash(material, 0.45 * strength);
+      impact.current?.shockwave(x, y, material, 200 * strength);
+      impact.current?.burst(x, y, {
+        count: Math.round(24 * strength),
+        colors: [material, "#ffffff"],
+      });
+      shakeElement(contentRef.current, 8 * strength);
+    };
+    const timers = [
+      window.setTimeout(() => {
+        hit(1);
+        impactVibrate();
+      }, 420),
+    ];
+    if (relic.tier === 4) timers.push(window.setTimeout(() => hit(1.2), 670));
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, [reduce, material, relic.tier]);
+
   const text = `Реликвия ${romanTier(relic.tier)} · ${relic.skillName} · ${RELIC_THRESHOLDS[relic.tier]} часов`;
 
   return (
@@ -40,23 +80,32 @@ function RelicReward({
       aria-labelledby="relic-reward-title"
       data-testid="relic-reward"
     >
-      <div className={styles.content}>
+      <div ref={contentRef} className={styles.content}>
         <p id="relic-reward-title" className={styles.label}>
           Получена реликвия
         </p>
         <motion.div
+          ref={relicRef}
           className={styles.relic}
-          initial={reduce ? false : { y: 160, scale: 0.2, rotate: -40, opacity: 0 }}
-          animate={{ y: 0, scale: 1, rotate: 0, opacity: 1 }}
-          transition={{ type: "spring", stiffness: 140, damping: 14, delay: 0.1 }}
+          data-testid="relic-reward-relic"
+          {...(reduce
+            ? {
+                initial: { opacity: 0 },
+                animate: { opacity: 1 },
+                transition: { duration: 0.3 },
+              }
+            : {
+                // falls from above spinning (0–0.42 s), then slams in: 1.45 → 0.92 → 1.04 → 1
+                initial: { y: -300, rotate: -240, scale: 0.5, opacity: 0 },
+                animate: {
+                  y: [-300, 0, 0, 0, 0],
+                  rotate: [-240, 0, 0, 0, 0],
+                  scale: [0.5, 1.45, 0.92, 1.04, 1],
+                  opacity: [0, 1, 1, 1, 1],
+                },
+                transition: { duration: 0.75, times: [0, 0.56, 0.72, 0.86, 1], ease: "easeOut" },
+              })}
         >
-          <motion.span
-            className={styles.burst}
-            aria-hidden="true"
-            initial={reduce ? false : { scale: 0.3, opacity: 0.9 }}
-            animate={{ scale: 1.9, opacity: 0 }}
-            transition={{ duration: 0.9, delay: 0.45, ease: "easeOut" }}
-          />
           <Relic
             tier={relic.tier}
             skillName={relic.skillName}
@@ -78,6 +127,7 @@ function RelicReward({
           Дальше
         </Button>
       </div>
+      <ImpactLayer ref={impact} />
     </div>
   );
 }

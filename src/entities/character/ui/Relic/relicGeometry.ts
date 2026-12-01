@@ -70,3 +70,8 @@ export function shadeFacet(base: string, light: number): string {
   const mix = (c: number) => Math.round(k >= 0 ? c + (255 - c) * k * 0.45 : c * (1 + k * 0.55));
   return `rgb(${mix(r)}, ${mix(g)}, ${mix(b)})`;
 }
+
+/** The main colour of a relic's material: I–III metals, IV the skill's main attribute colour */
+export function relicMaterialColor(tier: RelicTier, attributeColor: string): string {
+  return tier === 4 ? attributeColor : RELIC_MATERIAL[tier];
+}

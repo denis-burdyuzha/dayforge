@@ -35,14 +35,6 @@
   height: 128px;
 }
 
-.burst {
-  position: absolute;
-  inset: 16px;
-  border-radius: 50%;
-  border: 2px solid rgb(255 255 255 / 70%);
-  pointer-events: none;
-}
-
 .text {
   margin: 0;
   font-size: var(--font-size-lg, 1.125rem);

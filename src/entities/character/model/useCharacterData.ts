@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
 
 import { useUserToday } from "@/entities/profile/model/useProfile";
 
@@ -7,6 +8,11 @@ import type { CharacterSkill } from "../model/characterSkillTypes";
 import { enrichSkillWithStats } from "../model/characterSkillTypes";
 import type { CharacterAttribute, DailyState, XpEvent } from "./characterTypes";
 import { useCharacter } from "./useCharacter";
+
+// stable «no data» values: a fresh [] per render would break every memo downstream (the avatar redraws)
+const NO_ATTRIBUTES: CharacterAttribute[] = [];
+const NO_XP_EVENTS: XpEvent[] = [];
+const NO_SKILLS: CharacterSkill[] = [];
 
 /**
  * Aggregates all character-related data needed by the Character/Home page.
@@ -68,13 +74,19 @@ export function useCharacterData(userId: string | undefined) {
     xpEventsQuery.error ??
     characterSkillsQuery.error;
 
+  // the same array while the query data is the same (memoised avatar params depend on it)
+  const characterSkills = useMemo(
+    () => (characterSkillsQuery.data ?? NO_SKILLS).map(enrichSkillWithStats),
+    [characterSkillsQuery.data],
+  );
+
   return {
     character: characterQuery.data ?? null,
-    attributes: attributesQuery.data ?? [],
+    attributes: attributesQuery.data ?? NO_ATTRIBUTES,
     todayState: stateQuery.data ?? null,
-    xpEvents: xpEventsQuery.data ?? [],
+    xpEvents: xpEventsQuery.data ?? NO_XP_EVENTS,
     /** User-defined skills with computed level + form stats */
-    characterSkills: (characterSkillsQuery.data ?? []).map(enrichSkillWithStats),
+    characterSkills,
     /** the user's day (by the profile's day boundary) */
     today,
     dayStartTime,

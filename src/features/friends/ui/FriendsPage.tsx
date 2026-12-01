@@ -5,7 +5,7 @@ import { ErrorState } from "@/shared/ui/ErrorState/ui/ErrorState";
 import { Loading } from "@/shared/ui/Loading/ui/Loading";
 
 import { useFriends, useMyFriendCode } from "../model/useFriends";
-import { useShareInvite } from "../model/useShareInvite";
+import { useInvitePost } from "../model/useInvitePost";
 import { FriendRow } from "./FriendRow";
 import styles from "./Friends.module.scss";
 import { InviteCard } from "./InviteCard";
@@ -14,12 +14,12 @@ import { InviteCard } from "./InviteCard";
 export function FriendsPage() {
   const friends = useFriends();
   const { data: my } = useMyFriendCode();
-  const share = useShareInvite(my?.code);
+  const post = useInvitePost(my?.code);
 
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>Друзья</h1>
-      <InviteCard />
+      <InviteCard post={post} />
 
       {friends.isLoading ? (
         <Loading label="Загружаем друзей…" />
@@ -50,14 +50,15 @@ export function FriendsPage() {
           </p>
           <Button
             variant="secondary"
-            onClick={() => void share()}
-            disabled={!my?.code}
+            onClick={() => void post.invite()}
+            disabled={!post.ready}
             data-testid="empty-invite"
           >
             Пригласить друга
           </Button>
         </div>
       )}
+      {post.cardElement}
     </div>
   );
 }

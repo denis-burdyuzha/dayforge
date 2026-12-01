@@ -42,6 +42,8 @@ export interface AttributeRuneRingProps {
   sigilVisible?: boolean;
   /** no turning / floating — a still frame (the share image) */
   still?: boolean;
+  /** showcase reveal: a rune slams in when it lights up, the sigil opens from the centre */
+  revealAnimation?: boolean;
 }
 
 const FLASH_MS = 400;
@@ -67,6 +69,7 @@ export function AttributeRuneRing({
   litRunes = 7,
   sigilVisible = true,
   still = false,
+  revealAnimation = false,
 }: AttributeRuneRingProps) {
   const values = Object.fromEntries(ATTRIBUTE_ORDER.map((a) => [a, attributes[a] ?? 1])) as Record<
     AttributeKey,
@@ -159,7 +162,12 @@ export function AttributeRuneRing({
       data-testid="attribute-rune-fit"
     >
       <div
-        className={[styles.ring, active ? styles.paused : "", still ? styles.still : ""]
+        className={[
+          styles.ring,
+          active ? styles.paused : "",
+          still ? styles.still : "",
+          revealAnimation ? styles.revealing : "",
+        ]
           .filter(Boolean)
           .join(" ")}
         style={
@@ -175,7 +183,11 @@ export function AttributeRuneRing({
         data-paused={active ? "true" : undefined}
       >
         {showAspectSigil && (
-          <div className={styles.sigilLayer} style={{ opacity: sigilVisible ? 1 : 0 }}>
+          <div
+            className={styles.sigilLayer}
+            style={{ opacity: sigilVisible ? 1 : 0 }}
+            data-visible={sigilVisible ? "true" : "false"}
+          >
             <AspectSigil attributes={values} diameter={size * ASPECT_SIGIL_FACTOR} />
           </div>
         )}

@@ -1,1 +1,2 @@
-export { StreakBadge, StreakWeek } from "./Streak";
+export { StreakBadge, StreakDot, StreakLegend, StreakWeek } from "./Streak";
+export { StreakBlock } from "./StreakBlock";

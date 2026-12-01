@@ -265,6 +265,19 @@ describe("sanitizeItems", () => {
     expect(alias!.skill).toEqual({ kind: "existing", skillId: "skill-en" });
   });
 
+  it("a new skill with an icon outside the list → misc; a listed icon stays", () => {
+    const [unknown, known] = sanitize([
+      item({
+        skill: { kind: "new", name: "Гончарство", attributes: ["creativity"], icon: "dragon" },
+      }),
+      item({
+        skill: { kind: "new", name: "Плавание", attributes: ["endurance"], icon: "swimming" },
+      }),
+    ]);
+    expect(unknown!.skill).toMatchObject({ kind: "new", name: "Гончарство", icon: "misc" });
+    expect(known!.skill).toMatchObject({ kind: "new", icon: "swimming" });
+  });
+
   it("duration: multiples of 5 within 5–480; out of range → low + note", () => {
     const [rounded, tiny, huge] = sanitize([
       item({ durationMinutes: 47 }),

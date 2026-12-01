@@ -1,3 +1,6 @@
+$streak: #ff9a3c;
+$frozen: #6cc4ff;
+
 .badge {
   display: inline-flex;
   align-items: center;
@@ -12,8 +15,8 @@
 }
 
 .badgeActive {
-  color: #ff9a3c;
-  background: color-mix(in oklch, #ff9a3c 14%, var(--color-surface-raised));
+  color: $streak;
+  background: color-mix(in oklch, $streak 14%, var(--color-surface-raised));
 }
 
 .badgeValue {
@@ -39,15 +42,61 @@
   gap: 4px;
 }
 
+/* ── one circle ── */
 .dot {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   border: 2px solid var(--color-border);
-  color: var(--color-bg);
   box-sizing: border-box;
+  color: var(--color-text-secondary);
+
+  &[data-status="done"] {
+    border-color: $streak;
+    background: $streak;
+    color: #2a1300;
+  }
+
+  &[data-status="frozen"] {
+    border-color: $frozen;
+    background: color-mix(in oklch, $frozen 30%, transparent);
+    color: $frozen;
+  }
+
+  &[data-status="missed"] {
+    border-color: color-mix(in oklch, var(--color-text-secondary) 40%, transparent);
+    background: color-mix(in oklch, var(--color-text-secondary) 14%, transparent);
+    color: var(--color-text-secondary);
+  }
+
+  &[data-status="today"] {
+    border-color: $streak;
+    animation: todayPulse 1.6s ease-in-out infinite;
+  }
+
+  /* done today: the fill plus an outer ring */
+  &[data-status="done"][data-today="true"] {
+    box-shadow:
+      0 0 0 2px var(--color-surface),
+      0 0 0 4px $streak;
+  }
+
+  &[data-status="future"] {
+    opacity: 0.3;
+  }
+}
+
+@keyframes todayPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklch, $streak 55%, transparent);
+  }
+
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in oklch, $streak 0%, transparent);
+  }
 }
 
 .dayLabel {
@@ -55,33 +104,33 @@
   color: var(--color-text-secondary);
 }
 
-.day[data-status="done"] .dot {
-  border-color: #ff9a3c;
-  background: #ff9a3c;
-}
-
-.day[data-status="frozen"] .dot {
-  border-color: #6cc4ff;
-  background: color-mix(in oklch, #6cc4ff 22%, transparent);
-  color: #6cc4ff;
-}
-
-.day[data-status="missed"] .dot {
-  border-style: dashed;
-  opacity: 0.6;
-}
-
-.day[data-status="today"] .dot {
-  border-color: #ff9a3c;
-}
-
-.day[data-status="today"] .dayLabel {
+.dayLabelToday {
   color: var(--color-text);
   font-weight: var(--font-weight-semibold);
 }
 
-.day[data-status="future"] .dot {
-  opacity: 0.35;
+/* ── legend ── */
+.legend {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.legendDot {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  flex-shrink: 0;
 }
 
 .srOnly {
@@ -91,4 +140,10 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot[data-status="today"] {
+    animation: none;
+  }
 }

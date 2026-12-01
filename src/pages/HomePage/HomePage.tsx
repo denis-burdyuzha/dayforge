@@ -23,7 +23,7 @@ import { AttributeRune, AttributeRuneRing } from "@/entities/character/ui/Attrib
 import { ModularAvatar } from "@/entities/character/ui/ModularAvatar";
 import { RelicRow } from "@/entities/character/ui/Relic";
 import { SkillCard, SkillTitlePlate } from "@/entities/character/ui/SkillBadge";
-import { StreakBadge, StreakWeek } from "@/entities/character/ui/Streak";
+import { StreakBlock } from "@/entities/character/ui/Streak";
 import { isInUserDay } from "@/shared/lib/userDay";
 import { Badge } from "@/shared/ui/Badge/ui/Badge";
 import { Card } from "@/shared/ui/Card/ui/Card";
@@ -322,8 +322,7 @@ const HomePage = () => {
 
           {streak && (
             <div className={styles.streakRow} data-testid="hero-streak">
-              <StreakBadge value={streak.current} active={streak.todayDone} />
-              <StreakWeek days={streak.week} />
+              <StreakBlock streak={streak} />
             </div>
           )}
 

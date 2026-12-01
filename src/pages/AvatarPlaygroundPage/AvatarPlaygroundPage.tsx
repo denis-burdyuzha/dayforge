@@ -25,6 +25,7 @@ import { preloadAllFoxTiers } from "@/entities/character/ui/ModularAvatar/creatu
 import { SkillCard, SkillTitlePlate } from "@/entities/character/ui/SkillBadge";
 
 import styles from "./AvatarPlaygroundPage.module.scss";
+import { SkillIconGallery } from "./SkillIconGallery";
 
 const PRESET_SKILLS = [
   { id: "prog", name: "Программирование", level: 5 },
@@ -558,6 +559,8 @@ export function AvatarPlaygroundPage() {
               />
             </div>
           </section>
+
+          <SkillIconGallery />
         </div>
 
         {/* Right Side: Avatar Render & Params Inspector */}

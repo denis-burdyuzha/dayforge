@@ -208,3 +208,56 @@
 .still .float {
   animation: none;
 }
+
+/* Showcase reveal (revealAnimation): a rune slams in as it lights up; the sigil opens from the centre.
+   `scale` is animated on its own so the rune keeps its translate(-50%, -50%). */
+.revealing .spoke[data-lit="true"] .rune {
+  animation: runeSlam 220ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.revealing .sigilLayer[data-visible="true"] {
+  animation: sigilOpen 420ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@keyframes runeSlam {
+  0% {
+    scale: 2.4;
+    opacity: 0;
+  }
+
+  55% {
+    scale: 0.92;
+    opacity: 1;
+  }
+
+  80% {
+    scale: 1.04;
+  }
+
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes sigilOpen {
+  0% {
+    scale: 0.2;
+    opacity: 0;
+  }
+
+  70% {
+    scale: 1.06;
+  }
+
+  100% {
+    scale: 1;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .revealing .spoke[data-lit="true"] .rune,
+  .revealing .sigilLayer[data-visible="true"] {
+    animation: none;
+  }
+}

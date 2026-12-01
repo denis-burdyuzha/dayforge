@@ -3,8 +3,8 @@ import { forwardRef } from "react";
 import type { AvatarParams } from "@/entities/character/model/avatarTypes";
 import type { Relic as RelicData } from "@/entities/character/model/relics";
 import type { SkillView } from "@/entities/character/model/skillPresentation";
+import { aspectBackground } from "@/shared/lib/aspectBackground";
 
-import { showcaseBackground } from "../model/showcaseBackground";
 import { FINAL_FRAME } from "../model/useShowcaseTimeline";
 import styles from "./ShareCard.module.scss";
 import { ShowcaseScene } from "./ShowcaseScene";
@@ -29,7 +29,7 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function Sha
 ) {
   return (
     <div ref={ref} className={styles.card} data-testid="share-card" aria-hidden="true">
-      <div className={styles.stage} style={showcaseBackground(aspectColor)}>
+      <div className={styles.stage} style={aspectBackground(aspectColor)}>
         <div className={styles.scene}>
           <ShowcaseScene
             name={name}

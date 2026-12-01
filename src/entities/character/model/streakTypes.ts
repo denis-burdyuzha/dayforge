@@ -44,3 +44,11 @@ export function mapStreak(raw: unknown): Streak {
     })),
   };
 }
+
+/** The hint under the week, by the state of today */
+export function streakHint(streak: Pick<Streak, "current" | "todayDone">): string {
+  if (streak.todayDone) return "Сегодня засчитано";
+  return streak.current === 0
+    ? "Сдай вечерний отчёт — и серия начнётся"
+    : "Сдай вечерний отчёт, чтобы продолжить серию";
+}

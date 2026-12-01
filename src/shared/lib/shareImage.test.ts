@@ -8,4 +8,8 @@ describe("shareFileName", () => {
     expect(shareFileName("Ли_42")).toBe("dayforge-Ли_42.png");
     expect(shareFileName("  ?!  ")).toBe("dayforge-персонаж.png");
   });
+
+  it("an optional prefix", () => {
+    expect(shareFileName("Рыжая", "invite")).toBe("dayforge-invite-Рыжая.png");
+  });
 });

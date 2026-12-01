@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
-/** The background: a soft radial glow of the aspect colour; no aspect — neutral dark with a white glow */
-export function showcaseBackground(aspectColor: string | null): CSSProperties {
+/** The showcase / share-card background: a soft radial glow of the aspect colour; no aspect — neutral dark with a white glow */
+export function aspectBackground(aspectColor: string | null): CSSProperties {
   const glow = aspectColor ?? "#ffffff";
   const strength = aspectColor ? 42 : 16;
   return {

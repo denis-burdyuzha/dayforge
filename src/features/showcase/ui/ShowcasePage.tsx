@@ -20,6 +20,7 @@ import { type ImpactHandle, ImpactLayer, impactVibrate, shakeElement } from "@/s
 import { LoadingScreen } from "@/shared/ui/LoadingScreen/LoadingScreen";
 
 import { showcaseStats } from "../model/showcaseStats";
+import { useAvatarAssetStatus } from "../model/useAvatarAssetStatus";
 import { useShowcaseTimeline } from "../model/useShowcaseTimeline";
 import { ShareCard } from "./ShareCard";
 import styles from "./Showcase.module.scss";
@@ -35,8 +36,6 @@ export function ShowcasePage() {
   const { data: relicProgress } = useMyRelics(userId);
   const reduce = useReducedMotion() ?? false;
   const [runKey, setRunKey] = useState(0);
-  // the reveal starts when the scene is on screen, not while the data loads
-  const frame = useShowcaseTimeline(runKey, reduce, !isLoading && Boolean(character));
   const { notify } = useNotifications();
   // the share card is mounted only while the image is prepared
   const [preparing, setPreparing] = useState(false);
@@ -52,28 +51,41 @@ export function ShowcasePage() {
   );
   const aspect = avatarParams ? getAspect(avatarParams.attributeValues) : null;
   const effectColor = aspect ? ATTRIBUTE_COLORS[aspect] : "#ffffff";
+  // cold start: the creature's polygon chunk must be on screen before the reveal (else the hit lands on an empty
+  // canvas); not loaded in 3 s → the final frame without the reveal
+  const assetStatus = useAvatarAssetStatus(
+    avatarParams?.evolution.classArchetype ?? null,
+    avatarParams?.evolution.level ?? character?.level ?? 1,
+  );
+  const noReveal = reduce || assetStatus === "failed";
+  // the reveal starts when the scene and the creature are on screen
+  const frame = useShowcaseTimeline(
+    runKey,
+    noReveal,
+    !isLoading && Boolean(character) && assetStatus === "ready",
+  );
 
   const centerOf = (el: Element | null | undefined) => {
     const r = el?.getBoundingClientRect();
     return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
   };
 
-  // THE HIT (0.4 s): flash + shockwave + 24 particles from the character + shake + vibration
+  // THE HIT (0.4 s): flash + shockwave + 32 particles from the character + shake + vibration
   useEffect(() => {
-    if (!frame.colored || reduce) return;
+    if (!frame.colored || noReveal) return;
     const c = centerOf(sceneRef.current?.querySelector('[data-testid="showcase-avatar-body"]'));
     if (!c) return;
     const color = effectColor;
     impact.current?.flash(color, 0.7);
     impact.current?.shockwave(c.x, c.y, color, 240);
-    impact.current?.burst(c.x, c.y, { count: 24, colors: [color, "#ffffff", color] });
+    impact.current?.burst(c.x, c.y, { count: 32, colors: [color, "#ffffff", color] });
     shakeElement(sceneRef.current, 8);
     impactVibrate();
-  }, [frame.colored, reduce, effectColor]);
+  }, [frame.colored, noReveal, effectColor]);
 
   // every rune: 8 particles at the rune when its slam lands; the last one — a small shake
   useEffect(() => {
-    if (frame.litRunes === 0 || reduce) return;
+    if (frame.litRunes === 0 || noReveal) return;
     const n = frame.litRunes;
     const timer = window.setTimeout(() => {
       const spokes = sceneRef.current?.querySelectorAll<HTMLElement>("[data-spoke]");
@@ -86,21 +98,19 @@ export function ShowcasePage() {
           colors: [isAttributeKey(attr) ? ATTRIBUTE_COLORS[attr] : "#ffffff", "#ffffff"],
           minDistance: 40,
           maxDistance: 90,
-          minSize: 3,
-          maxSize: 6,
         });
       }
       if (n === 7) shakeElement(sceneRef.current, 4);
     }, 120); // the slam (220 ms) lands at ~55 %
     return () => window.clearTimeout(timer);
-  }, [frame.litRunes, reduce]);
+  }, [frame.litRunes, noReveal]);
 
   // the sigil opens with a shockwave from the centre
   useEffect(() => {
-    if (!frame.sigil || reduce) return;
+    if (!frame.sigil || noReveal) return;
     const c = centerOf(sceneRef.current?.querySelector('[data-testid="attribute-rune-ring"]'));
     if (c) impact.current?.shockwave(c.x, c.y, effectColor, 200);
-  }, [frame.sigil, reduce, effectColor]);
+  }, [frame.sigil, noReveal, effectColor]);
 
   useEffect(() => {
     if (!preparing) return;
@@ -159,22 +169,33 @@ export function ShowcasePage() {
         <X size={24} aria-hidden="true" />
       </button>
 
-      <div ref={sceneRef} className={styles.sceneWrap}>
-        <ShowcaseScene
-          name={character.name}
-          className={classLabel}
-          avatarParams={avatarParams}
-          titleSkill={titleSkill}
-          relics={relics}
-          stats={stats}
-          frame={frame}
-          ringSize={Math.min(340, Math.round(window.innerWidth * 0.86))}
-          relicSize={40}
-          onAvatarClick={() => setRunKey((k) => k + 1)}
-          runKey={runKey}
-          accentColor={aspectColor}
-        />
-      </div>
+      {assetStatus === "loading" ? (
+        <div
+          className={styles.coldStart}
+          data-testid="showcase-cold-start"
+          aria-label="Загрузка персонажа"
+        >
+          <span className={styles.coldPulse} aria-hidden="true" />
+        </div>
+      ) : (
+        <div ref={sceneRef} className={styles.sceneWrap}>
+          <ShowcaseScene
+            name={character.name}
+            className={classLabel}
+            avatarParams={avatarParams}
+            titleSkill={titleSkill}
+            relics={relics}
+            stats={stats}
+            frame={frame}
+            ringSize={Math.min(340, Math.round(window.innerWidth * 0.86))}
+            relicSize={40}
+            onAvatarClick={() => setRunKey((k) => k + 1)}
+            runKey={runKey}
+            accentColor={aspectColor}
+            still={assetStatus === "failed"}
+          />
+        </div>
+      )}
       <ImpactLayer ref={impact} />
 
       <footer className={styles.footer}>

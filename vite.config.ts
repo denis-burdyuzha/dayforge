@@ -11,4 +11,9 @@ export default defineConfig({
       "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
+  // dev only (`server` is not used by `vite build`): a phone opens the dev server through a Cloudflare quick tunnel —
+  // see docs/ai-context/phone-testing.md
+  server: {
+    allowedHosts: [".trycloudflare.com"],
+  },
 });

@@ -57,6 +57,9 @@ export interface AddFriendResult {
 export interface InvitePreview {
   name: string;
   classId: CharacterClassId | null;
+  level: number;
+  /** avatar asset tier 1–5 */
+  tier: number;
 }
 
 type Raw = Record<string, unknown>;
@@ -134,5 +137,10 @@ export function mapInvitePreview(raw: unknown): InvitePreview | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Raw;
   if (typeof r.name !== "string") return null;
-  return { name: r.name, classId: toClassId(r.class) };
+  return {
+    name: r.name,
+    classId: toClassId(r.class),
+    level: Number(r.level ?? 1),
+    tier: Number(r.tier ?? 1),
+  };
 }

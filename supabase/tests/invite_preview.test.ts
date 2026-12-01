@@ -36,13 +36,29 @@ beforeAll(async () => {
 }, 60_000);
 
 describe("get_invite_preview", () => {
-  it("anon: only the name and the class (any case, spaces)", async () => {
-    expect(await preview(codeB)).toEqual({ name: "Бета", class: "warrior" });
-    expect(await preview(` ${codeB.toLowerCase()} `)).toEqual({ name: "Бета", class: "warrior" });
+  it("anon: only the name, class, level and tier (any case, spaces)", async () => {
+    expect(await preview(codeB)).toEqual({ name: "Бета", class: "warrior", level: 1, tier: 1 });
+    expect(await preview(` ${codeB.toLowerCase()} `)).toEqual({
+      name: "Бета",
+      class: "warrior",
+      level: 1,
+      tier: 1,
+    });
+  });
+
+  it("level and tier follow the character (tier 3 from level 10)", async () => {
+    await db.query("update public.characters set level = 12 where profile_id = $1", [USER_B]);
+    expect(await preview(codeB)).toEqual({ name: "Бета", class: "warrior", level: 12, tier: 3 });
+    await db.query("update public.characters set level = 1 where profile_id = $1", [USER_B]);
   });
 
   it("signed in works the same", async () => {
-    expect(await preview(codeB, USER_A)).toEqual({ name: "Бета", class: "warrior" });
+    expect(await preview(codeB, USER_A)).toEqual({
+      name: "Бета",
+      class: "warrior",
+      level: 1,
+      tier: 1,
+    });
   });
 
   it("bad / unknown code, or no character → null", async () => {

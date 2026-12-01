@@ -1,0 +1,73 @@
+/* Off screen while it is drawn; the render resets the position (see shared/lib/shareImage.ts) */
+.card {
+  position: fixed;
+  left: -12000px;
+  top: 0;
+  width: 1080px;
+  height: 1350px;
+  overflow: hidden;
+  pointer-events: none;
+  font-family: var(--font-family);
+}
+
+/* 360×450 layout ×3 */
+.stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 360px;
+  height: 450px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 24px 14px;
+  transform: scale(3);
+  transform-origin: 0 0;
+  color: #ffffff;
+}
+
+/* full width: the rune ring sizes itself from its container (min(ring, 100% − gutter)) */
+.hero {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.title {
+  margin: 2px 0 10px;
+  max-width: 100%;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.benefits {
+  width: 100%;
+}
+
+.footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.code {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.brand {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 60%);
+}

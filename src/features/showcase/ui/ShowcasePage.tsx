@@ -12,12 +12,12 @@ import { pickTitleSkill, toSkillView } from "@/entities/character/model/skillPre
 import { useCharacterData } from "@/entities/character/model/useCharacterData";
 import { useMyRelics } from "@/entities/character/model/useRelics";
 import { useStreak } from "@/entities/character/model/useStreak";
+import { aspectBackground } from "@/shared/lib/aspectBackground";
 import { useNotifications } from "@/shared/lib/notifications/context";
+import { renderNodeImage, shareFileName, shareOrDownload } from "@/shared/lib/shareImage";
 import { Button } from "@/shared/ui/Button/ui/Button";
 import { LoadingScreen } from "@/shared/ui/LoadingScreen/LoadingScreen";
 
-import { renderShareImage, shareFileName, shareOrDownload } from "../model/shareImage";
-import { showcaseBackground } from "../model/showcaseBackground";
 import { showcaseStats } from "../model/showcaseStats";
 import { useShowcaseTimeline } from "../model/useShowcaseTimeline";
 import { ShareCard } from "./ShareCard";
@@ -48,9 +48,13 @@ export function ShowcasePage() {
     (async () => {
       try {
         if (!node) throw new Error("NO_NODE");
-        const blob = await renderShareImage(node);
+        const blob = await renderNodeImage(node, { width: 1080, height: 1920 });
         if (cancelled) return;
-        const result = await shareOrDownload(blob, shareFileName(characterName));
+        const result = await shareOrDownload(
+          blob,
+          shareFileName(characterName),
+          "Мой персонаж в Dayforge",
+        );
         if (result === "downloaded") notify("Картинка сохранена", "success");
       } catch {
         if (!cancelled) notify("Не удалось подготовить картинку", "error");
@@ -85,7 +89,7 @@ export function ShowcasePage() {
   };
 
   return (
-    <div className={styles.page} style={showcaseBackground(aspectColor)} data-testid="showcase">
+    <div className={styles.page} style={aspectBackground(aspectColor)} data-testid="showcase">
       <button
         type="button"
         className={styles.close}

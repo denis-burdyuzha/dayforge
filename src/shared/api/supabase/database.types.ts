@@ -41,6 +41,7 @@ export type Database = {
           id: string;
           name: string;
         };
+        ComputedFields: never;
         Insert: {
           code: string;
           created_at?: string;
@@ -61,6 +62,7 @@ export type Database = {
         Row: {
           word: string;
         };
+        ComputedFields: never;
         Insert: {
           word: string;
         };
@@ -78,6 +80,7 @@ export type Database = {
           updated_at: string;
           value: number;
         };
+        ComputedFields: never;
         Insert: {
           attribute_id: string;
           character_id: string;
@@ -125,6 +128,7 @@ export type Database = {
           total_hours: number;
           total_xp: number;
         };
+        ComputedFields: never;
         Insert: {
           aliases?: string[];
           character_id: string;
@@ -178,49 +182,50 @@ export type Database = {
       character_snapshots: {
         Row: {
           aspect: string | null;
-          attributes: Json;
+          attributes: NonNullable<Json>;
           character_id: string;
           created_at: string;
           id: string;
           level: number;
-          relics: Json;
+          relics: NonNullable<Json>;
           skills_count: number;
           snapshot_date: string;
           streak: number;
           tier: number;
-          top_skills: Json;
+          top_skills: NonNullable<Json>;
           total_xp: number;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           aspect?: string | null;
-          attributes: Json;
+          attributes: NonNullable<Json>;
           character_id: string;
           created_at?: string;
           id?: string;
           level: number;
-          relics?: Json;
+          relics?: NonNullable<Json>;
           skills_count?: number;
           snapshot_date: string;
           streak?: number;
           tier: number;
-          top_skills?: Json;
+          top_skills?: NonNullable<Json>;
           total_xp: number;
           updated_at?: string;
         };
         Update: {
           aspect?: string | null;
-          attributes?: Json;
+          attributes?: NonNullable<Json>;
           character_id?: string;
           created_at?: string;
           id?: string;
           level?: number;
-          relics?: Json;
+          relics?: NonNullable<Json>;
           skills_count?: number;
           snapshot_date?: string;
           streak?: number;
           tier?: number;
-          top_skills?: Json;
+          top_skills?: NonNullable<Json>;
           total_xp?: number;
           updated_at?: string;
         };
@@ -245,6 +250,7 @@ export type Database = {
           total_xp: number;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           class?: string | null;
           created_at?: string;
@@ -284,6 +290,7 @@ export type Database = {
           status: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           character_id: string;
           created_at?: string;
@@ -319,6 +326,7 @@ export type Database = {
           id: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           character_id: string;
           content: string;
@@ -357,6 +365,7 @@ export type Database = {
           mood: number;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           character_id: string;
           created_at?: string;
@@ -397,6 +406,7 @@ export type Database = {
           result: Json | null;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           parse_id: string;
@@ -437,6 +447,7 @@ export type Database = {
           usage: Json | null;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           attempt?: number;
           created_at?: string;
@@ -477,6 +488,7 @@ export type Database = {
           result: Json | null;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           parse_id: string;
@@ -517,6 +529,7 @@ export type Database = {
           usage: Json | null;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           attempt?: number;
           created_at?: string;
@@ -558,6 +571,7 @@ export type Database = {
           skill_id: string | null;
           value: number;
         };
+        ComputedFields: never;
         Insert: {
           attribute_id?: string | null;
           created_at?: string;
@@ -605,6 +619,7 @@ export type Database = {
           user_high: string;
           user_low: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           created_by: string;
@@ -633,6 +648,7 @@ export type Database = {
           updated_at: string;
           username: string | null;
         };
+        ComputedFields: never;
         Insert: {
           avatar_url?: string | null;
           created_at?: string;
@@ -682,6 +698,7 @@ export type Database = {
           updated_at: string;
           xp_reward: number;
         };
+        ComputedFields: never;
         Insert: {
           attribute_id?: string | null;
           created_at?: string;
@@ -754,6 +771,7 @@ export type Database = {
           id: string;
           type: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           daily_report_id: string;
@@ -786,6 +804,7 @@ export type Database = {
           skill_id: string;
           tier: number;
         };
+        ComputedFields: never;
         Insert: {
           character_id: string;
           earned_at?: string;
@@ -825,6 +844,7 @@ export type Database = {
           id: string;
           name: string;
         };
+        ComputedFields: never;
         Insert: {
           code: string;
           created_at?: string;
@@ -851,6 +871,7 @@ export type Database = {
           report_event_id: string | null;
           skill_id: string | null;
         };
+        ComputedFields: never;
         Insert: {
           amount: number;
           character_id: string;
@@ -912,7 +933,10 @@ export type Database = {
         Args: { p_character_id: string; p_quest_id: string; p_skill_id: string };
         Returns: Json;
       };
-      _current_character_id: { Args: never; Returns: string };
+      _current_character_id: {
+        Args: Record<PropertyKey, never>;
+        Returns: string;
+      };
       _day_summary: {
         Args: { p_character_id: string; p_date: string };
         Returns: Json;
@@ -933,7 +957,7 @@ export type Database = {
         Args: { p_character_id: string; p_date: string; p_skill_id: string };
         Returns: Json;
       };
-      _new_friend_code: { Args: never; Returns: string };
+      _new_friend_code: { Args: Record<PropertyKey, never>; Returns: string };
       _normalize_name_for_ban: { Args: { p_text: string }; Returns: string };
       _normalize_skill_name: { Args: { p_name: string }; Returns: string };
       _own_skill_name: {
@@ -1008,17 +1032,20 @@ export type Database = {
       };
       delete_quest: { Args: { p_quest_id: string }; Returns: Json };
       get_friend_profile: { Args: { p_friend_user_id: string }; Returns: Json };
-      get_friends: { Args: never; Returns: Json };
+      get_friends: { Args: Record<PropertyKey, never>; Returns: Json };
       get_invite_preview: { Args: { p_code: string }; Returns: Json };
-      get_my_friend_code: { Args: never; Returns: Json };
-      get_my_relics: { Args: never; Returns: Json };
-      get_my_streak: { Args: never; Returns: Json };
+      get_my_friend_code: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_my_relics: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_my_streak: { Args: Record<PropertyKey, never>; Returns: Json };
       get_or_create_daily_plan: { Args: { p_date: string }; Returns: Json };
       quest_counts_for_league: {
         Args: { p_quest_id: string };
         Returns: boolean;
       };
-      regenerate_friend_code: { Args: never; Returns: Json };
+      regenerate_friend_code: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
       remove_friend: { Args: { p_friend_user_id: string }; Returns: Json };
       rename_character: { Args: { p_name: string }; Returns: Json };
       save_daily_report: {

@@ -77,9 +77,11 @@ describe("mappers", () => {
   });
 
   it("invite preview", () => {
-    expect(mapInvitePreview({ name: "Бета", class: "warrior" })).toEqual({
+    expect(mapInvitePreview({ name: "Бета", class: "warrior", level: 12, tier: 3 })).toEqual({
       name: "Бета",
       classId: "warrior",
+      level: 12,
+      tier: 3,
     });
     expect(mapInvitePreview(null)).toBeNull();
   });

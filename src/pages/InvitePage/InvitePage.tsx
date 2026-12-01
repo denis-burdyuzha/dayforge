@@ -3,11 +3,15 @@ import { useEffect, useRef } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { useAppState } from "@/entities/auth/model/useAppState";
+import { computeAvatarParams } from "@/entities/character/model/avatarEngine";
 import { characterClasses } from "@/entities/character/model/classes";
+import { ModularAvatar } from "@/entities/character/ui/ModularAvatar";
 import { friendsRepository } from "@/features/friends/api/friendsRepository";
 import { parseFriendCode, savePendingFriendCode } from "@/features/friends/model/friendCode";
 import { friendErrorMessage } from "@/features/friends/model/friendErrors";
+import type { InvitePreview } from "@/features/friends/model/friendTypes";
 import { friendsKeys } from "@/features/friends/model/useFriends";
+import { InviteBenefits } from "@/features/friends/ui/InviteBenefits";
 import { useNotifications } from "@/shared/lib/notifications/context";
 import { Button } from "@/shared/ui/Button/ui/Button";
 import { LoadingScreen } from "@/shared/ui/LoadingScreen/LoadingScreen";
@@ -80,18 +84,17 @@ function InviteScreen({ code, signedIn }: { code: string | null; signedIn: boole
         <p className={styles.logo}>DAYFORGE</p>
         {inviter ? (
           <>
-            {charClass && (
-              <div className={styles.classIcon} aria-hidden="true">
-                {charClass.avatarIcon}
-              </div>
-            )}
+            <div className={styles.avatar} data-testid="invite-avatar">
+              <ModularAvatar params={inviterAvatar(inviter)} size={150} />
+            </div>
             <h1 className={styles.title} data-testid="invite-title">
               {inviter.name} зовёт тебя в Dayforge
             </h1>
-            <p className={styles.text}>
-              {charClass ? `${charClass.name}. ` : ""}Прокачивай персонажа реальными делами — и
-              смотри, как растут друзья.
+            <p className={styles.meta} data-testid="invite-meta">
+              {charClass ? `${charClass.name} · ` : ""}
+              {inviter.level} уровень
             </p>
+            <InviteBenefits className={styles.benefits} />
             <Button
               size="lg"
               fullWidth
@@ -123,5 +126,21 @@ function InviteScreen({ code, signedIn }: { code: string | null; signedIn: boole
         )}
       </div>
     </main>
+  );
+}
+
+/** The inviter's avatar: class + level (the tier follows the level); attributes are not shared — no runes, no aspect */
+function inviterAvatar(inviter: InvitePreview) {
+  return computeAvatarParams(
+    {
+      id: "invite",
+      profileId: "invite",
+      name: inviter.name,
+      class: inviter.classId,
+      level: inviter.level,
+      totalXp: 0,
+      createdAt: "",
+    },
+    [],
   );
 }

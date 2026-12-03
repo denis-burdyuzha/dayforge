@@ -1,6 +1,7 @@
 /**
- * Simulator environment. The project URL comes from .env.local (VITE_SUPABASE_URL); the service role key and the
- * permission flag from .env.sim.local (git-ignored). The key is never printed. Without SIM_ALLOWED=true every
+ * Simulator environment. Process variables first (CI: VITE_SUPABASE_URL or SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
+ * SIM_ALLOWED), else the project URL from .env.local and the service role key / permission flag from .env.sim.local
+ * (git-ignored). The key is never printed. Without SIM_ALLOWED=true every
  * script stops at once.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -33,7 +34,8 @@ export function loadSimEnv(): SimEnv {
     console.error("Симулятор запрещён: нужен SIM_ALLOWED=true (в .env.sim.local или окружении).");
     process.exit(1);
   }
-  const url = process.env.VITE_SUPABASE_URL ?? local.VITE_SUPABASE_URL;
+  // CI (the autopilot) has no env files: process variables; SUPABASE_URL is accepted too
+  const url = process.env.VITE_SUPABASE_URL ?? process.env.SUPABASE_URL ?? local.VITE_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? sim.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceKey) {
     console.error(

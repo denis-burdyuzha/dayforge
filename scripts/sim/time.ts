@@ -20,6 +20,19 @@ export function chisinauDate(at: Date | string): string {
   return fmt.format(typeof at === "string" ? new Date(at) : at);
 }
 
+const clock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** Minutes since midnight of an instant in Chisinau */
+export function chisinauMinutes(at: Date): number {
+  const [h, m] = clock.format(at).split(":").map(Number);
+  return (h ?? 0) * 60 + (m ?? 0);
+}
+
 export function addDays(date: string, n: number): string {
   const d = new Date(`${date}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);

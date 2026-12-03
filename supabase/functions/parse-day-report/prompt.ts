@@ -3,12 +3,20 @@
  * catalogs) is the system prompt — cached with the tool schema; the user turn carries the user's skills,
  * planned quests and the text.
  */
-import { CATALOG_BLOCK, retryBlock, SKILL_RULES } from "../_shared/ai/prompts.ts";
+import {
+  CATALOG_BLOCK,
+  INJECTION_GUARD,
+  retryBlock,
+  SKILL_RULES,
+  userTextBlock,
+} from "../_shared/ai/prompts.ts";
 import type { ToolRequest } from "../_shared/ai/provider.ts";
 import { SUBMIT_TOOL_INPUT_SCHEMA, SUBMIT_TOOL_NAME } from "./schema.ts";
 import type { ProviderInput } from "./types.ts";
 
-export const SYSTEM_PROMPT = `Ты разбираешь вечерний отчёт пользователя приложения Dayforge — RPG, где реальные дела развивают персонажа.
+export const SYSTEM_PROMPT = `${INJECTION_GUARD}
+
+Ты разбираешь вечерний отчёт пользователя приложения Dayforge — RPG, где реальные дела развивают персонажа.
 Пользователь свободным текстом описывает свой день. Твоя задача — выделить из текста события (чем он занимался) и для каждого события определить длительность, связь с запланированным квестом и навык, который это развивает.
 Результат всегда возвращай одним вызовом инструмента ${SUBMIT_TOOL_NAME}.
 
@@ -57,9 +65,7 @@ export function buildUserMessage(input: ProviderInput): string {
     JSON.stringify(context, null, 2),
     "",
     "Отчёт пользователя за день:",
-    "<report>",
-    input.text,
-    "</report>",
+    ...userTextBlock(input.text),
     ...retryBlock(input.retry, SUBMIT_TOOL_NAME),
   ].join("\n");
 }

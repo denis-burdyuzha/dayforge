@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 
+import { SKILL_NAME_ERROR_MESSAGES } from "@/entities/character/model/skillName";
 import type { SkillView } from "@/entities/character/model/skillPresentation";
 import {
   type ApplyDayReportResult,
@@ -75,6 +76,12 @@ function ErrorBanner({
     case "DATE_NOT_EDITABLE":
       title = DATE_NOT_EDITABLE_MESSAGE;
       text = null;
+      onRetry = null;
+      break;
+    case "INVALID_SKILL_NAME":
+    case "NAME_NOT_ALLOWED":
+      title = SKILL_NAME_ERROR_MESSAGES[error.code];
+      text = "Исправь название нового навыка в карточке и подтверди ещё раз.";
       onRetry = null;
       break;
     case "INVALID_INPUT":

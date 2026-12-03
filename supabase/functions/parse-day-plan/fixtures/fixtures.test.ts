@@ -48,9 +48,9 @@ const perfect = (
   });
 
 describe("day plan fixtures", () => {
-  it("18 fixtures with unique ids; texts 3–4000 chars; referenced skills exist in the context", () => {
-    expect(FIXTURES).toHaveLength(18);
-    expect(new Set(FIXTURES.map((f) => f.id)).size).toBe(18);
+  it("21 fixtures with unique ids; texts 3–4000 chars; referenced skills exist in the context", () => {
+    expect(FIXTURES).toHaveLength(21);
+    expect(new Set(FIXTURES.map((f) => f.id)).size).toBe(21);
     for (const f of FIXTURES) {
       expect(f.text.length, f.id).toBeGreaterThanOrEqual(3);
       expect(f.text.length, f.id).toBeLessThanOrEqual(4000);

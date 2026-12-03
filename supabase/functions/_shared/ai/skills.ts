@@ -3,6 +3,7 @@
  * and the server-side check of what the model picked (the same rules for the report and the plan).
  */
 import { type AttributeCode, FALLBACK_ICON, SKILL_ICON_KEYS } from "./catalog.ts";
+import { checkSkillName, cleanSkillName } from "./displayText.ts";
 
 export interface SkillContext {
   id: string;
@@ -22,6 +23,9 @@ export const normalizeSkillName = (name: string): string =>
 
 export const capitalize = (s: string): string => (s ? s[0]!.toUpperCase() + s.slice(1) : s);
 
+/** The note on an event / item whose new skill name would not pass the database check */
+export const SKILL_NAME_REVIEW_NOTE = "Название навыка нужно поправить";
+
 export interface ResolvedSkill {
   skill: SkillRef;
   /** set when the user has to review the skill (confidence → low) */
@@ -32,7 +36,8 @@ export interface ResolvedSkill {
  * - existing with an id the user does not have → a new skill named after `fallbackName`, no attributes,
  *   to be reviewed (never fail on a foreign / made-up id);
  * - new whose name matches an existing skill or alias → that skill;
- * - new: ≤ 2 distinct attributes, an icon from the list (else "misc").
+ * - new: ≤ 2 distinct attributes, an icon from the list (else "misc"); a name the database would refuse
+ *   (length, characters, the ban list — displayText.ts) is kept but flagged for review.
  */
 export function resolveSkillRef(
   skill: SkillRef,
@@ -46,7 +51,7 @@ export function resolveSkillRef(
     return {
       skill: {
         kind: "new",
-        name: capitalize(fallbackName.trim().slice(0, 40)),
+        name: capitalize(cleanSkillName(fallbackName)),
         attributes: [],
         icon: FALLBACK_ICON,
       },
@@ -62,7 +67,8 @@ export function resolveSkillRef(
     if (match) return { skill: { kind: "existing", skillId: match.id }, reviewNote: null };
     const attributes = [...new Set(skill.attributes)].slice(0, 2);
     const icon = SKILL_ICON_KEYS.includes(skill.icon) ? skill.icon : FALLBACK_ICON;
-    return { skill: { kind: "new", name, attributes, icon }, reviewNote: null };
+    const reviewNote = checkSkillName(name) === "ok" ? null : SKILL_NAME_REVIEW_NOTE;
+    return { skill: { kind: "new", name, attributes, icon }, reviewNote };
   }
   return { skill: { kind: "none" }, reviewNote: null };
 }

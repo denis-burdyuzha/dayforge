@@ -1,4 +1,5 @@
 import { xpRequiredForLevel } from "@/entities/character/model/characterTypes";
+import { skillNameErrorMessage } from "@/entities/character/model/skillName";
 import { supabase } from "@/shared/api/supabase/client";
 import type { NewRelicPayload, QuestCompletionResult } from "@/shared/api/supabase/rpcTypes";
 
@@ -182,7 +183,8 @@ export const dailyPlanRepository = {
           p_name: rawSkillName,
           p_attributes: input.attributeCodes ?? [],
         });
-        if (createErr) throw new Error(createErr.message);
+        if (createErr)
+          throw new Error(skillNameErrorMessage(createErr.message) ?? createErr.message);
         skillId = (created as { id: string }).id;
       }
     }

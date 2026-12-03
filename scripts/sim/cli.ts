@@ -307,6 +307,7 @@ async function answerInvitations(players: Player[], at: string): Promise<void> {
   let accepted = 0;
   let skipped = 0;
   let joined = 0;
+  let late = 0;
   let failed = 0;
   for (const c of (challenges ?? []) as { id: string; opponent_id: string }[]) {
     const bot = players.find((p) => p.userId === c.opponent_id)!;
@@ -325,13 +326,16 @@ async function answerInvitations(players: Player[], at: string): Promise<void> {
     try {
       await actAs(m.user_id, "join_alliance", { alliance_id: m.alliance_id }, at);
       joined++;
-    } catch {
-      failed++;
+    } catch (e) {
+      // the alliance started with the first two members: the other invitations expired (by design)
+      if (e instanceof Error && e.message.includes("ALLIANCE_NOT_FORMING")) late++;
+      else failed++;
     }
   }
-  if (accepted + skipped + joined + failed > 0) {
+  if (accepted + skipped + joined + late + failed > 0) {
     console.log(
       `Вызовы: принято ${accepted}, ленивые пропустили ${skipped}; союзы: вступили ${joined}` +
+        (late > 0 ? `, опоздали (союз уже стартовал) ${late}` : "") +
         (failed > 0 ? `; отказано сервером ${failed}` : ""),
     );
   }

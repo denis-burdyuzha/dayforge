@@ -139,7 +139,7 @@ Supabase CLI: Docker не запускать; `db push --remote`, типы — `
 - [adding-creature.md](docs/ai-context/adding-creature.md) — добавить/обновить зверя: SVG, разметка aspectAccent, сборка.
 - [social.md](docs/ai-context/social.md) — имя, серия, друзья, приглашение: правила, RPC, ограничения.
 - [relics-and-showcase.md](docs/ai-context/relics-and-showcase.md) — реликвии, даты отчёта, витрина и картинка.
-- [league.md](docs/ai-context/league.md) — лига (очки, группы, итоги, cron) и недельный обзор.
+- [league.md](docs/ai-context/league.md) — лига и обзор; [simulator.md](docs/ai-context/simulator.md) — боты (перед бетой `sim:disable`).
 - [security.md](docs/ai-context/security.md) — доступ к данным: что клиент может, RPC записи, проверки.
 - [progress.md](docs/ai-context/progress.md) — что сделано, текущий статус, открытые задачи, расхождения, результат сборки.
 

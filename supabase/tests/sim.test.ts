@@ -231,6 +231,23 @@ describe("with the simulator", () => {
     );
   });
 
+  it("acting in an already closed week doesn't add the user to it", async () => {
+    const late = await authUser();
+    await onboard(late, "2026-10-13 08:00:00+03", "Опоздавший");
+    // the week of 2026-10-12 was closed by the catch-up above
+    await act(
+      late,
+      "save_daily_report",
+      { date: "2026-10-14", content: "x" },
+      "2026-10-14 21:00:00+03",
+    );
+    const rows = await db.query<{ n: number }>(
+      "select count(*)::int as n from public.league_memberships where user_id = $1 and week_start = '2026-10-12'",
+      [late],
+    );
+    expect(rows.rows[0]!.n).toBe(0);
+  });
+
   it("cron is idle under a virtual time (even at the right local hour)", async () => {
     await svc("public.sim_set_virtual_now('2026-11-20 12:00:00+02')");
     // Tue 2026-11-17 06:00 Chisinau = 04:00 UTC; Mon 2026-11-16 00:05 = Sun 22:05 UTC

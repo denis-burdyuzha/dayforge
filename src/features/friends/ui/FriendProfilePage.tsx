@@ -110,7 +110,7 @@ export function FriendProfilePage() {
         </AttributeRuneRing>
         <div className={styles.trophies}>
           <RelicRow relics={friend.relics} size={36} />
-          <AwardsBadge count={friend.awards} />
+          <AwardsBadge count={friend.awards} seals={friend.seals} />
         </div>
         <h1 className={styles.heroName} data-testid="friend-profile-name">
           {friend.name}

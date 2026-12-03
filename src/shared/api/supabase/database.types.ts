@@ -33,6 +33,97 @@ export type Database = {
   };
   public: {
     Tables: {
+      alliance_members: {
+        Row: {
+          alliance_id: string;
+          contribution: number | null;
+          joined_at: string | null;
+          result_seen: boolean;
+          status: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          alliance_id: string;
+          contribution?: number | null;
+          joined_at?: string | null;
+          result_seen?: boolean;
+          status?: string;
+          user_id: string;
+        };
+        Update: {
+          alliance_id?: string;
+          contribution?: number | null;
+          joined_at?: string | null;
+          result_seen?: boolean;
+          status?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "alliance_members_alliance_id_fkey";
+            columns: ["alliance_id"];
+            isOneToOne: false;
+            referencedRelation: "alliances";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      alliances: {
+        Row: {
+          attribute_code: string | null;
+          created_at: string;
+          creator_id: string;
+          end_date: string | null;
+          finished_at: string | null;
+          id: string;
+          metric: string;
+          skill_label: string | null;
+          skill_name: string | null;
+          start_date: string | null;
+          started_at: string | null;
+          status: string;
+          target_hours: number;
+          title: string;
+          total: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          attribute_code?: string | null;
+          created_at?: string;
+          creator_id: string;
+          end_date?: string | null;
+          finished_at?: string | null;
+          id?: string;
+          metric: string;
+          skill_label?: string | null;
+          skill_name?: string | null;
+          start_date?: string | null;
+          started_at?: string | null;
+          status?: string;
+          target_hours: number;
+          title: string;
+          total?: number | null;
+        };
+        Update: {
+          attribute_code?: string | null;
+          created_at?: string;
+          creator_id?: string;
+          end_date?: string | null;
+          finished_at?: string | null;
+          id?: string;
+          metric?: string;
+          skill_label?: string | null;
+          skill_name?: string | null;
+          start_date?: string | null;
+          started_at?: string | null;
+          status?: string;
+          target_hours?: number;
+          title?: string;
+          total?: number | null;
+        };
+        Relationships: [];
+      };
       app_settings: {
         Row: {
           key: string;
@@ -86,6 +177,130 @@ export type Database = {
           word?: string;
         };
         Relationships: [];
+      };
+      challenge_seals: {
+        Row: {
+          alliance_id: string | null;
+          challenge_id: string | null;
+          created_at: string;
+          id: string;
+          kind: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          alliance_id?: string | null;
+          challenge_id?: string | null;
+          created_at?: string;
+          id?: string;
+          kind: string;
+          user_id: string;
+        };
+        Update: {
+          alliance_id?: string | null;
+          challenge_id?: string | null;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "challenge_seals_alliance_id_fkey";
+            columns: ["alliance_id"];
+            isOneToOne: false;
+            referencedRelation: "alliances";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "challenge_seals_challenge_id_fkey";
+            columns: ["challenge_id"];
+            isOneToOne: false;
+            referencedRelation: "challenges";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      challenges: {
+        Row: {
+          accepted_at: string | null;
+          created_at: string;
+          creator_id: string;
+          creator_score: number | null;
+          duration_days: number;
+          end_date: string | null;
+          finished_at: string | null;
+          id: string;
+          invite_token: string;
+          is_draw: boolean;
+          metric: string;
+          opponent_id: string | null;
+          opponent_score: number | null;
+          rematch_of: string | null;
+          result_seen_creator: boolean;
+          result_seen_opponent: boolean;
+          skill_label: string | null;
+          skill_name: string | null;
+          start_date: string | null;
+          status: string;
+          winner_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepted_at?: string | null;
+          created_at?: string;
+          creator_id: string;
+          creator_score?: number | null;
+          duration_days: number;
+          end_date?: string | null;
+          finished_at?: string | null;
+          id?: string;
+          invite_token?: string;
+          is_draw?: boolean;
+          metric: string;
+          opponent_id?: string | null;
+          opponent_score?: number | null;
+          rematch_of?: string | null;
+          result_seen_creator?: boolean;
+          result_seen_opponent?: boolean;
+          skill_label?: string | null;
+          skill_name?: string | null;
+          start_date?: string | null;
+          status?: string;
+          winner_id?: string | null;
+        };
+        Update: {
+          accepted_at?: string | null;
+          created_at?: string;
+          creator_id?: string;
+          creator_score?: number | null;
+          duration_days?: number;
+          end_date?: string | null;
+          finished_at?: string | null;
+          id?: string;
+          invite_token?: string;
+          is_draw?: boolean;
+          metric?: string;
+          opponent_id?: string | null;
+          opponent_score?: number | null;
+          rematch_of?: string | null;
+          result_seen_creator?: boolean;
+          result_seen_opponent?: boolean;
+          skill_label?: string | null;
+          skill_name?: string | null;
+          start_date?: string | null;
+          status?: string;
+          winner_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "challenges_rematch_of_fkey";
+            columns: ["rematch_of"];
+            isOneToOne: false;
+            referencedRelation: "challenges";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       character_attributes: {
         Row: {
@@ -938,6 +1153,22 @@ export type Database = {
           },
         ];
       };
+      skill_aliases: {
+        Row: {
+          alias: string;
+          canonical: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          alias: string;
+          canonical: string;
+        };
+        Update: {
+          alias?: string;
+          canonical?: string;
+        };
+        Relationships: [];
+      };
       skill_relics: {
         Row: {
           character_id: string;
@@ -1061,6 +1292,24 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      _alliance_cancel_if_empty: {
+        Args: { p_alliance_id: string };
+        Returns: undefined;
+      };
+      _alliance_day_value: {
+        Args: { p_alliance: string; p_date: string; p_user_id: string };
+        Returns: number;
+      };
+      _alliance_member_total: {
+        Args: { p_alliance: string; p_user_id: string };
+        Returns: number;
+      };
+      _alliance_open_count: { Args: { p_user_id: string }; Returns: number };
+      _alliance_view: { Args: { p_id: string; p_me: string }; Returns: Json };
+      _alliances_finalize_due: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       _are_friends: { Args: { p_a: string; p_b: string }; Returns: boolean };
       _assert_date_editable: {
         Args: { p_character_id: string; p_date: string; p_now?: string };
@@ -1069,6 +1318,50 @@ export type Database = {
       _assign_league_member: {
         Args: { p_min_total?: number; p_user_id: string; p_week_start: string };
         Returns: string;
+      };
+      _attribute_hours_on: {
+        Args: { p_character_id: string; p_code: string; p_date: string };
+        Returns: number;
+      };
+      _challenge_card: { Args: { p_user_id: string }; Returns: Json };
+      _challenge_day_value: {
+        Args: { p_challenge: string; p_date: string; p_user_id: string };
+        Returns: number;
+      };
+      _challenge_insert: {
+        Args: {
+          p_duration_days: number;
+          p_me: string;
+          p_metric: string;
+          p_opponent_id: string;
+          p_rematch_of: string;
+          p_skill_name: string;
+        };
+        Returns: Json;
+      };
+      _challenge_metric_value: {
+        Args: {
+          p_date: string;
+          p_key: string;
+          p_metric: string;
+          p_user_id: string;
+        };
+        Returns: number;
+      };
+      _challenge_open_count: { Args: { p_user_id: string }; Returns: number };
+      _challenge_require_player: {
+        Args: Record<PropertyKey, never>;
+        Returns: string;
+      };
+      _challenge_total: {
+        Args: { p_challenge: string; p_user_id: string };
+        Returns: number;
+      };
+      _challenge_view: { Args: { p_id: string; p_me: string }; Returns: Json };
+      _challenges_cron: { Args: { p_now?: string }; Returns: number };
+      _challenges_finalize_due: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
       };
       _check_character_name: { Args: { p_name: string }; Returns: string };
       _check_display_text: {
@@ -1160,6 +1453,10 @@ export type Database = {
       _league_week_start: { Args: { p_at?: string }; Returns: string };
       _name_ban_variants: { Args: { p_text: string }; Returns: string[] };
       _name_is_banned: { Args: { p_text: string }; Returns: boolean };
+      _new_challenge_token: {
+        Args: Record<PropertyKey, never>;
+        Returns: string;
+      };
       _new_friend_code: { Args: Record<PropertyKey, never>; Returns: string };
       _normalize_name_for_ban: { Args: { p_text: string }; Returns: string };
       _normalize_skill_name: { Args: { p_name: string }; Returns: string };
@@ -1180,6 +1477,7 @@ export type Database = {
           skill_name: string;
         }[];
       };
+      _seal_counts: { Args: { p_user_id: string }; Returns: Json };
       _sim_assert_enabled: {
         Args: Record<PropertyKey, never>;
         Returns: undefined;
@@ -1189,6 +1487,7 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
       };
+      _skill_base_key: { Args: { p_name: string }; Returns: string };
       _skill_hours: {
         Args: { p_character_id: string; p_from: string; p_to: string };
         Returns: {
@@ -1196,6 +1495,11 @@ export type Database = {
           skill_id: string;
         }[];
       };
+      _skill_hours_on: {
+        Args: { p_character_id: string; p_date: string; p_key: string };
+        Returns: number;
+      };
+      _skill_key: { Args: { p_name: string }; Returns: string };
       _skill_level_for_xp: { Args: { p_xp: number }; Returns: number };
       _snapshot_aspect: { Args: { p_attributes: Json }; Returns: string };
       _snapshot_tier: { Args: { p_level: number }; Returns: number };
@@ -1217,6 +1521,10 @@ export type Database = {
         Args: { p_now?: string; p_user_id: string };
         Returns: string;
       };
+      accept_challenge: {
+        Args: { p_challenge_id: string; p_token: string };
+        Returns: Json;
+      };
       add_friend_by_code: { Args: { p_code: string }; Returns: Json };
       apply_day_plan: {
         Args: { p_items: Json; p_parse_id: string; p_plan_date: string };
@@ -1230,6 +1538,7 @@ export type Database = {
         Args: { p_hours: number; p_skill_id: string };
         Returns: Json;
       };
+      cancel_challenge: { Args: { p_challenge_id: string }; Returns: boolean };
       complete_onboarding: {
         Args: {
           p_character_name: string;
@@ -1241,6 +1550,26 @@ export type Database = {
         Returns: Json;
       };
       complete_quest: { Args: { p_quest_id: string }; Returns: Json };
+      create_alliance: {
+        Args: {
+          p_attribute_code: string;
+          p_friend_ids: string[];
+          p_metric: string;
+          p_skill_name: string;
+          p_target_hours: number;
+          p_title: string;
+        };
+        Returns: Json;
+      };
+      create_challenge: {
+        Args: {
+          p_duration_days: number;
+          p_metric: string;
+          p_opponent_id: string;
+          p_skill_name: string;
+        };
+        Returns: Json;
+      };
       create_quest: {
         Args: {
           p_date: string;
@@ -1251,24 +1580,41 @@ export type Database = {
         };
         Returns: Json;
       };
+      create_rematch: { Args: { p_challenge_id: string }; Returns: Json };
       create_skill: {
         Args: { p_attributes: string[]; p_icon?: string; p_name: string };
         Returns: Json;
       };
+      decline_alliance: { Args: { p_alliance_id: string }; Returns: boolean };
+      decline_challenge: { Args: { p_challenge_id: string }; Returns: boolean };
       delete_quest: { Args: { p_quest_id: string }; Returns: Json };
+      get_challenge_invite: { Args: { p_token: string }; Returns: Json };
       get_friend_profile: { Args: { p_friend_user_id: string }; Returns: Json };
       get_friends: { Args: Record<PropertyKey, never>; Returns: Json };
       get_invite_preview: { Args: { p_code: string }; Returns: Json };
+      get_my_alliances: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_awards: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_my_challenges: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_friend_code: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_league: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_league_result: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_relics: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_my_seals: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_streak: { Args: Record<PropertyKey, never>; Returns: Json };
       get_or_create_daily_plan: { Args: { p_date: string }; Returns: Json };
       get_server_now: { Args: Record<PropertyKey, never>; Returns: string };
       get_week_review: { Args: { p_week_start: string }; Returns: Json };
       get_week_review_list: { Args: Record<PropertyKey, never>; Returns: Json };
+      join_alliance: { Args: { p_alliance_id: string }; Returns: Json };
+      leave_alliance: { Args: { p_alliance_id: string }; Returns: boolean };
+      mark_alliance_result_seen: {
+        Args: { p_alliance_id: string };
+        Returns: boolean;
+      };
+      mark_challenge_result_seen: {
+        Args: { p_challenge_id: string };
+        Returns: boolean;
+      };
       mark_league_result_seen: {
         Args: { p_week_start: string };
         Returns: undefined;

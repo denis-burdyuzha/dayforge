@@ -1,6 +1,9 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
 import { CalendarPage } from "@/features/calendar/ui/CalendarPage";
+import { AllianceScreen } from "@/features/challenges/ui/AllianceScreen";
+import { ChallengeInvitePage } from "@/features/challenges/ui/ChallengeInvitePage";
+import { ChallengeScreen } from "@/features/challenges/ui/ChallengeScreen";
 import { DailyPlanPage } from "@/features/daily-plan/ui/DailyPlanPage";
 import { DailyReportPage } from "@/features/daily-report/ui/DailyReportPage";
 import { FriendProfilePage } from "@/features/friends/ui/FriendProfilePage";
@@ -49,6 +52,11 @@ export const appRouter = createBrowserRouter([
     path: "/invite/:code",
     element: <InvitePage />,
   },
+  // Challenge link: public, works signed in and out (see ChallengeInvitePage)
+  {
+    path: "/challenge/:token",
+    element: <ChallengeInvitePage />,
+  },
   // OAuth Callback Route
   {
     path: "/auth/callback",
@@ -91,6 +99,18 @@ export const appRouter = createBrowserRouter([
           {
             path: "friends",
             element: <Navigate to="/app/league?section=friends" replace />,
+          },
+          {
+            path: "challenges",
+            element: <Navigate to="/app/league?section=challenges" replace />,
+          },
+          {
+            path: "challenges/:id",
+            element: <ChallengeScreen />,
+          },
+          {
+            path: "alliances/:id",
+            element: <AllianceScreen />,
           },
           {
             path: "friends/:userId",

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { useAppState } from "@/entities/auth/model/useAppState";
+import { useMySeals } from "@/entities/challenge";
 import {
   ATTRIBUTE_COLORS,
   ATTRIBUTE_LABELS_RU,
@@ -203,6 +204,8 @@ const HomePage = () => {
   const { data: streak } = useStreak(userId);
   const { data: relicProgress } = useMyRelics(userId);
   const { data: awards } = useMyAwards(Boolean(userId));
+  const { data: seals } = useMySeals(Boolean(userId));
+  const sealCount = (seals?.duelWin ?? 0) + (seals?.alliance ?? 0);
 
   if (isLoading) {
     return (
@@ -307,10 +310,10 @@ const HomePage = () => {
             </AttributeRuneRing>
           </div>
 
-          {(relicProgress || (awards && awards.length > 0)) && (
+          {(relicProgress || (awards && awards.length > 0) || sealCount > 0) && (
             <div className={styles.trophies}>
               {relicProgress && <RelicRow relics={topRelics(relicProgress)} size={36} />}
-              {awards && <AwardsBadge awards={awards} />}
+              <AwardsBadge awards={awards ?? []} seals={seals} />
             </div>
           )}
 

@@ -2,6 +2,7 @@ import { Navigate, Outlet } from "react-router-dom";
 
 import { useAppState } from "@/entities/auth/model/useAppState";
 import { useTimezoneSync } from "@/entities/profile/model/useTimezoneSync";
+import { useClaimPendingChallenge } from "@/features/challenges/model/useClaimPendingChallenge";
 import { useClaimPendingFriendCode } from "@/features/friends/model/useClaimPendingFriendCode";
 import { useResendPendingCompletions } from "@/features/quest-completion/model/useResendPendingCompletions";
 import { useServerClockSync } from "@/shared/lib/useServerClock";
@@ -17,6 +18,8 @@ export const ProtectedLayout = () => {
   useServerClockSync(appState === "ready");
   // an invite opened before sign-up / sign-in: add that friend now
   useClaimPendingFriendCode(appState === "ready");
+  // a challenge link accepted before sign-up / sign-in: accept it now («Вызов принят!»)
+  useClaimPendingChallenge(appState === "ready");
 
   if (appState === "loading") {
     return <LoadingScreen />;

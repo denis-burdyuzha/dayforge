@@ -1,0 +1,85 @@
+# Simulator autopilot: the bots live every day by themselves (docs/ai-context/simulator.md → «Автопилот»).
+# Morning 09:30 and evening 22:30 Chisinau: two UTC crons each (winter UTC+2 / summer UTC+3); the script acts only
+# inside the local window (morning 09:00–10:59, evening 22:00–23:59), so the other cron of the pair does nothing.
+# Secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (a separate secret key «sim-autopilot»).
+# BEFORE THE BETA: delete the secret, revoke the key in Supabase, delete or disable this workflow.
+name: Sim autopilot
+
+on:
+  schedule:
+    - cron: "30 7 * * *" # morning, winter
+    - cron: "30 6 * * *" # morning, summer
+    - cron: "30 20 * * *" # evening, winter
+    - cron: "30 19 * * *" # evening, summer
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: "Фаза"
+        type: choice
+        options:
+          - morning
+          - evening
+        default: morning
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sim-autopilot
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      SIM_ALLOWED: "true"
+    steps:
+      - name: Configured?
+        id: check
+        run: |
+          if [ -z "$SUPABASE_SERVICE_ROLE_KEY" ] || [ -z "$SUPABASE_URL" ]; then
+            echo "Автопилот не настроен"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Phase
+        id: phase
+        if: steps.check.outputs.ready == 'true'
+        env:
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT: ${{ inputs.phase }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            echo "name=$INPUT" >> "$GITHUB_OUTPUT"
+            echo "args=" >> "$GITHUB_OUTPUT"
+          else
+            case "$SCHEDULE" in
+              "30 7 * * *"|"30 6 * * *") echo "name=morning" >> "$GITHUB_OUTPUT" ;;
+              *) echo "name=evening" >> "$GITHUB_OUTPUT" ;;
+            esac
+            # a scheduled run acts only inside the local window
+            echo "args=-- --scheduled" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        if: steps.check.outputs.ready == 'true'
+        run: npm ci
+
+      - name: Bots live the ${{ steps.phase.outputs.name }}
+        if: steps.check.outputs.ready == 'true'
+        run: npm run sim:${{ steps.phase.outputs.name }} ${{ steps.phase.outputs.args }}

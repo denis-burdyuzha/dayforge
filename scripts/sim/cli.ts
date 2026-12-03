@@ -1,17 +1,28 @@
 /* eslint-disable no-console -- a command-line tool: its output is the console */
 /**
  * npm run sim:<command> — the bot simulator on the linked project (service role). docs/ai-context/simulator.md.
- * Commands: enable · seed · day [--date YYYY-MM-DD] · week · finalize · time --set "YYYY-MM-DD HH:MM" | --real ·
+ * Commands: enable · seed · morning · evening (--scheduled: only inside the autopilot window) ·
+ * day [--date YYYY-MM-DD] · week · finalize · time --set "YYYY-MM-DD HH:MM" | --real ·
  * me --email <email> --weeks N --persona steady|average|lazy · reset · disable.
  */
 import { randomBytes } from "node:crypto";
 
 import { actAs, pool, rpc, sim } from "./client";
-import { BOT_DOMAIN, botSpecs, type PersonaId, PERSONAS, type SkillDef, SKILLS } from "./personas";
-import { type Player, simulateDay } from "./simulateDay";
-import { addDays, atChisinau, chisinauDate, rng, weekStart } from "./time";
+import {
+  BOT_DOMAIN,
+  type BotSpec,
+  botSpecs,
+  type PersonaId,
+  PERSONAS,
+  type SkillDef,
+  SKILLS,
+} from "./personas";
+import { type Player, simulateDay, simulateEvening, simulateMorning } from "./simulateDay";
+import { addDays, atChisinau, chisinauDate, chisinauMinutes, hhmm, rng, weekStart } from "./time";
 
 const PARALLEL = 6;
+/** the command decided not to act (outside the window / simulator off): no summary */
+let quiet = false;
 const DIVISION_NAMES = ["", "Бронза", "Серебро", "Золото", "Платина", "Мифический"];
 
 interface Summary {
@@ -142,6 +153,46 @@ async function liveDay(players: Player[], date: string): Promise<void> {
 }
 
 // ── commands ────────────────────────────────────────────────────────────────
+/** A bot: the auth user (admin API), Chisinau time zone, onboarding and skills at `registeredOn` `time` */
+async function createBot(spec: BotSpec, registeredOn: string, time: string): Promise<void> {
+  const { data, error } = await sim().auth.admin.createUser({
+    email: spec.email,
+    password: randomBytes(18).toString("base64url"),
+    email_confirm: true,
+    user_metadata: {
+      username: `bot_${spec.n}`,
+      persona: spec.persona,
+      registered_on: registeredOn,
+      bot: true,
+    },
+  });
+  if (error || !data.user) throw new Error(`createUser ${spec.email}: ${error?.message}`);
+  const userId = data.user.id;
+  await sim().from("profiles").update({ timezone: "Europe/Chisinau" }).eq("id", userId);
+  const [h, m] = time.split(":").map(Number);
+  const at = (plus: number) => atChisinau(registeredOn, hhmm((h ?? 8) * 60 + (m ?? 0) + plus));
+  await actAs(
+    userId,
+    "complete_onboarding",
+    {
+      username: `bot_${spec.n}`,
+      character_name: spec.name,
+      class_id: spec.classId,
+      starting_directions: ["learning"],
+      local_date: registeredOn,
+    },
+    at(0),
+  );
+  for (const [i, skill] of spec.skills.entries()) {
+    await actAs(
+      userId,
+      "create_skill",
+      { name: skill.name, attributes: skill.attributes, icon: skill.icon },
+      at(i + 1),
+    );
+  }
+}
+
 async function seed(): Promise<void> {
   const existing = await listUsers(isBot);
   if (existing.length > 0) {
@@ -157,40 +208,7 @@ async function seed(): Promise<void> {
     const persona = PERSONAS[spec.persona];
     const registeredOn =
       persona.historyWeeks > 0 ? addDays(currentWeek, -7 * persona.historyWeeks) : currentWeek;
-    const { data, error } = await sim().auth.admin.createUser({
-      email: spec.email,
-      password: randomBytes(18).toString("base64url"),
-      email_confirm: true,
-      user_metadata: {
-        username: `bot_${spec.n}`,
-        persona: spec.persona,
-        registered_on: registeredOn,
-        bot: true,
-      },
-    });
-    if (error || !data.user) throw new Error(`createUser ${spec.email}: ${error?.message}`);
-    const userId = data.user.id;
-    await sim().from("profiles").update({ timezone: "Europe/Chisinau" }).eq("id", userId);
-    await actAs(
-      userId,
-      "complete_onboarding",
-      {
-        username: `bot_${spec.n}`,
-        character_name: spec.name,
-        class_id: spec.classId,
-        starting_directions: ["learning"],
-        local_date: registeredOn,
-      },
-      atChisinau(registeredOn, "08:00"),
-    );
-    for (const [i, skill] of spec.skills.entries()) {
-      await actAs(
-        userId,
-        "create_skill",
-        { name: skill.name, attributes: skill.attributes, icon: skill.icon },
-        atChisinau(registeredOn, `08:0${i + 1}`),
-      );
-    }
+    await createBot(spec, registeredOn, "08:00");
   }
 
   const players = await loadBots();
@@ -207,6 +225,62 @@ async function seed(): Promise<void> {
   }
   await rpc("sim_open_week", { p_week_start: currentWeek });
   console.log(`Открыта неделя ${currentWeek}.`);
+}
+
+/** The autopilot windows (Chisinau, real time): the scheduled runs act only inside them (two UTC crons each) */
+const AUTOPILOT_WINDOWS = { morning: [9 * 60, 11 * 60], evening: [22 * 60, 24 * 60] } as const;
+
+/** Newbie bots that don't exist yet register on this evening (the first evening of the week they're missing) */
+async function registerMissingNewbies(date: string): Promise<number> {
+  const existing = new Set((await listUsers(isBot)).map((u) => u.email));
+  let created = 0;
+  for (const spec of botSpecs().filter((b) => b.persona === "newbie" && !existing.has(b.email))) {
+    await createBot(spec, date, "19:00");
+    created++;
+  }
+  return created;
+}
+
+async function phase(kind: "morning" | "evening"): Promise<void> {
+  if (flag("scheduled")) {
+    const [from, to] = AUTOPILOT_WINDOWS[kind];
+    const m = chisinauMinutes(new Date());
+    if (m < from || m >= to) {
+      console.log(
+        `Вне окна автопилота (${kind}, сейчас ${hhmm(m)} по Кишинёву) — ничего не делаю.`,
+      );
+      quiet = true;
+      return;
+    }
+  }
+  const s = await rpc<Summary>("sim_summary");
+  if (!s.enabled) {
+    console.log("Симулятор выключен");
+    quiet = true;
+    return;
+  }
+  const date = chisinauDate(s.now);
+  if (kind === "evening") {
+    const newbies = await registerMissingNewbies(date);
+    if (newbies > 0) console.log(`Зарегистрировано новичков: ${newbies}`);
+  }
+  const players = await loadBots();
+  let active = 0;
+  let quests = 0;
+  let completed = 0;
+  let reports = 0;
+  await pool(players, PARALLEL, async (p) => {
+    const r = kind === "morning" ? await simulateMorning(p, date) : await simulateEvening(p, date);
+    if (r.active) active++;
+    quests += r.quests;
+    completed += r.completed;
+    if (r.report) reports++;
+  });
+  console.log(
+    kind === "morning"
+      ? `${date}, утро: активных ${active}/${players.length}, новых квестов ${quests}`
+      : `${date}, вечер: активных ${active}/${players.length}, отмечено ${completed}, отчётов ${reports}`,
+  );
 }
 
 async function day(): Promise<void> {
@@ -315,6 +389,8 @@ async function disable(): Promise<void> {
 }
 
 const COMMANDS: Record<string, () => Promise<void>> = {
+  morning: () => phase("morning"),
+  evening: () => phase("evening"),
   enable: async () => {
     await rpc("sim_enable");
     console.log("Симулятор включён.");
@@ -336,7 +412,7 @@ if (!run) {
   process.exit(1);
 }
 run()
-  .then(() => printSummary())
+  .then(() => (quiet ? undefined : printSummary()))
   .catch((e: unknown) => {
     console.error(`Ошибка: ${e instanceof Error ? e.message : String(e)}`);
     process.exit(1);

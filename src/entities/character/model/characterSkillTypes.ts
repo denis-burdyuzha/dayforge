@@ -7,6 +7,8 @@
  * - No cron/scheduler needed: form decays deterministically from timestamp.
  */
 
+import { serverNow } from "@/shared/lib/serverClock";
+
 // ── Balance constants (keep in sync with RPC) ────────────────────────────────
 
 /** Base multiplier for skill level threshold.
@@ -99,7 +101,7 @@ export function computeSkillLevel(totalXp: number): number {
 export function computeFormPercentage(lastPracticedAt: string | null): number {
   if (lastPracticedAt === null) return 100;
 
-  const now = Date.now();
+  const now = serverNow().getTime();
   const last = new Date(lastPracticedAt).getTime();
   const daysSince = Math.floor((now - last) / (1000 * 60 * 60 * 24));
 
@@ -131,7 +133,7 @@ export function computeFormMultiplier(formPercentage: number): number {
 export function formatLastPracticed(lastPracticedAt: string | null): string {
   if (lastPracticedAt === null) return "никогда";
 
-  const now = Date.now();
+  const now = serverNow().getTime();
   const last = new Date(lastPracticedAt).getTime();
   const days = Math.floor((now - last) / (1000 * 60 * 60 * 24));
 

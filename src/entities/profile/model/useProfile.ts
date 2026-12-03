@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { addDays, DEFAULT_DAY_START_TIME, getUserDayDate } from "@/shared/lib/userDay";
+import { useServerOffset } from "@/shared/lib/useServerClock";
 
 import { profileRepository } from "../api/profileRepository";
 import type { Profile } from "./profileTypes";
@@ -17,11 +18,15 @@ export function useProfile(userId: string | undefined) {
   });
 }
 
-/** A Date that re-renders the caller every minute (and when the tab regains focus) */
+/**
+ * The game clock (serverNow: real time or the simulator's virtual time) that re-renders the caller every minute, when
+ * the tab regains focus and when the clock is re-synced.
+ */
 function useNow(): Date {
-  const [now, setNow] = useState(() => new Date());
+  const offset = useServerOffset();
+  const [deviceNow, setDeviceNow] = useState(() => Date.now());
   useEffect(() => {
-    const tick = () => setNow(new Date());
+    const tick = () => setDeviceNow(Date.now());
     const id = window.setInterval(tick, 60_000);
     window.addEventListener("focus", tick);
     return () => {
@@ -29,7 +34,7 @@ function useNow(): Date {
       window.removeEventListener("focus", tick);
     };
   }, []);
-  return now;
+  return useMemo(() => new Date(deviceNow + offset), [deviceNow, offset]);
 }
 
 export interface UserToday {

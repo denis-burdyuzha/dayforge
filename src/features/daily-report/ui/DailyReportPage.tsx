@@ -15,6 +15,7 @@ import { rewardsOf, useRewardQueue } from "@/features/rewards/model/useRewardQue
 import { RewardOverlay } from "@/features/rewards/ui/RewardOverlay";
 import { supabase } from "@/shared/api/supabase/client";
 import type { QuestCompletionResult } from "@/shared/api/supabase/rpcTypes";
+import { serverNow } from "@/shared/lib/serverClock";
 import {
   DATE_NOT_EDITABLE_MESSAGE,
   getUserDayDate,
@@ -257,7 +258,7 @@ export function DailyReportPage() {
       completingWithoutParsing={submitting}
       // the page's date can go stale if it stays open past the day boundary
       lockedReason={
-        isDateEditable(reportDate, getUserDayDate(new Date(), dayStartTime))
+        isDateEditable(reportDate, getUserDayDate(serverNow(), dayStartTime))
           ? null
           : DATE_NOT_EDITABLE_MESSAGE
       }

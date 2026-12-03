@@ -5,8 +5,10 @@
  *   • before the start of the quest's day (date + day_start_time) → yes;
  *   • with a start time: at least 1 hour before it;
  *   • without a start time: by 14:00 of the date.
- * No imports: the SQL test imports this file directly.
+ * Relative imports only: the SQL test imports this file directly (outside the Vite alias).
  */
+
+import { serverNow } from "../../../shared/lib/serverClock";
 
 export interface LeagueEligibilityQuest {
   /** "YYYY-MM-DD" — the date of the quest's plan */
@@ -103,7 +105,7 @@ export function questLeagueStatus(
   },
   date: string,
   profile: LeagueEligibilityProfile,
-  now: Date = new Date(),
+  now: Date = serverNow(),
 ): QuestLeagueStatus {
   if (
     !questCountsForLeague(
@@ -121,7 +123,7 @@ export function questLeagueStatus(
 export function questCountsForLeague(
   quest: LeagueEligibilityQuest,
   profile: LeagueEligibilityProfile,
-  now: Date = new Date(),
+  now: Date = serverNow(),
 ): boolean {
   const zone = validZone(profile.timezone);
   const scheduled = quest.scheduledAt ? Date.parse(quest.scheduledAt) : now.getTime();

@@ -4,6 +4,7 @@
  * A copy of the date rule lives in supabase/functions/_shared/ai/userDay.ts (a test compares both).
  */
 import { getLocalDateString, parseLocalDate } from "./localDate";
+import { serverNow } from "./serverClock";
 
 export const DEFAULT_DAY_START_TIME = "04:00";
 
@@ -33,7 +34,7 @@ export function isDateEditable(date: string, today: string): boolean {
 
 /** The user's day date of the moment `now`: the local date, or the previous one before `dayStartTime` */
 export function getUserDayDate(
-  now: Date = new Date(),
+  now: Date = serverNow(),
   dayStartTime: string = DEFAULT_DAY_START_TIME,
 ): string {
   const local = getLocalDateString(now);
@@ -80,7 +81,7 @@ export type PlanTarget = "today" | "tomorrow";
  * the coming morning); «Сегодня» otherwise.
  */
 export function defaultPlanTarget(
-  now: Date = new Date(),
+  now: Date = serverNow(),
   dayStartTime: string = DEFAULT_DAY_START_TIME,
 ): PlanTarget {
   const minutes = now.getHours() * 60 + now.getMinutes();

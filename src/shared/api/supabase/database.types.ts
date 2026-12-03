@@ -33,6 +33,22 @@ export type Database = {
   };
   public: {
     Tables: {
+      app_settings: {
+        Row: {
+          key: string;
+          value: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          key: string;
+          value?: string | null;
+        };
+        Update: {
+          key?: string;
+          value?: string | null;
+        };
+        Relationships: [];
+      };
       attribute_definitions: {
         Row: {
           code: string;
@@ -1055,10 +1071,21 @@ export type Database = {
         Returns: string;
       };
       _check_character_name: { Args: { p_name: string }; Returns: string };
+      _check_display_text: {
+        Args: {
+          p_invalid_code: string;
+          p_max: number;
+          p_min: number;
+          p_pattern: string;
+          p_text: string;
+        };
+        Returns: string;
+      };
       _check_quest_fields: {
         Args: { p_duration_minutes: number; p_title: string };
         Returns: string;
       };
+      _check_skill_name: { Args: { p_name: string }; Returns: string };
       _complete_quest_core: {
         Args: { p_character_id: string; p_quest_id: string; p_skill_id: string };
         Returns: Json;
@@ -1086,6 +1113,12 @@ export type Database = {
       _grant_relics: {
         Args: { p_character_id: string; p_date: string; p_skill_id: string };
         Returns: Json;
+      };
+      _is_test_account: { Args: { p_user_id: string }; Returns: boolean };
+      _league_catch_up: { Args: Record<PropertyKey, never>; Returns: Json };
+      _league_catch_up_throttled: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
       };
       _league_cron_finalize: { Args: { p_now?: string }; Returns: number };
       _league_cron_open: { Args: { p_now?: string }; Returns: number };
@@ -1124,6 +1157,7 @@ export type Database = {
       _new_friend_code: { Args: Record<PropertyKey, never>; Returns: string };
       _normalize_name_for_ban: { Args: { p_text: string }; Returns: string };
       _normalize_skill_name: { Args: { p_name: string }; Returns: string };
+      _now: { Args: Record<PropertyKey, never>; Returns: string };
       _own_skill_name: {
         Args: { p_character_id: string; p_skill_id: string };
         Returns: string;
@@ -1139,6 +1173,15 @@ export type Database = {
           skill_id: string;
           skill_name: string;
         }[];
+      };
+      _sim_assert_enabled: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
+      _sim_enabled: { Args: Record<PropertyKey, never>; Returns: boolean };
+      _sim_virtual_time_active: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
       };
       _skill_hours: {
         Args: { p_character_id: string; p_from: string; p_to: string };
@@ -1216,6 +1259,7 @@ export type Database = {
       get_my_relics: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_streak: { Args: Record<PropertyKey, never>; Returns: Json };
       get_or_create_daily_plan: { Args: { p_date: string }; Returns: Json };
+      get_server_now: { Args: Record<PropertyKey, never>; Returns: string };
       get_week_review: { Args: { p_week_start: string }; Returns: Json };
       get_week_review_list: { Args: Record<PropertyKey, never>; Returns: Json };
       mark_league_result_seen: {
@@ -1240,6 +1284,22 @@ export type Database = {
         Args: { p_content: string; p_date: string };
         Returns: Json;
       };
+      sim_act_as: {
+        Args: {
+          p_action: string;
+          p_at: string;
+          p_payload: Json;
+          p_user_id: string;
+        };
+        Returns: Json;
+      };
+      sim_disable: { Args: Record<PropertyKey, never>; Returns: Json };
+      sim_enable: { Args: Record<PropertyKey, never>; Returns: boolean };
+      sim_finalize_week: { Args: { p_week_start: string }; Returns: number };
+      sim_open_week: { Args: { p_week_start: string }; Returns: number };
+      sim_reset: { Args: Record<PropertyKey, never>; Returns: Json };
+      sim_set_virtual_now: { Args: { p_at: string }; Returns: string };
+      sim_summary: { Args: Record<PropertyKey, never>; Returns: Json };
       update_quest: {
         Args: {
           p_date: string;

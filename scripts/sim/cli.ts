@@ -1,0 +1,343 @@
+/* eslint-disable no-console -- a command-line tool: its output is the console */
+/**
+ * npm run sim:<command> — the bot simulator on the linked project (service role). docs/ai-context/simulator.md.
+ * Commands: enable · seed · day [--date YYYY-MM-DD] · week · finalize · time --set "YYYY-MM-DD HH:MM" | --real ·
+ * me --email <email> --weeks N --persona steady|average|lazy · reset · disable.
+ */
+import { randomBytes } from "node:crypto";
+
+import { actAs, pool, rpc, sim } from "./client";
+import { BOT_DOMAIN, botSpecs, type PersonaId, PERSONAS, type SkillDef, SKILLS } from "./personas";
+import { type Player, simulateDay } from "./simulateDay";
+import { addDays, atChisinau, chisinauDate, rng, weekStart } from "./time";
+
+const PARALLEL = 6;
+const DIVISION_NAMES = ["", "Бронза", "Серебро", "Золото", "Платина", "Мифический"];
+
+interface Summary {
+  now: string;
+  virtual: boolean;
+  enabled: boolean;
+  week_start: string;
+  bots: number;
+  divisions: Record<string, number>;
+  top: { name: string; points: number; rank: number }[];
+}
+
+function arg(name: string): string | undefined {
+  const i = process.argv.indexOf(`--${name}`);
+  return i >= 0 ? process.argv[i + 1] : undefined;
+}
+const flag = (name: string) => process.argv.includes(`--${name}`);
+
+async function printSummary(): Promise<Summary> {
+  const s = await rpc<Summary>("sim_summary");
+  const divisions = Object.entries(s.divisions)
+    .sort(([a], [b]) => Number(a) - Number(b))
+    .map(([d, n]) => `${DIVISION_NAMES[Number(d)] ?? d}: ${n}`)
+    .join(", ");
+  console.log("");
+  console.log(
+    `Сейчас (_now): ${new Date(s.now).toLocaleString("ru-RU", { timeZone: "Europe/Chisinau" })} (Кишинёв)${s.virtual ? " — виртуальное время" : ""}`,
+  );
+  console.log(`Симулятор: ${s.enabled ? "включён" : "выключен"} · неделя лиги с ${s.week_start}`);
+  console.log(`Ботов: ${s.bots}${divisions ? ` · дивизионы — ${divisions}` : ""}`);
+  console.log("Топ-5 текущей недели:");
+  if (s.top.length === 0) console.log("  (пока никого)");
+  // top-5 of the week over all groups (each group has its own ranks)
+  const top = [...s.top].sort((a, b) => b.points - a.points || a.rank - b.rank).slice(0, 5);
+  top.forEach((t, i) => console.log(`  ${i + 1}. ${t.name} — ${t.points}`));
+  return s;
+}
+
+async function today(): Promise<string> {
+  const s = await rpc<Summary>("sim_summary");
+  return chisinauDate(s.now);
+}
+
+// ── users ───────────────────────────────────────────────────────────────────
+interface AuthUser {
+  id: string;
+  email?: string;
+  user_metadata?: Record<string, unknown>;
+}
+
+async function listUsers(filter: (u: AuthUser) => boolean): Promise<AuthUser[]> {
+  const out: AuthUser[] = [];
+  for (let page = 1; ; page++) {
+    const { data, error } = await sim().auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) throw new Error(`listUsers: ${error.message}`);
+    out.push(...(data.users as AuthUser[]).filter(filter));
+    if (data.users.length < 1000) break;
+  }
+  return out;
+}
+
+const isBot = (u: AuthUser) =>
+  /^bot-\d+@/.test(u.email ?? "") && (u.email ?? "").endsWith(`@${BOT_DOMAIN}`);
+
+async function characterOf(userId: string): Promise<string> {
+  const { data, error } = await sim()
+    .from("characters")
+    .select("id")
+    .eq("profile_id", userId)
+    .single();
+  if (error || !data) throw new Error(`нет персонажа у ${userId}`);
+  return (data as { id: string }).id;
+}
+
+async function skillsOf(characterId: string, defs: SkillDef[]): Promise<Player["skills"]> {
+  const { data } = await sim()
+    .from("character_skills")
+    .select("id, name")
+    .eq("character_id", characterId);
+  const rows = (data ?? []) as { id: string; name: string }[];
+  return rows.map((row) => ({
+    id: row.id,
+    def: defs.find((d) => d.name === row.name) ??
+      SKILLS.find((d) => d.name === row.name) ?? {
+        name: row.name,
+        attributes: [],
+        icon: "misc",
+        titles: [row.name],
+      },
+  }));
+}
+
+async function loadBots(): Promise<Player[]> {
+  const users = await listUsers(isBot);
+  const specs = botSpecs();
+  const players: Player[] = [];
+  for (const u of users) {
+    const spec = specs.find((s) => s.email === u.email);
+    const meta = u.user_metadata ?? {};
+    const persona = PERSONAS[(meta.persona as PersonaId) ?? spec?.persona ?? "average"];
+    const characterId = await characterOf(u.id);
+    players.push({
+      userId: u.id,
+      characterId,
+      key: u.email ?? u.id,
+      persona,
+      botIndex: (spec?.n ?? 1) - 1,
+      skills: await skillsOf(characterId, spec?.skills ?? SKILLS),
+      registeredOn: String(meta.registered_on ?? "2000-01-01"),
+    });
+  }
+  return players.sort((a, b) => a.botIndex - b.botIndex);
+}
+
+async function liveDay(players: Player[], date: string): Promise<void> {
+  let active = 0;
+  let quests = 0;
+  let completed = 0;
+  await pool(players, PARALLEL, async (p) => {
+    const r = await simulateDay(p, date);
+    if (r.active) active++;
+    quests += r.quests;
+    completed += r.completed;
+  });
+  console.log(
+    `${date}: активных ${active}/${players.length}, квестов ${quests}, выполнено ${completed}`,
+  );
+}
+
+// ── commands ────────────────────────────────────────────────────────────────
+async function seed(): Promise<void> {
+  const existing = await listUsers(isBot);
+  if (existing.length > 0) {
+    console.error(`Боты уже есть (${existing.length}). Сначала npm run sim:reset.`);
+    process.exit(1);
+  }
+  await rpc("sim_enable");
+  const now = await today();
+  const currentWeek = weekStart(now);
+  console.log(`Создаю ботов… (сегодня ${now}, текущая неделя с ${currentWeek})`);
+
+  for (const spec of botSpecs()) {
+    const persona = PERSONAS[spec.persona];
+    const registeredOn =
+      persona.historyWeeks > 0 ? addDays(currentWeek, -7 * persona.historyWeeks) : currentWeek;
+    const { data, error } = await sim().auth.admin.createUser({
+      email: spec.email,
+      password: randomBytes(18).toString("base64url"),
+      email_confirm: true,
+      user_metadata: {
+        username: `bot_${spec.n}`,
+        persona: spec.persona,
+        registered_on: registeredOn,
+        bot: true,
+      },
+    });
+    if (error || !data.user) throw new Error(`createUser ${spec.email}: ${error?.message}`);
+    const userId = data.user.id;
+    await sim().from("profiles").update({ timezone: "Europe/Chisinau" }).eq("id", userId);
+    await actAs(
+      userId,
+      "complete_onboarding",
+      {
+        username: `bot_${spec.n}`,
+        character_name: spec.name,
+        class_id: spec.classId,
+        starting_directions: ["learning"],
+        local_date: registeredOn,
+      },
+      atChisinau(registeredOn, "08:00"),
+    );
+    for (const [i, skill] of spec.skills.entries()) {
+      await actAs(
+        userId,
+        "create_skill",
+        { name: skill.name, attributes: skill.attributes, icon: skill.icon },
+        atChisinau(registeredOn, `08:0${i + 1}`),
+      );
+    }
+  }
+
+  const players = await loadBots();
+  console.log(`Ботов: ${players.length}. История…`);
+  const firstWeek = addDays(
+    currentWeek,
+    -7 * Math.max(...Object.values(PERSONAS).map((p) => p.historyWeeks)),
+  );
+  // past weeks: the bots live day by day (league groups form lazily — only bots act in the past), then the results
+  for (let week = firstWeek; week < currentWeek; week = addDays(week, 7)) {
+    for (let d = 0; d < 7; d++) await liveDay(players, addDays(week, d));
+    const groups = await rpc<number>("sim_finalize_week", { p_week_start: week });
+    console.log(`  итоги недели ${week}: групп ${groups}`);
+  }
+  await rpc("sim_open_week", { p_week_start: currentWeek });
+  console.log(`Открыта неделя ${currentWeek}.`);
+}
+
+async function day(): Promise<void> {
+  const date = arg("date") ?? (await today());
+  await liveDay(await loadBots(), date);
+}
+
+async function week(): Promise<void> {
+  const players = await loadBots();
+  const start = await today();
+  const sunday = addDays(weekStart(start), 6);
+  for (let d = start; d <= sunday; d = addDays(d, 1)) await liveDay(players, d);
+}
+
+async function finalize(): Promise<void> {
+  const current = weekStart(await today());
+  const groups = await rpc<number>("sim_finalize_week", { p_week_start: current });
+  const next = addDays(current, 7);
+  await rpc("sim_set_virtual_now", { p_at: atChisinau(next, "09:00") });
+  await rpc("sim_open_week", { p_week_start: next });
+  console.log(
+    `Итоги недели ${current}: групп ${groups}. Виртуальное время → ${next} 09:00 (Кишинёв), неделя открыта.`,
+  );
+}
+
+async function time(): Promise<void> {
+  if (flag("real")) {
+    await rpc("sim_set_virtual_now", { p_at: null });
+    console.log("Время — реальное.");
+    return;
+  }
+  const value = arg("set");
+  const m = value ? /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})$/.exec(value) : null;
+  if (!m) {
+    console.error('Нужно --set "YYYY-MM-DD HH:MM" (время Кишинёва) или --real');
+    process.exit(1);
+  }
+  await rpc("sim_set_virtual_now", { p_at: atChisinau(m[1]!, m[2]!) });
+  console.log(`Виртуальное время: ${m[1]} ${m[2]} (Кишинёв).`);
+}
+
+async function me(): Promise<void> {
+  const email = arg("email");
+  const weeks = Number(arg("weeks") ?? 3);
+  const personaId = (arg("persona") ?? "steady") as PersonaId;
+  if (
+    !email ||
+    !["steady", "average", "lazy"].includes(personaId) ||
+    !(weeks >= 1 && weeks <= 12)
+  ) {
+    console.error("Нужно --email <email> --weeks 1–12 --persona steady|average|lazy");
+    process.exit(1);
+  }
+  const [user] = await listUsers((u) => (u.email ?? "").toLowerCase() === email.toLowerCase());
+  if (!user) {
+    console.error(`Нет пользователя ${email} — сначала зарегистрируйся в приложении.`);
+    process.exit(1);
+  }
+  await rpc("sim_enable");
+  const characterId = await characterOf(user.id);
+  const now = await today();
+  const start = addDays(weekStart(now), -7 * weeks);
+  const r = rng(email);
+  const pool3 = [...SKILLS];
+  const defs: SkillDef[] = [];
+  while (defs.length < 3) defs.push(pool3.splice(Math.floor(r() * pool3.length), 1)[0]!);
+  for (const [i, s] of defs.entries()) {
+    await actAs(
+      user.id,
+      "create_skill",
+      { name: s.name, attributes: s.attributes, icon: s.icon },
+      atChisinau(start, `08:0${i + 1}`),
+    );
+  }
+  const player: Player = {
+    userId: user.id,
+    characterId,
+    key: email,
+    persona: PERSONAS[personaId],
+    botIndex: 0,
+    skills: (await skillsOf(characterId, defs)).filter((s) =>
+      defs.some((d) => d.name === s.def.name),
+    ),
+    registeredOn: start,
+  };
+  for (let d = start; d < now; d = addDays(d, 1)) await liveDay([player], d);
+}
+
+async function deleteBots(ids: string[]): Promise<void> {
+  await pool(ids, PARALLEL, async (id) => {
+    const { error } = await sim().auth.admin.deleteUser(id);
+    if (error) throw new Error(`deleteUser: ${error.message}`);
+  });
+  console.log(`Удалено ботов: ${ids.length}.`);
+}
+
+async function reset(): Promise<void> {
+  const r = await rpc<{ bot_ids: string[] }>("sim_reset");
+  await deleteBots(r.bot_ids);
+}
+
+async function disable(): Promise<void> {
+  const r = await rpc<{ bot_ids: string[] }>("sim_disable");
+  await deleteBots(r.bot_ids);
+  console.log("Симулятор выключен");
+}
+
+const COMMANDS: Record<string, () => Promise<void>> = {
+  enable: async () => {
+    await rpc("sim_enable");
+    console.log("Симулятор включён.");
+  },
+  seed,
+  day,
+  week,
+  finalize,
+  time,
+  me,
+  reset,
+  disable,
+};
+
+const command = process.argv[2] ?? "";
+const run = COMMANDS[command];
+if (!run) {
+  console.error(`Неизвестная команда «${command}». Есть: ${Object.keys(COMMANDS).join(", ")}`);
+  process.exit(1);
+}
+run()
+  .then(() => printSummary())
+  .catch((e: unknown) => {
+    console.error(`Ошибка: ${e instanceof Error ? e.message : String(e)}`);
+    process.exit(1);
+  });

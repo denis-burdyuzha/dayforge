@@ -29,6 +29,7 @@ import { RewardOverlay } from "@/features/rewards/ui/RewardOverlay";
 import type { QuestCompletionResult } from "@/shared/api/supabase/rpcTypes";
 import { dayLabel } from "@/shared/lib/dayLabel";
 import { parseLocalDate } from "@/shared/lib/localDate";
+import { serverNow } from "@/shared/lib/serverClock";
 import {
   addDays,
   DATE_NOT_EDITABLE_MESSAGE,
@@ -429,7 +430,7 @@ export function DailyPlanPage() {
   // ?date=YYYY-MM-DD from the calendar
   const [searchParams] = useSearchParams();
   const dateParam = searchParams.get("date");
-  const [openedAt] = useState(() => new Date());
+  const [openedAt] = useState(() => serverNow());
   const [chosenTarget, setTarget] = useState<PlanTarget | null>(null);
   const target: PlanTarget | null =
     chosenTarget ??

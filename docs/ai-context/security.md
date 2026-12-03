@@ -76,6 +76,22 @@ anon сохраняет SELECT на справочниках на будущее
   insert `daily_plans`, update `profiles.username` — 42501; update `display_name` — ок; RPC create/delete_quest — ок;
   anon update/select `characters` — 42501, select `attribute_definitions` — ок.
 
+## Вызовы и союзы (04.12.2026, `challenges.md`)
+
+- Таблицы `challenges`, `challenge_seals`, `alliances`, `alliance_members` — RLS, клиент читает только строки, где он
+  участник (союз — через EXISTS по своей строке участника), писать нельзя; `skill_aliases` — RLS без политик.
+- RPC (REVOKE PUBLIC/anon, GRANT authenticated): `create_challenge`, `accept_challenge`, `decline_challenge`,
+  `cancel_challenge`, `get_my_challenges`, `mark_challenge_result_seen`, `create_rematch`, `get_my_seals`,
+  `create_alliance`, `join_alliance`, `decline_alliance`, `leave_alliance`, `get_my_alliances`,
+  `mark_alliance_result_seen`. `get_challenge_invite(token)` — ещё и anon: только `creator_name, creator_class,
+creator_level, creator_tier, metric, skill_name, duration_days, status` (проверено и PGlite-тестом, и по живому
+  ответу сети без входа 04.12.2026).
+- Соперник/участники — только `_challenge_card` (`user_id, name, class, level, tier, aspect, attributes`) + цифры
+  метрики по дням; ни текстов, ни названий квестов, ни состояния дня. `invite_token` видит только создатель pending.
+- Внутренние без GRANT: `_skill_key`, `_skill_hours_on`, `_attribute_hours_on`, `_challenge_*`, `_alliance_*`,
+  `_challenges_finalize_due`, `_alliances_finalize_due`, `_challenges_cron`, `_seal_counts`.
+- Симулятор: `sim_finalize_challenges()` — только service_role.
+
 ## Защита от промпт-инъекций и названия навыков (03.12.2026)
 
 - Системный промпт обоих AI-разборов (`parse-day-report`, `parse-day-plan`) начинается с блока `INJECTION_GUARD`

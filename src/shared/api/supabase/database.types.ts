@@ -1648,6 +1648,10 @@ export type Database = {
       };
       sim_disable: { Args: Record<PropertyKey, never>; Returns: Json };
       sim_enable: { Args: Record<PropertyKey, never>; Returns: boolean };
+      sim_finalize_challenges: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
       sim_finalize_week: { Args: { p_week_start: string }; Returns: number };
       sim_open_week: { Args: { p_week_start: string }; Returns: number };
       sim_reset: { Args: Record<PropertyKey, never>; Returns: Json };

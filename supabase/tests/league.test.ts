@@ -118,14 +118,14 @@ describe("assignment", () => {
     expect(await assign(users[0]!, week)).toBe([...groups][0]);
   });
 
-  it("≥ 30 → groups by (division, newcomer), at most 30 per group", async () => {
+  it("≥ 30 → pools by division (a small division merges, < 10 newcomers stay in divisions), ≤ 30 per group", async () => {
     const week = "2026-09-14";
     const old1 = [];
     for (let i = 0; i < 35; i++) old1.push(await makeUser(1));
     const old2 = [await makeUser(2), await makeUser(2), await makeUser(2)];
     const fresh = [await makeUser(1, 3), await makeUser(1, 5)];
     const all = [...old1, ...old2, ...fresh];
-    for (const u of all) await assign(u, week, all.length);
+    await one("public._league_form_groups($1, $2::uuid[])", [week, all]);
     const rows = await db.query<{ division: number; is_newcomer: boolean; n: number }>(
       `select g.division, g.is_newcomer, count(m.user_id)::int as n
        from public.league_groups g join public.league_memberships m on m.group_id = g.id
@@ -133,14 +133,12 @@ describe("assignment", () => {
       [week],
     );
     expect(rows.rows).toEqual([
-      { division: 1, is_newcomer: false, n: 30 },
-      { division: 1, is_newcomer: false, n: 5 },
-      { division: 2, is_newcomer: false, n: 3 },
-      { division: 1, is_newcomer: true, n: 2 },
+      { division: 1, is_newcomer: false, n: 20 },
+      { division: 1, is_newcomer: false, n: 20 },
     ]);
   });
 
-  it("sequential: the first 29 share one group, the 30th is matched by its division", async () => {
+  it("sequential: the first 29 share one group, the 30th joins it too (no group of one)", async () => {
     const week = "2026-09-21";
     for (let i = 0; i < 29; i++) await assign(await makeUser(i % 2 ? 1 : 3), week);
     const g29 = await one<number>(
@@ -153,7 +151,7 @@ describe("assignment", () => {
       "select division from public.league_groups where week_start = $1 order by created_at, id",
       [week],
     );
-    expect(groups.rows.map((r) => r.division)).toEqual([1, 4]);
+    expect(groups.rows.map((r) => r.division)).toEqual([1]);
   });
 
   it("_league_week_open: users with a report in the 14 days before the week or registered in 14 days", async () => {

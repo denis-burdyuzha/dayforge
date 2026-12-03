@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, CircleHelp, UserCheck } from "lucide-react";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { type CSSProperties, Fragment, useEffect, useRef, useState } from "react";
 
 import { ATTRIBUTE_COLORS, isAttributeKey } from "@/entities/character/model/aspect";
 import { characterClasses } from "@/entities/character/model/classes";
@@ -124,12 +124,30 @@ function MemberList({ data, onSelect }: { data: MyLeague; onSelect: (m: LeagueMe
     return () => io.disconnect();
   }, [data.members.length]);
 
+  // the list keeps room for the pinned row (same height as my row) so it never covers the last rows
+  const [rowHeight, setRowHeight] = useState(0);
+  useEffect(() => {
+    const el = myRow.current;
+    if (!el) return;
+    const measure = () => setRowHeight(el.offsetHeight);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [data.members.length]);
+
   const n = data.groupSize;
   const zones = data.zonesActive;
 
   return (
     <>
-      <ol className={styles.list} data-testid="league-list" aria-label="Участники группы">
+      <ol
+        className={styles.list}
+        data-testid="league-list"
+        aria-label="Участники группы"
+        style={rowHeight > 0 ? ({ "--pinned-h": `${rowHeight}px` } as CSSProperties) : undefined}
+      >
         {data.members.map((m) => {
           const zone = memberZone(m.rank, n, zones);
           return (

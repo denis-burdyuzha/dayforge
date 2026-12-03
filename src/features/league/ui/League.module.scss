@@ -2,8 +2,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  // room for the pinned «me» row above the bottom navigation
-  padding-bottom: 72px;
 }
 
 // ── Header ──────────────────────────────────────────────────────────────────
@@ -87,7 +85,9 @@
   flex-direction: column;
   gap: 6px;
   margin: 0;
-  padding: 0;
+  // room for the pinned «me» row (its height, measured) above the bottom navigation: the main area already keeps
+  // nav + 16px, the pinned row sits at nav + 8px + safe area → the last row ends 8px above it
+  padding: 0 0 calc(var(--pinned-h, 64px) + env(safe-area-inset-bottom, 0px));
   list-style: none;
 }
 

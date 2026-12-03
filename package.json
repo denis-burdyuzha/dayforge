@@ -26,6 +26,8 @@
     "sim:finalize": "tsx scripts/sim/cli.ts finalize",
     "sim:time": "tsx scripts/sim/cli.ts time",
     "sim:me": "tsx scripts/sim/cli.ts me",
+    "sim:befriend": "tsx scripts/sim/cli.ts befriend",
+    "sim:challenge": "tsx scripts/sim/cli.ts challenge",
     "sim:reset": "tsx scripts/sim/cli.ts reset",
     "sim:disable": "tsx scripts/sim/cli.ts disable",
     "check": "npm run typecheck && npm run lint && npm run test",

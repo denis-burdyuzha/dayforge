@@ -33,6 +33,24 @@
   color: var(--color-primary);
 }
 
+.iconWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+// something waits in «Вызовы»: an incoming challenge, an alliance invitation, an unseen result
+.dot {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid rgba(18, 20, 29, 1);
+  border-radius: var(--radius-full);
+  background: var(--color-danger, #f43f5e);
+  box-sizing: content-box;
+}
+
 @media (min-width: 768px) {
   .navigation {
     position: static;

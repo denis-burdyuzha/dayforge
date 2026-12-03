@@ -43,6 +43,8 @@ export interface FriendProfile extends FriendCard {
   days: DaySummary[] | null;
   /** league weeks won (places 1–3) */
   awards: number;
+  /** won challenges and successful alliances */
+  seals: { duelWin: number; alliance: number };
 }
 
 export interface MyFriendCode {
@@ -133,6 +135,10 @@ export function mapFriendProfile(raw: unknown): FriendProfile {
       ? r.days.map(mapDaySummary).filter((d): d is DaySummary => d !== null)
       : null,
     awards: Number(r.awards ?? 0),
+    seals: {
+      duelWin: Number((r.seals as Raw | null)?.duel_win ?? 0),
+      alliance: Number((r.seals as Raw | null)?.alliance ?? 0),
+    },
   };
 }
 

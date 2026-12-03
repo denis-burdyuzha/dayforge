@@ -93,11 +93,11 @@ solution-style с `"files": []`). Все прошлые отчёты «tsc ✅ 0
 «Сегодня» = день пользователя (`getUserDayDate`, граница `profiles.day_start_time`, по умолчанию 04:00) — никогда
 не календарная дата напрямую. План на сегодня/завтра, вкладка «Календарь» (`features/calendar`) — 27.11.2026.
 Недельная лига и обзор «Твоя неделя» (01.12.2026, `league.md`): очки за отчёт и план, поставленный заранее
-(`quest_counts_for_league` + клиентская копия), группы/дивизионы, итоги вт 06:00 Кишинёва (pg_cron).
+(`quest_counts_for_league` + клиентская копия), группы/дивизионы, итоги вт 06:00 Кишинёва (pg_cron). Вызовы 1 на 1,
+союзы друзей и печати (04.12.2026, `challenges.md`, `features/challenges`); итоги — в очереди `WeeklyGates`.
 Социальный слой (28.11.2026, `social.md`): имя с бан-листом, серия с недельной заморозкой, друзья по коду/ссылке
 `/invite/:code`; данные друзей — только RPC, отбирающие поля (`features/friends`).
-Реликвии навыков и витрина `/app/showcase` с картинкой 1080×1920 (28.11.2026, `relics-and-showcase.md`); отчёт и
-отметки — только за сегодня и вчера (`DATE_NOT_EDITABLE`).
+Реликвии и витрина `/app/showcase` (28.11.2026, `relics-and-showcase.md`); отчёт/отметки — сегодня и вчера.
 AI-разбор отчёта и AI-план дня (26.11.2026). Следующий шаг — экспорт плана во внешние календари через фид-подписку.
 Supabase CLI: Docker не запускать; `db push --remote`, типы — `gen types --linked`; телефон — `phone-testing.md`.
 
@@ -137,7 +137,7 @@ Supabase CLI: Docker не запускать; `db push --remote`, типы — `
 - [ai-day-report.md](docs/ai-context/ai-day-report.md) — AI-разбор отчёта: схема, лимиты, коды ошибок, eval, деплой.
 - [ai-day-plan.md](docs/ai-context/ai-day-plan.md) — AI-план дня: схема, лимиты, коды, таймлайн, eval.
 - [adding-creature.md](docs/ai-context/adding-creature.md) — добавить/обновить зверя: SVG, разметка aspectAccent, сборка.
-- [social.md](docs/ai-context/social.md) — имя, серия, друзья, приглашение: правила, RPC, ограничения.
+- [social.md](docs/ai-context/social.md) — имя, серия, друзья, приглашение; [challenges.md](docs/ai-context/challenges.md) — вызовы и союзы.
 - [relics-and-showcase.md](docs/ai-context/relics-and-showcase.md) — реликвии, даты отчёта, витрина и картинка.
 - [league.md](docs/ai-context/league.md) — лига и обзор; [simulator.md](docs/ai-context/simulator.md) — боты (перед бетой `sim:disable`).
 - [security.md](docs/ai-context/security.md) — доступ к данным: что клиент может, RPC записи, проверки.

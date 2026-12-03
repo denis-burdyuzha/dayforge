@@ -3,7 +3,8 @@
  * npm run sim:<command> — the bot simulator on the linked project (service role). docs/ai-context/simulator.md.
  * Commands: enable · seed · morning · evening (--scheduled: only inside the autopilot window) ·
  * day [--date YYYY-MM-DD] · week · finalize · time --set "YYYY-MM-DD HH:MM" | --real ·
- * me --email <email> --weeks N --persona steady|average|lazy · reset · disable.
+ * me --email <email> --weeks N --persona steady|average|lazy · befriend --email <email> --count N ·
+ * challenge --email <email> · reset · disable.
  */
 import { randomBytes } from "node:crypto";
 
@@ -281,6 +282,169 @@ async function phase(kind: "morning" | "evening"): Promise<void> {
       ? `${date}, утро: активных ${active}/${players.length}, новых квестов ${quests}`
       : `${date}, вечер: активных ${active}/${players.length}, отмечено ${completed}, отчётов ${reports}`,
   );
+  if (kind === "evening") await answerInvitations(players, s.now);
+}
+
+// ── challenges and alliances ────────────────────────────────────────────────
+/**
+ * Bots answer what friends sent them: a pending challenge → accept (a lazy bot — with 50 % probability, decided once
+ * per challenge), an alliance invitation → join. A refused accept (limits) is counted, not fatal.
+ */
+async function answerInvitations(players: Player[], at: string): Promise<void> {
+  const ids = players.map((p) => p.userId);
+  if (ids.length === 0) return;
+  const { data: challenges } = await sim()
+    .from("challenges")
+    .select("id, opponent_id")
+    .eq("status", "pending")
+    .in("opponent_id", ids);
+  const { data: invites } = await sim()
+    .from("alliance_members")
+    .select("alliance_id, user_id, alliances!inner(status)")
+    .eq("status", "invited")
+    .eq("alliances.status", "forming")
+    .in("user_id", ids);
+  let accepted = 0;
+  let skipped = 0;
+  let joined = 0;
+  let late = 0;
+  let failed = 0;
+  for (const c of (challenges ?? []) as { id: string; opponent_id: string }[]) {
+    const bot = players.find((p) => p.userId === c.opponent_id)!;
+    if (bot.persona.id === "lazy" && rng(`${bot.key}:${c.id}`)() < 0.5) {
+      skipped++;
+      continue;
+    }
+    try {
+      await actAs(bot.userId, "accept_challenge", { challenge_id: c.id }, at);
+      accepted++;
+    } catch {
+      failed++;
+    }
+  }
+  for (const m of (invites ?? []) as { alliance_id: string; user_id: string }[]) {
+    try {
+      await actAs(m.user_id, "join_alliance", { alliance_id: m.alliance_id }, at);
+      joined++;
+    } catch (e) {
+      // the alliance started with the first two members: the other invitations expired (by design)
+      if (e instanceof Error && e.message.includes("ALLIANCE_NOT_FORMING")) late++;
+      else failed++;
+    }
+  }
+  if (accepted + skipped + joined + late + failed > 0) {
+    console.log(
+      `Вызовы: принято ${accepted}, ленивые пропустили ${skipped}; союзы: вступили ${joined}` +
+        (late > 0 ? `, опоздали (союз уже стартовал) ${late}` : "") +
+        (failed > 0 ? `; отказано сервером ${failed}` : ""),
+    );
+  }
+}
+
+async function finalizeChallenges(): Promise<void> {
+  const r = await rpc<{ challenges: number; alliances: number }>("sim_finalize_challenges");
+  if (r.challenges + r.alliances > 0) {
+    console.log(`Вызовы и союзы: подведено итогов ${r.challenges + r.alliances}`);
+  }
+}
+
+async function userByEmail(email: string | undefined): Promise<AuthUser> {
+  if (!email) {
+    console.error("Нужно --email <email>");
+    process.exit(1);
+  }
+  const [user] = await listUsers((u) => (u.email ?? "").toLowerCase() === email.toLowerCase());
+  if (!user) {
+    console.error(`Нет пользователя ${email} — сначала зарегистрируйся в приложении.`);
+    process.exit(1);
+  }
+  return user;
+}
+
+/** N bots of different personas become friends of the account (by its friend code, as a real player would) */
+async function befriend(): Promise<void> {
+  const user = await userByEmail(arg("email"));
+  const count = Number(arg("count") ?? 5);
+  if (!(count >= 1 && count <= 20)) {
+    console.error("--count 1–20");
+    process.exit(1);
+  }
+  const { data: profile } = await sim()
+    .from("profiles")
+    .select("friend_code")
+    .eq("id", user.id)
+    .single();
+  const code = (profile as { friend_code: string | null } | null)?.friend_code;
+  if (!code) throw new Error("у аккаунта нет кода друга");
+  const players = await loadBots();
+  if (players.length === 0) {
+    console.error("Ботов нет — сначала npm run sim:seed.");
+    process.exit(1);
+  }
+  // round-robin over personas: one of each first
+  const byPersona = new Map<string, Player[]>();
+  for (const p of players) byPersona.set(p.persona.id, [...(byPersona.get(p.persona.id) ?? []), p]);
+  const picked: Player[] = [];
+  for (let round = 0; picked.length < count && round < players.length; round++) {
+    for (const list of byPersona.values()) {
+      const p = list[round];
+      if (p && picked.length < count) picked.push(p);
+    }
+  }
+  const s = await rpc<Summary>("sim_summary");
+  const names: string[] = [];
+  for (const p of picked) {
+    const r = await actAs<{ name?: string; already_friends?: boolean }>(
+      p.userId,
+      "add_friend",
+      { code },
+      s.now,
+    );
+    names.push(`${p.persona.id}${r.already_friends ? " (уже друг)" : ""}`);
+  }
+  console.log(`Друзья ${user.email}: +${picked.length} бота — ${names.join(", ")}`);
+}
+
+/** A friend bot challenges the account: a random metric (a skill of the account), 3 or 7 days */
+async function challenge(): Promise<void> {
+  const user = await userByEmail(arg("email"));
+  const { data: rows } = await sim()
+    .from("friendships")
+    .select("user_low, user_high")
+    .or(`user_low.eq.${user.id},user_high.eq.${user.id}`);
+  const friendIds = ((rows ?? []) as { user_low: string; user_high: string }[]).map((f) =>
+    f.user_low === user.id ? f.user_high : f.user_low,
+  );
+  const bots = (await loadBots()).filter((p) => friendIds.includes(p.userId));
+  if (bots.length === 0) {
+    console.error("Среди друзей нет ботов — сначала npm run sim:befriend -- --email <email>.");
+    process.exit(1);
+  }
+  const s = await rpc<Summary>("sim_summary");
+  const r = rng(`${user.id}:${s.now}`);
+  const bot = bots[Math.floor(r() * bots.length)]!;
+  const metrics = ["skill_hours", "plan_days", "league_points"] as const;
+  const metric = metrics[Math.floor(r() * metrics.length)]!;
+  let skill: string | null = null;
+  if (metric === "skill_hours") {
+    const characterId = await characterOf(user.id);
+    const { data } = await sim()
+      .from("character_skills")
+      .select("name")
+      .eq("character_id", characterId);
+    const names = ((data ?? []) as { name: string }[]).map((x) => x.name);
+    skill = names[Math.floor(r() * names.length)] ?? bot.skills[0]?.def.name ?? "Бег";
+  }
+  const days = r() < 0.5 ? 3 : 7;
+  await actAs(
+    bot.userId,
+    "create_challenge",
+    { opponent_id: user.id, metric, skill_name: skill, duration_days: days },
+    s.now,
+  );
+  console.log(
+    `Бот (${bot.persona.id}) бросил вызов ${user.email}: ${metric}${skill ? ` «${skill}»` : ""}, ${days} дн.`,
+  );
 }
 
 async function day(): Promise<void> {
@@ -304,12 +468,14 @@ async function finalize(): Promise<void> {
   console.log(
     `Итоги недели ${current}: групп ${groups}. Виртуальное время → ${next} 09:00 (Кишинёв), неделя открыта.`,
   );
+  await finalizeChallenges();
 }
 
 async function time(): Promise<void> {
   if (flag("real")) {
     await rpc("sim_set_virtual_now", { p_at: null });
     console.log("Время — реальное.");
+    await finalizeChallenges();
     return;
   }
   const value = arg("set");
@@ -320,6 +486,7 @@ async function time(): Promise<void> {
   }
   await rpc("sim_set_virtual_now", { p_at: atChisinau(m[1]!, m[2]!) });
   console.log(`Виртуальное время: ${m[1]} ${m[2]} (Кишинёв).`);
+  await finalizeChallenges();
 }
 
 async function me(): Promise<void> {
@@ -401,6 +568,8 @@ const COMMANDS: Record<string, () => Promise<void>> = {
   finalize,
   time,
   me,
+  befriend,
+  challenge,
   reset,
   disable,
 };

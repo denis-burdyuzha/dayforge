@@ -1,11 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-/** A Date that re-renders the caller every `intervalMs` (the league countdown) */
+import { useServerOffset } from "@/shared/lib/useServerClock";
+
+/** The game clock (serverNow) that re-renders the caller every `intervalMs` and when the clock is re-synced */
 export function useNow(intervalMs = 30_000): Date {
-  const [now, setNow] = useState(() => new Date());
+  const offset = useServerOffset();
+  const [deviceNow, setDeviceNow] = useState(() => Date.now());
   useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), intervalMs);
+    const id = window.setInterval(() => setDeviceNow(Date.now()), intervalMs);
     return () => window.clearInterval(id);
   }, [intervalMs]);
-  return now;
+  return useMemo(() => new Date(deviceNow + offset), [deviceNow, offset]);
 }

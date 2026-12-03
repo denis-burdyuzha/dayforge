@@ -64,3 +64,17 @@
   font-size: var(--font-size-xs);
   font-weight: 700;
 }
+
+/* the simulator's virtual time is on */
+.simBadge {
+  margin-right: auto;
+  margin-left: var(--space-3);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: #f97316;
+  color: #1a0d00;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}

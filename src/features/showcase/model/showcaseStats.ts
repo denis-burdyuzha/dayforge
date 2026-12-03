@@ -1,4 +1,5 @@
 import { countRu, DAYS, HOURS, SKILLS } from "@/shared/lib/plural";
+import { serverNow } from "@/shared/lib/serverClock";
 
 export interface ShowcaseStatsInput {
   /** characters.created_at */
@@ -11,7 +12,7 @@ export interface ShowcaseStatsInput {
 }
 
 /** Whole days since the character was created, at least 1 */
-export function daysOnTheWay(createdAt: string, now: Date = new Date()): number {
+export function daysOnTheWay(createdAt: string, now: Date = serverNow()): number {
   const start = new Date(createdAt).getTime();
   if (Number.isNaN(start)) return 1;
   return Math.max(1, Math.floor((now.getTime() - start) / 86_400_000));

@@ -25,6 +25,7 @@ import { RelicRow } from "@/entities/character/ui/Relic";
 import { SkillCard, SkillTitlePlate } from "@/entities/character/ui/SkillBadge";
 import { StreakBlock } from "@/entities/character/ui/Streak";
 import { AwardsBadge, useMyAwards } from "@/entities/league";
+import { serverNow } from "@/shared/lib/serverClock";
 import { isInUserDay } from "@/shared/lib/userDay";
 import { Badge } from "@/shared/ui/Badge/ui/Badge";
 import { Card } from "@/shared/ui/Card/ui/Card";
@@ -63,7 +64,7 @@ function getAttrIcon(code: string): string {
 
 function daysSince(isoDate: string): number {
   const start = new Date(isoDate);
-  const now = new Date();
+  const now = serverNow();
   const diffMs = now.getTime() - start.getTime();
   return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
 }

@@ -89,6 +89,34 @@ describe("test accounts and the league", () => {
     expect(await members(week)).toHaveLength(29);
   });
 
+  it("a late 30th joiner (a new account) fills the common group instead of a group of one", async () => {
+    const week = "2026-09-21";
+    for (let i = 0; i < 29; i++) {
+      await db.query("select public._assign_league_member($1, $2)", [
+        await makeUser("gmail.com"),
+        week,
+      ]);
+    }
+    const late = await makeUser("gmail.com"); // created now → a newcomer
+    await db.query("select public._assign_league_member($1, $2)", [late, week]);
+    const groups = await db.query<{ n: number }>(
+      `select count(m.user_id)::int as n from public.league_groups g
+       left join public.league_memberships m on m.group_id = g.id where g.week_start = $1 group by g.id`,
+      [week],
+    );
+    expect(groups.rows).toEqual([{ n: 30 }]);
+    // the 31st: the common group is full → a new group
+    await db.query("select public._assign_league_member($1, $2)", [
+      await makeUser("gmail.com"),
+      week,
+    ]);
+    const after = await db.query<{ n: number }>(
+      "select count(*)::int as n from public.league_groups where week_start = $1",
+      [week],
+    );
+    expect(after.rows[0]!.n).toBe(2);
+  });
+
   it("_league_week_open skips recently registered test accounts", async () => {
     const week = "2026-12-14";
     const t = await makeUser("example.com");

@@ -1,6 +1,7 @@
 /**
  * Skill-name rules for the AI parsers — a copy of SQL _check_skill_name / _check_display_text and
- * _normalize_name_for_ban (migrations 20261203120000, 20261129150000). A test compares both on a set of names
+ * _normalize_name_for_ban / _translit_for_ban / _name_is_banned (migrations 20261204120000, 20261203120000,
+ * 20261129150000). A test compares both on a set of names
  * (supabase/tests/display_text.test.ts). The parsers only flag a bad name for review; the database enforces it.
  */
 import bannedRoots from "../bannedRoots.json" with { type: "json" };
@@ -26,11 +27,45 @@ export function normalizeForBan(text: string): string {
   return s.replace(/[^\p{L}]/gu, "");
 }
 
+/** Same as SQL _translit_for_ban: a phonetic Latin → Cyrillic reading (pairs first, then single letters, 0 3 4 6) */
+const TRANSLIT_PAIRS: [string, string][] = [
+  ["shch", "щ"],
+  ["sch", "щ"],
+  ["sh", "ш"],
+  ["ch", "ч"],
+  ["zh", "ж"],
+  ["kh", "х"],
+  ["ts", "ц"],
+  ["yu", "ю"],
+  ["ya", "я"],
+  ["yo", "ё"],
+  ["ye", "е"],
+  ["x", "кс"],
+];
+const TRANSLIT_FROM = "abcdefghijklmnopqrstuvwyz0346";
+const TRANSLIT_TO = "абкдефгхийклмнопкрстуввызозчб";
+
+export function translitForBan(text: string): string {
+  let s = text.toLowerCase().replace(/ё/g, "е");
+  for (const [from, to] of TRANSLIT_PAIRS) s = s.split(from).join(to);
+  return [...s]
+    .map((ch) => {
+      const i = TRANSLIT_FROM.indexOf(ch);
+      return i >= 0 ? TRANSLIT_TO[i]! : ch;
+    })
+    .join("");
+}
+
+/** Same as SQL _name_ban_variants: the look-alike reading and the phonetic one */
+export function banVariants(text: string): string[] {
+  return [normalizeForBan(text), normalizeForBan(translitForBan(text))];
+}
+
 const BANNED = [...new Set((bannedRoots as string[]).map(normalizeForBan))];
 
+/** Same as SQL _name_is_banned: any variant contains a banned root */
 export function containsBannedRoot(text: string): boolean {
-  const n = normalizeForBan(text);
-  return BANNED.some((root) => n.includes(root));
+  return banVariants(text).some((v) => BANNED.some((root) => v.includes(root)));
 }
 
 export type SkillNameCheck = "ok" | "invalid" | "banned";

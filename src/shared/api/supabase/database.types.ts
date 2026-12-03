@@ -1127,6 +1127,10 @@ export type Database = {
         Returns: Json;
       };
       _league_finalize_at: { Args: { p_week_start: string }; Returns: string };
+      _league_form_groups: {
+        Args: { p_users: string[]; p_week_start: string };
+        Returns: undefined;
+      };
       _league_group_standings: {
         Args: { p_group_id: string };
         Returns: {
@@ -1154,6 +1158,8 @@ export type Database = {
         Returns: number;
       };
       _league_week_start: { Args: { p_at?: string }; Returns: string };
+      _name_ban_variants: { Args: { p_text: string }; Returns: string[] };
+      _name_is_banned: { Args: { p_text: string }; Returns: boolean };
       _new_friend_code: { Args: Record<PropertyKey, never>; Returns: string };
       _normalize_name_for_ban: { Args: { p_text: string }; Returns: string };
       _normalize_skill_name: { Args: { p_name: string }; Returns: string };
@@ -1198,6 +1204,7 @@ export type Database = {
         Returns: Json;
       };
       _top_relics: { Args: { p_character_id: string }; Returns: Json };
+      _translit_for_ban: { Args: { p_text: string }; Returns: string };
       _upsert_character_snapshot: {
         Args: { p_character_id: string; p_date: string };
         Returns: undefined;

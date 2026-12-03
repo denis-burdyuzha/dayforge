@@ -9,7 +9,12 @@ import { fileURLToPath } from "node:url";
 import type { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { checkSkillName, normalizeForBan } from "../functions/_shared/ai/displayText";
+import {
+  banVariants,
+  checkSkillName,
+  containsBannedRoot,
+  normalizeForBan,
+} from "../functions/_shared/ai/displayText";
 import bannedRoots from "../functions/_shared/bannedRoots.json";
 import { asUser, createTestDb } from "./pglite/db";
 
@@ -144,5 +149,99 @@ describe("character name — unchanged", () => {
     await expect(check("Node.js")).rejects.toThrow("INVALID_NAME");
     await expect(check("x".repeat(21))).rejects.toThrow("INVALID_NAME");
     await expect(check("Сука")).rejects.toThrow("NAME_NOT_ALLOWED");
+  });
+});
+
+describe("ban list — phonetic Latin reading (migration 20261204120000)", () => {
+  const banned = (n: string) =>
+    db
+      .query<{ r: boolean }>("select public._name_is_banned($1) as r", [n])
+      .then((x) => x.rows[0]!.r);
+
+  const CAUGHT = ["Huilusha", "pizdec", "blyat", "SHLYUKHA", "Mudak 3000", "suka"];
+  const PASS = [
+    "Ivan",
+    "Shura",
+    "Kirill",
+    "Nikita",
+    "Polina",
+    "Sasha",
+    "Shchukin",
+    "Yoga",
+    "Running",
+  ];
+
+  it("translit catches Latin obscenities by sound; ordinary Latin names pass", async () => {
+    for (const n of CAUGHT) expect({ n, banned: await banned(n) }).toEqual({ n, banned: true });
+    for (const n of PASS) expect({ n, banned: await banned(n) }).toEqual({ n, banned: false });
+  });
+
+  it("_translit_for_ban: pairs before single letters, x → кс, digits 0 3 4 6", async () => {
+    const t = (s: string) =>
+      db
+        .query<{ r: string }>("select public._translit_for_ban($1) as r", [s])
+        .then((x) => x.rows[0]!.r);
+    expect(await t("Shchukin")).toBe("щукин");
+    expect(await t("Zhenya")).toBe("женя");
+    expect(await t("Max")).toBe("макс");
+    expect(await t("0346")).toBe("озчб");
+  });
+
+  it("SQL and the parsers' copy agree (both variants, the verdict)", async () => {
+    const names = [
+      ...CAUGHT,
+      ...PASS,
+      "Hitler club",
+      "Fuck yoga",
+      "Английский",
+      "Сукачёв",
+      "C++",
+      "Node.js",
+      "Kharkov",
+      "Tsoi",
+      "Yulia",
+      "Yegor",
+      "Yolka",
+      "Xenia",
+      "Qwerty",
+      "W4ter",
+      "G0vno",
+      "pidor",
+      "eblan",
+      "Zalupa",
+      "dro4",
+      "Moscow 2026",
+      "Sh1t",
+      "Hui Min",
+      "Ebay",
+      "Gandon",
+      "Debil",
+      "Kretin",
+      "Mraz",
+    ];
+    const diff: string[] = [];
+    for (const n of names) {
+      const sql = await db.query<{ v: string[]; b: boolean }>(
+        "select public._name_ban_variants($1) as v, public._name_is_banned($1) as b",
+        [n],
+      );
+      const row = sql.rows[0]!;
+      const ts = banVariants(n);
+      if (JSON.stringify(row.v) !== JSON.stringify(ts) || row.b !== containsBannedRoot(n)) {
+        diff.push(`${n}: sql=${JSON.stringify(row)} ts=${JSON.stringify(ts)}`);
+      }
+    }
+    expect(diff).toEqual([]);
+  });
+
+  it("character names and skill names use it", async () => {
+    await expect(db.query("select public._check_character_name('Huilusha')")).rejects.toThrow(
+      "NAME_NOT_ALLOWED",
+    );
+    await expect(db.query("select public._check_skill_name('blyat running')")).rejects.toThrow(
+      "NAME_NOT_ALLOWED",
+    );
+    expect(checkSkillName("pizdec")).toBe("banned");
+    expect(checkSkillName("Sasha")).toBe("ok");
   });
 });

@@ -3,13 +3,21 @@
  * rules, catalogs) is the system prompt — cached with the tool schema; the user turn carries the date, the
  * current time, the user's skills, the quests already on the date and the text.
  */
-import { CATALOG_BLOCK, retryBlock, SKILL_RULES } from "../_shared/ai/prompts.ts";
+import {
+  CATALOG_BLOCK,
+  INJECTION_GUARD,
+  retryBlock,
+  SKILL_RULES,
+  userTextBlock,
+} from "../_shared/ai/prompts.ts";
 import type { ToolRequest } from "../_shared/ai/provider.ts";
 import { toMinutes } from "../_shared/ai/userDay.ts";
 import { LIMITS, SUBMIT_TOOL_INPUT_SCHEMA, SUBMIT_TOOL_NAME } from "./schema.ts";
 import type { PlanProviderInput } from "./types.ts";
 
-export const SYSTEM_PROMPT = `Ты разбираешь план дня пользователя приложения Dayforge — RPG, где реальные дела развивают персонажа.
+export const SYSTEM_PROMPT = `${INJECTION_GUARD}
+
+Ты разбираешь план дня пользователя приложения Dayforge — RPG, где реальные дела развивают персонажа.
 Пользователь свободным текстом описывает, что собирается сделать в дату planDate (иногда часть дел — на следующий день, nextDate). Твоя задача — превратить план в список пунктов (квестов) и для каждого определить дату, время начала, длительность и навык, который он развивает.
 Результат всегда возвращай одним вызовом инструмента ${SUBMIT_TOOL_NAME}.
 
@@ -93,9 +101,7 @@ export function buildUserMessage(input: PlanProviderInput): string {
     JSON.stringify(context, null, 2),
     "",
     "План пользователя на день:",
-    "<plan>",
-    input.text,
-    "</plan>",
+    ...userTextBlock(input.text),
     ...retryBlock(input.retry, SUBMIT_TOOL_NAME),
   ].join("\n");
 }

@@ -322,15 +322,25 @@ describe("apply_day_plan", { timeout: 30_000 }, () => {
       [[item({ title: "   " })], "INVALID_ITEMS"],
       [[item({ start_time: "25:00" })], "INVALID_ITEMS"],
       [[], "INVALID_ITEMS"],
-      [[item({ skill: { kind: "new", name: "Х", attributes: [] } })], "INVALID_SKILL_ATTRIBUTES"],
       [
-        [item({ skill: { kind: "new", name: "Х", attributes: ["focus", "social", "strength"] } })],
+        [item({ skill: { kind: "new", name: "Хоккей", attributes: [] } })],
         "INVALID_SKILL_ATTRIBUTES",
       ],
       [
-        [item({ skill: { kind: "new", name: "Х", attributes: ["luck"] } })],
+        [
+          item({
+            skill: { kind: "new", name: "Хоккей", attributes: ["focus", "social", "strength"] },
+          }),
+        ],
         "INVALID_SKILL_ATTRIBUTES",
       ],
+      [
+        [item({ skill: { kind: "new", name: "Хоккей", attributes: ["luck"] } })],
+        "INVALID_SKILL_ATTRIBUTES",
+      ],
+      // a new skill name: 2–40 characters (20261203120000), checked before the attributes
+      [[item({ skill: { kind: "new", name: "Х", attributes: ["focus"] } })], "INVALID_SKILL_NAME"],
+      [[item({ skill: { kind: "new", name: "Сука", attributes: ["focus"] } })], "NAME_NOT_ALLOWED"],
       [[item({ skill: { kind: "new", name: "  ", attributes: ["focus"] } })], "INVALID_ITEMS"],
       [[item({ skill: { kind: "other" } })], "INVALID_ITEMS"],
     ];

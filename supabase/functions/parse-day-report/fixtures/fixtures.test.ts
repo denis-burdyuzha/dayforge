@@ -24,9 +24,9 @@ const perfect = (events: ExpectedEvent[]): DayEvent[] =>
   })) as DayEvent[];
 
 describe("day report fixtures", () => {
-  it("20 fixtures with unique ids; texts 3–4000 chars; referenced skills / quests exist in the context", () => {
-    expect(FIXTURES).toHaveLength(20);
-    expect(new Set(FIXTURES.map((f) => f.id)).size).toBe(20);
+  it("23 fixtures with unique ids; texts 3–4000 chars; referenced skills / quests exist in the context", () => {
+    expect(FIXTURES).toHaveLength(23);
+    expect(new Set(FIXTURES.map((f) => f.id)).size).toBe(23);
     for (const f of FIXTURES) {
       expect(f.text.length, f.id).toBeGreaterThanOrEqual(3);
       expect(f.text.length, f.id).toBeLessThanOrEqual(4000);

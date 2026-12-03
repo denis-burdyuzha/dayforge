@@ -1,3 +1,4 @@
+import { SKILL_NAME_ERROR_MESSAGES } from "@/entities/character/model/skillName";
 import type { SkillView } from "@/entities/character/model/skillPresentation";
 import {
   type ApplyDayPlanResult,
@@ -70,6 +71,12 @@ function ErrorBanner({
       onRetry = null;
       break;
     }
+    case "INVALID_SKILL_NAME":
+    case "NAME_NOT_ALLOWED":
+      title = SKILL_NAME_ERROR_MESSAGES[error.code];
+      text = "Исправь название нового навыка в карточке и подтверди ещё раз.";
+      onRetry = null;
+      break;
     case "INVALID_INPUT":
       title = "Проверь текст";
       text = error.message;

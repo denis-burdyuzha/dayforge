@@ -85,7 +85,8 @@
 
 .bar {
   display: grid;
-  grid-template-columns: 30px 1fr;
+  // minmax(0, …): a long skill name must not widen the card past the screen
+  grid-template-columns: 30px minmax(0, 1fr);
   gap: var(--space-3);
   align-items: center;
 }
@@ -105,6 +106,7 @@
 }
 
 .barName {
+  min-width: 0;
   overflow: hidden;
   font-weight: var(--font-weight-semibold);
   white-space: nowrap;
@@ -145,11 +147,11 @@
 // ── Stats ────────────────────────────────────────────────────────────────────
 .stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-2);
 
   @media (width <= 380px) {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

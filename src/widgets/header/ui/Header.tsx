@@ -9,10 +9,10 @@ import { Badge } from "@/shared/ui/Badge/ui/Badge";
 
 import styles from "./Header.module.scss";
 
+// short: the badge shares the header row with the brand and the profile button on a 360 px screen
 const simDateFormat = new Intl.DateTimeFormat("ru-RU", {
   day: "numeric",
   month: "short",
-  weekday: "short",
   hour: "2-digit",
   minute: "2-digit",
 });

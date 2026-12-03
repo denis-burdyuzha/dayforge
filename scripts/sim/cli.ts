@@ -44,7 +44,9 @@ async function printSummary(): Promise<Summary> {
   console.log(`Ботов: ${s.bots}${divisions ? ` · дивизионы — ${divisions}` : ""}`);
   console.log("Топ-5 текущей недели:");
   if (s.top.length === 0) console.log("  (пока никого)");
-  for (const t of s.top) console.log(`  ${t.rank}. ${t.name} — ${t.points}`);
+  // top-5 of the week over all groups (each group has its own ranks)
+  const top = [...s.top].sort((a, b) => b.points - a.points || a.rank - b.rank).slice(0, 5);
+  top.forEach((t, i) => console.log(`  ${i + 1}. ${t.name} — ${t.points}`));
   return s;
 }
 

@@ -998,9 +998,14 @@ export type Database = {
           day_start_time: string;
           display_name: string | null;
           friend_code: string;
+          handle: string | null;
+          handle_changed_at: string | null;
           id: string;
           league_division: number;
+          og_hash: string | null;
+          og_updated_at: string | null;
           onboarding_completed: boolean;
+          public_profile: boolean;
           share_daily_summary: boolean;
           timezone: string | null;
           updated_at: string;
@@ -1013,9 +1018,14 @@ export type Database = {
           day_start_time?: string;
           display_name?: string | null;
           friend_code?: string;
+          handle?: string | null;
+          handle_changed_at?: string | null;
           id: string;
           league_division?: number;
+          og_hash?: string | null;
+          og_updated_at?: string | null;
           onboarding_completed?: boolean;
+          public_profile?: boolean;
           share_daily_summary?: boolean;
           timezone?: string | null;
           updated_at?: string;
@@ -1027,9 +1037,14 @@ export type Database = {
           day_start_time?: string;
           display_name?: string | null;
           friend_code?: string;
+          handle?: string | null;
+          handle_changed_at?: string | null;
           id?: string;
           league_division?: number;
+          og_hash?: string | null;
+          og_updated_at?: string | null;
           onboarding_completed?: boolean;
+          public_profile?: boolean;
           share_daily_summary?: boolean;
           timezone?: string | null;
           updated_at?: string;
@@ -1604,6 +1619,9 @@ export type Database = {
       get_friend_profile: { Args: { p_friend_user_id: string }; Returns: Json };
       get_friends: { Args: Record<PropertyKey, never>; Returns: Json };
       get_invite_preview: { Args: { p_code: string }; Returns: Json };
+      get_my_evolution: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_public_character: { Args: { p_handle: string }; Returns: Json };
+      get_public_evolution: { Args: { p_handle: string }; Returns: Json };
       get_my_alliances: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_awards: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_challenges: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -1635,6 +1653,8 @@ export type Database = {
         Args: { p_quest_id: string };
         Returns: boolean;
       };
+      set_handle: { Args: { p_handle: string }; Returns: Json };
+      suggest_handle: { Args: Record<PropertyKey, never>; Returns: Json };
       regenerate_friend_code: {
         Args: Record<PropertyKey, never>;
         Returns: Json;

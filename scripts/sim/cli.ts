@@ -226,6 +226,15 @@ async function seed(): Promise<void> {
   }
   await rpc("sim_open_week", { p_week_start: currentWeek });
   console.log(`Открыта неделя ${currentWeek}.`);
+  // the current week: only the days that have passed in real time (the clock never moves forward here)
+  for (let d = currentWeek; d < now; d = addDays(d, 1)) await liveDay(players, d);
+  // today: the morning once its window is over; the evening is the autopilot's (or sim:evening after 22:00)
+  if (chisinauMinutes(new Date()) >= 11 * 60) {
+    await pool(players, PARALLEL, async (p) => {
+      await simulateMorning(p, now);
+    });
+    console.log(`${now}: утро прожито, вечер — за автопилотом.`);
+  }
 }
 
 /** The autopilot windows (Chisinau, real time): the scheduled runs act only inside them (two UTC crons each) */
@@ -448,15 +457,32 @@ async function challenge(): Promise<void> {
 }
 
 async function day(): Promise<void> {
-  const date = arg("date") ?? (await today());
+  const now = await today();
+  const date = arg("date") ?? now;
+  if (date > now) {
+    // sim_act_as refuses moments ahead of the clock (SIM_FUTURE_MOMENT): move the clock first
+    console.error(
+      `${date} ещё не наступил (сейчас ${now}). Сначала sim:time --set "${date} 09:00".`,
+    );
+    process.exit(1);
+  }
   await liveDay(await loadBots(), date);
 }
 
+/** The rest of the week: each later day moves the virtual clock to that day first — data never runs ahead of it */
 async function week(): Promise<void> {
   const players = await loadBots();
   const start = await today();
   const sunday = addDays(weekStart(start), 6);
-  for (let d = start; d <= sunday; d = addDays(d, 1)) await liveDay(players, d);
+  for (let d = start; d <= sunday; d = addDays(d, 1)) {
+    if (d > start) await rpc("sim_set_virtual_now", { p_at: atChisinau(d, "23:30") });
+    await liveDay(players, d);
+  }
+  if (sunday > start) {
+    console.log(
+      `Виртуальное время → ${sunday} 23:30 (Кишинёв). Вернуть реальное: npm run sim:time -- --real`,
+    );
+  }
 }
 
 async function finalize(): Promise<void> {
@@ -471,10 +497,30 @@ async function finalize(): Promise<void> {
   await finalizeChallenges();
 }
 
+/** What _sim_purge_future removed (counts) + bots registered in the virtual future (deleted here) */
+type PurgeSummary = Record<string, number> & { future_bot_ids: string[] };
+
 async function time(): Promise<void> {
   if (flag("real")) {
+    // the way back purges the simulator's future (sim_set_virtual_now(null) → _sim_purge_future)
     await rpc("sim_set_virtual_now", { p_at: null });
     console.log("Время — реальное.");
+    const { data } = await sim()
+      .from("app_settings")
+      .select("value")
+      .eq("key", "sim_last_purge")
+      .maybeSingle();
+    const purge = data ? (JSON.parse((data as { value: string }).value) as PurgeSummary) : null;
+    if (purge) {
+      const { future_bot_ids: futureBots, ...counts } = purge;
+      const removed = Object.entries(counts).filter(([, n]) => n > 0);
+      console.log(
+        removed.length
+          ? `Будущее симулятора удалено: ${removed.map(([k, n]) => `${k} ${n}`).join(", ")}.`
+          : "Данных из будущего не было.",
+      );
+      if (futureBots.length > 0) await deleteBots(futureBots);
+    }
     await finalizeChallenges();
     return;
   }

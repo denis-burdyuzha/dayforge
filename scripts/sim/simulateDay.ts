@@ -121,14 +121,25 @@ export async function simulateMorning(p: Player, date: string): Promise<PhaseRes
         : 0;
   let created = 0;
   let left = planMinutes;
+  // one plan never repeats a title or a start slot (random picks used to collide: identical quests)
+  const usedTitles = new Set<string>();
+  const usedStarts = new Set<number>();
   for (let i = 0; i < parts; i++) {
     const minutes = i === parts - 1 ? left : Math.max(15, Math.round(left / (parts - i) / 15) * 15);
     left -= minutes;
     if (minutes < 5) continue;
-    const skill = p.skills[Math.floor(r() * p.skills.length)]!;
-    const title = skill.def.titles[Math.floor(r() * skill.def.titles.length)]!;
+    let skill = p.skills[Math.floor(r() * p.skills.length)]!;
+    let title = skill.def.titles[Math.floor(r() * skill.def.titles.length)]!;
+    for (let tries = 0; usedTitles.has(title) && tries < 8; tries++) {
+      skill = p.skills[Math.floor(r() * p.skills.length)]!;
+      title = skill.def.titles[Math.floor(r() * skill.def.titles.length)]!;
+    }
+    if (usedTitles.has(title)) continue;
+    usedTitles.add(title);
     // ≥ 1 h after the latest morning moment (11:00) → «planned in advance»
-    const start = Math.round(between(r, 12 * 60 + 30, 21 * 60) / 15) * 15;
+    let start = Math.round(between(r, 12 * 60 + 30, 21 * 60) / 15) * 15;
+    while (usedStarts.has(start)) start = start >= 21 * 60 ? 12 * 60 + 30 : start + 15;
+    usedStarts.add(start);
     await actAs(
       p.userId,
       "create_quest",

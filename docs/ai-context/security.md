@@ -90,7 +90,8 @@ creator_level, creator_tier, metric, skill_name, duration_days, status` (про�
   метрики по дням; ни текстов, ни названий квестов, ни состояния дня. `invite_token` видит только создатель pending.
 - Внутренние без GRANT: `_skill_key`, `_skill_hours_on`, `_attribute_hours_on`, `_challenge_*`, `_alliance_*`,
   `_challenges_finalize_due`, `_alliances_finalize_due`, `_challenges_cron`, `_seal_counts`.
-- Симулятор: `sim_finalize_challenges()` — только service_role.
+- Симулятор: `sim_finalize_challenges()`, `sim_cleanup_future()` — только service_role; `_is_sim_user`,
+  `_league_week_ahead`, `_sim_purge_future` — внутренние.
 
 ## Защита от промпт-инъекций и названия навыков (03.12.2026)
 

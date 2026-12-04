@@ -97,7 +97,8 @@ describe("bots in challenges and alliances", () => {
     expect(accepted.start_date).toBe("2026-10-06");
     expect(accepted.end_date).toBe("2026-10-08");
 
-    // the bot runs an hour on day 1
+    // the bot runs an hour on day 1 (the clock moves first: sim_act_as refuses moments ahead of it)
+    await setNow("2026-10-06 08:00:00+03");
     const skill = await act(
       bot,
       "create_skill",

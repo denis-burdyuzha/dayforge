@@ -1407,6 +1407,7 @@ export type Database = {
         Args: { p_character_id: string; p_date: string; p_skill_id: string };
         Returns: Json;
       };
+      _is_sim_user: { Args: { p_user_id: string }; Returns: boolean };
       _is_test_account: { Args: { p_user_id: string }; Returns: boolean };
       _league_catch_up: { Args: Record<PropertyKey, never>; Returns: Json };
       _league_catch_up_throttled: {
@@ -1439,6 +1440,7 @@ export type Database = {
         Args: { p_date: string; p_user_id: string };
         Returns: undefined;
       };
+      _league_week_ahead: { Args: { p_week_start: string }; Returns: boolean };
       _league_week_ends_at: { Args: { p_week_start: string }; Returns: string };
       _league_week_finalize: { Args: { p_week_start: string }; Returns: number };
       _league_week_finalized: {
@@ -1483,6 +1485,7 @@ export type Database = {
         Returns: undefined;
       };
       _sim_enabled: { Args: Record<PropertyKey, never>; Returns: boolean };
+      _sim_purge_future: { Args: Record<PropertyKey, never>; Returns: Json };
       _sim_virtual_time_active: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
@@ -1646,6 +1649,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      sim_cleanup_future: { Args: { p_execute?: boolean }; Returns: Json };
       sim_disable: { Args: Record<PropertyKey, never>; Returns: Json };
       sim_enable: { Args: Record<PropertyKey, never>; Returns: boolean };
       sim_finalize_challenges: {

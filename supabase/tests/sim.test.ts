@@ -265,8 +265,9 @@ describe("with the simulator", () => {
       "insert into public.characters (profile_id, name, class) values ($1, 'Владелец', 'explorer')",
       [real],
     );
-    await db.query("select public._assign_league_member($1, '2026-12-07')", [real]);
-    await db.query("select public._assign_league_member($1, '2026-12-07')", [bot]);
+    // a past week: a week ahead of the real one takes simulator accounts only (20261204180000)
+    await db.query("select public._assign_league_member($1, '2026-11-23')", [real]);
+    await db.query("select public._assign_league_member($1, '2026-11-23')", [bot]);
     await svc("public.sim_set_virtual_now('2026-12-08 12:00:00+02')");
 
     const res = await svc<{ bot_ids: string[] }>("public.sim_disable()");

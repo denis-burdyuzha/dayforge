@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 
 import { useAppState } from "@/entities/auth/model/useAppState";
 import type { Profile } from "@/entities/profile/model/profileTypes";
@@ -38,6 +39,14 @@ export function SettingsPage() {
   const { session } = useAppState();
   const userId = session?.user?.id;
   const { data: profile, isLoading } = useProfile(userId);
+  const { hash } = useLocation();
+  const ready = Boolean(userId && !isLoading && profile);
+
+  // /app/settings#privacy (from the public page): scroll to the section once it is rendered
+  useEffect(() => {
+    if (!ready || !hash) return;
+    document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: "start" });
+  }, [ready, hash]);
 
   if (!userId || isLoading || !profile) {
     return (

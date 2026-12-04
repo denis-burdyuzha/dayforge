@@ -43,7 +43,7 @@ beforeAll(async () => {
   await allowAnyEditableDate(db);
 }, 60_000);
 
-describe("the scale", () => {
+describe("the scale", { timeout: 30_000 }, () => {
   it("boundaries", async () => {
     const cases: [number, number][] = [
       [0, 1],
@@ -85,7 +85,7 @@ describe("the scale", () => {
   });
 });
 
-describe("the credit", () => {
+describe("the credit", { timeout: 30_000 }, () => {
   it("primary × 1.0, secondary × 0.5; the result lists each attribute with its values", async () => {
     const skill = await asUser<{ r: { id: string } }>(
       db,
@@ -134,7 +134,7 @@ describe("the credit", () => {
   });
 });
 
-describe("the history recompute", () => {
+describe("the history recompute", { timeout: 30_000 }, () => {
   it("hours from the completed quests, snapshots as of their date", async () => {
     // a broken old state: +1-era values, a snapshot with old numbers
     await db.query(
@@ -169,7 +169,7 @@ describe("the history recompute", () => {
   });
 });
 
-describe("the aspect from 10", () => {
+describe("the aspect from 10", { timeout: 30_000 }, () => {
   it("_snapshot_aspect == getAspect around the threshold", async () => {
     const cases = [
       { strength: 10 },

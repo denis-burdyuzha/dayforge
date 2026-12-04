@@ -7,9 +7,13 @@ import { profileQueryKey } from "@/entities/profile/model/useProfile";
 import { useNotifications } from "@/shared/lib/notifications/context";
 
 import styles from "../SettingsPage.module.scss";
+import { PublicPageSettings } from "./PublicPageSettings";
 import { SettingsSection } from "./SettingsSection";
 
-/** «Приватность»: whether friends see the summary of my day (profiles.share_daily_summary) */
+/**
+ * «Приватность»: the public character page (handle, link) and whether friends see the summary of my day
+ * (profiles.share_daily_summary)
+ */
 export function PrivacySection({ userId, profile }: { userId: string; profile: Profile }) {
   const queryClient = useQueryClient();
   const { notify } = useNotifications();
@@ -33,6 +37,8 @@ export function PrivacySection({ userId, profile }: { userId: string; profile: P
 
   return (
     <SettingsSection id="privacy" title="Приватность">
+      <PublicPageSettings userId={userId} profile={profile} />
+      <hr className={styles.divider} />
       <div className={styles.switchRow}>
         <label htmlFor={id} className={styles.label}>
           Показывать друзьям сводку дня

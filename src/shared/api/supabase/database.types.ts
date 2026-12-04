@@ -1414,6 +1414,8 @@ export type Database = {
         Args: { p_character_id: string; p_date: string };
         Returns: string;
       };
+      _evolution_keyframes: { Args: { p_character_id: string }; Returns: Json };
+      _evolution_payload: { Args: { p_user_id: string }; Returns: Json };
       _find_skill_by_name: {
         Args: { p_character_id: string; p_name: string };
         Returns: {
@@ -1426,6 +1428,9 @@ export type Database = {
         Args: { p_character_id: string; p_date: string; p_skill_id: string };
         Returns: Json;
       };
+      _handle_error: { Args: { p_handle: string }; Returns: string };
+      _handle_reserved: { Args: Record<PropertyKey, never>; Returns: string[] };
+      _handle_translit: { Args: { p_text: string }; Returns: string };
       _hours_for_attribute_value: { Args: { p_value: number }; Returns: number };
       _is_sim_user: { Args: { p_user_id: string }; Returns: boolean };
       _is_test_account: { Args: { p_user_id: string }; Returns: boolean };
@@ -1487,6 +1492,9 @@ export type Database = {
         Args: { p_character_id: string; p_skill_id: string };
         Returns: string;
       };
+      _path_first_day: { Args: { p_character_id: string }; Returns: string };
+      _public_profile_id: { Args: { p_handle: string }; Returns: string };
+      _public_relics: { Args: { p_relics: Json }; Returns: Json };
       _recompute_attributes_from_quests: {
         Args: Record<PropertyKey, never>;
         Returns: Json;
@@ -1528,6 +1536,7 @@ export type Database = {
       };
       _skill_key: { Args: { p_name: string }; Returns: string };
       _skill_level_for_xp: { Args: { p_xp: number }; Returns: number };
+      _skill_rank: { Args: { p_level: number }; Returns: string };
       _snapshot_aspect: { Args: { p_attributes: Json }; Returns: string };
       _snapshot_tier: { Args: { p_level: number }; Returns: number };
       _streak_info: {
@@ -1619,12 +1628,10 @@ export type Database = {
       get_friend_profile: { Args: { p_friend_user_id: string }; Returns: Json };
       get_friends: { Args: Record<PropertyKey, never>; Returns: Json };
       get_invite_preview: { Args: { p_code: string }; Returns: Json };
-      get_my_evolution: { Args: Record<PropertyKey, never>; Returns: Json };
-      get_public_character: { Args: { p_handle: string }; Returns: Json };
-      get_public_evolution: { Args: { p_handle: string }; Returns: Json };
       get_my_alliances: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_awards: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_challenges: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_my_evolution: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_friend_code: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_league: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_league_result: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -1632,6 +1639,8 @@ export type Database = {
       get_my_seals: { Args: Record<PropertyKey, never>; Returns: Json };
       get_my_streak: { Args: Record<PropertyKey, never>; Returns: Json };
       get_or_create_daily_plan: { Args: { p_date: string }; Returns: Json };
+      get_public_character: { Args: { p_handle: string }; Returns: Json };
+      get_public_evolution: { Args: { p_handle: string }; Returns: Json };
       get_server_now: { Args: Record<PropertyKey, never>; Returns: string };
       get_week_review: { Args: { p_week_start: string }; Returns: Json };
       get_week_review_list: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -1653,8 +1662,6 @@ export type Database = {
         Args: { p_quest_id: string };
         Returns: boolean;
       };
-      set_handle: { Args: { p_handle: string }; Returns: Json };
-      suggest_handle: { Args: Record<PropertyKey, never>; Returns: Json };
       regenerate_friend_code: {
         Args: Record<PropertyKey, never>;
         Returns: Json;
@@ -1669,6 +1676,7 @@ export type Database = {
         Args: { p_content: string; p_date: string };
         Returns: Json;
       };
+      set_handle: { Args: { p_handle: string }; Returns: Json };
       sim_act_as: {
         Args: {
           p_action: string;
@@ -1690,6 +1698,7 @@ export type Database = {
       sim_reset: { Args: Record<PropertyKey, never>; Returns: Json };
       sim_set_virtual_now: { Args: { p_at: string }; Returns: string };
       sim_summary: { Args: Record<PropertyKey, never>; Returns: Json };
+      suggest_handle: { Args: Record<PropertyKey, never>; Returns: Json };
       update_quest: {
         Args: {
           p_date: string;

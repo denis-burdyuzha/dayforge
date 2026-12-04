@@ -18,6 +18,8 @@ export interface ShowcaseSceneProps {
   className: string | null;
   avatarParams: AvatarParams;
   titleSkill: SkillView | null;
+  /** false — the title tooltip shows no level / form (someone else's character) */
+  titleDetails?: boolean;
   relics: readonly RelicData[];
   stats: readonly string[];
   frame: ShowcaseFrame;
@@ -44,6 +46,7 @@ export function ShowcaseScene({
   className,
   avatarParams,
   titleSkill,
+  titleDetails = true,
   relics,
   stats,
   frame,
@@ -183,7 +186,12 @@ export function ShowcaseScene({
           </motion.p>
         )}
         <motion.div {...rise(frame.text, 0.43)}>
-          <SkillTitlePlate skill={titleSkill} className={styles.title} wrap={wrapTitle} />
+          <SkillTitlePlate
+            skill={titleSkill}
+            className={styles.title}
+            wrap={wrapTitle}
+            details={titleDetails}
+          />
         </motion.div>
         <motion.p className={styles.stats} data-testid="showcase-stats" {...rise(frame.text, 0.51)}>
           {stats.join(" · ")}

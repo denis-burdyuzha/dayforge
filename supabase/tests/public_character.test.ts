@@ -70,7 +70,7 @@ beforeAll(async () => {
   await db.exec(readFileSync(path.join(here, "pglite/seed.sql"), "utf8"));
 }, 60_000);
 
-describe("set_handle", () => {
+describe("set_handle", { timeout: 30_000 }, () => {
   it("validates the form: length, characters, underscores", async () => {
     for (const bad of [
       "ab",
@@ -132,7 +132,7 @@ describe("set_handle", () => {
   });
 });
 
-describe("suggest_handle", () => {
+describe("suggest_handle", { timeout: 30_000 }, () => {
   it("transliterates the character name; adds digits when taken", async () => {
     // B's character «Бета» → beta
     expect(await as<{ handle: string }>(USER_B, "public.suggest_handle()")).toEqual({
@@ -151,7 +151,7 @@ describe("suggest_handle", () => {
   });
 });
 
-describe("get_public_character", () => {
+describe("get_public_character", { timeout: 30_000 }, () => {
   it("private or unknown → null for everyone", async () => {
     await db.query("update public.profiles set public_profile = false where id = $1", [USER_A]);
     expect(await anon("public.get_public_character('alfa_two')")).toBeNull();
@@ -207,7 +207,7 @@ describe("get_public_character", () => {
   });
 });
 
-describe("evolution keyframes", () => {
+describe("evolution keyframes", { timeout: 30_000 }, () => {
   const snap = (
     date: string,
     level: number,

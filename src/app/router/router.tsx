@@ -16,6 +16,7 @@ import { InvitePage } from "@/pages/InvitePage/InvitePage";
 import { LandingPage } from "@/pages/LandingPage/LandingPage";
 import { LeaguePage } from "@/pages/LeaguePage/LeaguePage";
 import { LoginPage } from "@/pages/LoginPage/LoginPage";
+import { PublicCharacterPage } from "@/pages/PublicCharacterPage/PublicCharacterPage";
 import { SettingsPage } from "@/pages/SettingsPage/SettingsPage";
 import { WeekReviewDetailPage, WeekReviewsPage } from "@/pages/WeekReviewsPage/WeekReviewsPage";
 
@@ -51,6 +52,11 @@ export const appRouter = createBrowserRouter([
   {
     path: "/invite/:code",
     element: <InvitePage />,
+  },
+  // Public character page: works signed in and out; private / unknown → «скрыт или не найден»
+  {
+    path: "/c/:handle",
+    element: <PublicCharacterPage />,
   },
   // Challenge link: public, works signed in and out (see ChallengeInvitePage)
   {

@@ -8,4 +8,10 @@ export interface Profile {
   timezone: string | null;
   /** friends see the summary of my day (counts, hours, skills — never texts) */
   shareDailySummary: boolean;
+  /** the public handle (lowercase), null — not set yet; changes via set_handle */
+  handle: string | null;
+  /** when the handle was last changed (the 7-day cooldown) */
+  handleChangedAt: string | null;
+  /** the public character page /c/:handle is on */
+  publicProfile: boolean;
 }

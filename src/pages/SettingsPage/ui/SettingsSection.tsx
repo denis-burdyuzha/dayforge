@@ -14,6 +14,7 @@ interface SettingsSectionProps {
 export function SettingsSection({ id, title, children }: SettingsSectionProps) {
   return (
     <section
+      id={id}
       aria-labelledby={`settings-${id}`}
       className={styles.section}
       data-testid={`settings-${id}`}

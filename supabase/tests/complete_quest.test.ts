@@ -25,7 +25,7 @@ beforeAll(async () => {
 }, 60_000);
 
 describe("complete_quest", () => {
-  it("completes a quest: XP, level curve, attribute +1, skill XP with form", async () => {
+  it("completes a quest: XP, level curve, attribute hours (1 h → 4), skill XP with form", async () => {
     const res = await asUser<{ r: Record<string, unknown> }>(
       db,
       USER_A,
@@ -39,6 +39,8 @@ describe("complete_quest", () => {
       newLevel: 1,
       nextLevelThreshold: 20,
       attributeGained: 1,
+      // the primary attribute takes the quest's hour: 1 → 4 (scale 1–100 from hours)
+      attributeChanges: [{ code: "endurance", hours_added: 1, old_value: 1, new_value: 4 }],
       skillXpGained: 20,
       skillLevel: 2,
       new_relics: [], // 1 h of «Бег» — below the first threshold
@@ -58,7 +60,7 @@ describe("complete_quest", () => {
       from characters c where c.profile_id = '${USER_A}'`);
     expect(state.rows[0]).toEqual({
       total_xp: 10,
-      endurance: 2,
+      endurance: 4,
       skill_xp: 20,
       status: "completed",
     });

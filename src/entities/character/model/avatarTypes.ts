@@ -27,7 +27,7 @@ export interface AvatarParams {
   /** If true, renders the creature as a dark silhouette */
   silhouetteOnly?: boolean;
 
-  /** Raw attribute values 1..18 — aspect, shadow size, the archived attribute FX (attributeFx/) */
+  /** Raw attribute values 1..100 — aspect, shadow size, the archived attribute FX (attributeFx/) */
   attributeValues: Record<AttributeKey, number>;
 
   /**

@@ -22,32 +22,34 @@ const base = {
 };
 
 describe("aspect", () => {
-  it("picks the maximum attribute when it is ≥ 3 and strictly above the second", () => {
-    expect(getAspect({ ...base, strength: 14, endurance: 12, discipline: 10 })).toBe("strength");
-    expect(getAspect({ ...base, intelligence: 15, focus: 12, creativity: 8 })).toBe("intelligence");
-    expect(getAspect({ ...base, social: 15, creativity: 12 })).toBe("social");
-    expect(getAspect({ ...base, creativity: 3 })).toBe("creativity");
+  it("picks the maximum attribute when it is ≥ 10 and strictly above the second", () => {
+    expect(getAspect({ ...base, strength: 70, endurance: 55, discipline: 40 })).toBe("strength");
+    expect(getAspect({ ...base, intelligence: 75, focus: 55, creativity: 30 })).toBe(
+      "intelligence",
+    );
+    expect(getAspect({ ...base, social: 75, creativity: 50 })).toBe("social");
+    expect(getAspect({ ...base, creativity: 10 })).toBe("creativity");
   });
 
-  it("returns null when the maximum is < 3", () => {
+  it("returns null when the maximum is < 10", () => {
     expect(getAspect(base)).toBeNull();
-    expect(getAspect({ ...base, strength: 1 })).toBeNull();
+    expect(getAspect({ ...base, strength: 9 })).toBeNull();
     expect(getAspect({})).toBeNull();
   });
 
   it("any tie at the top → null (no order-based tie-break)", () => {
     const all = (v: number) => Object.fromEntries(Object.keys(base).map((k) => [k, v]));
     expect(getAspect(all(9))).toBeNull();
-    expect(getAspect(all(18))).toBeNull();
-    expect(getAspect({ ...base, social: 7, creativity: 7 })).toBeNull();
-    expect(getAspect({ ...base, strength: 12, focus: 12, social: 3 })).toBeNull();
-    expect(getAspect({ ...base, strength: 12, focus: 11 })).toBe("strength");
+    expect(getAspect(all(100))).toBeNull();
+    expect(getAspect({ ...base, social: 17, creativity: 17 })).toBeNull();
+    expect(getAspect({ ...base, strength: 42, focus: 42, social: 13 })).toBeNull();
+    expect(getAspect({ ...base, strength: 42, focus: 41 })).toBe("strength");
   });
 
-  it("intensity: 3 → 0.35, 18 → 1, linear", () => {
-    expect(getAspectIntensity(3)).toBeCloseTo(0.35);
-    expect(getAspectIntensity(18)).toBeCloseTo(1);
-    expect(getAspectIntensity(10.5)).toBeCloseTo(0.675);
+  it("intensity: 10 → 0.35, 100 → 1, linear", () => {
+    expect(getAspectIntensity(10)).toBeCloseTo(0.35);
+    expect(getAspectIntensity(100)).toBeCloseTo(1);
+    expect(getAspectIntensity(55)).toBeCloseTo(0.675);
   });
 
   it("focus is teal; intelligence keeps the only cyan", () => {
@@ -60,11 +62,11 @@ describe("aspect", () => {
     const neutral = applyAspectGlow(tier, null);
     expect(neutral.color).toBe(NEUTRAL_GLOW_COLOR);
     expect(neutral.rimOpacity).toBeCloseTo(0.85 * NEUTRAL_GLOW_INTENSITY);
-    const aspect = resolveAvatarAspect({ ...base, social: 18 });
+    const aspect = resolveAvatarAspect({ ...base, social: 100 });
     const g = applyAspectGlow(tier, aspect);
     expect(g.color).toBe(ATTRIBUTE_COLORS.social);
     expect(g.rimOpacity).toBeGreaterThan(neutral.rimOpacity);
-    const weak = applyAspectGlow(tier, resolveAvatarAspect({ ...base, social: 3 }));
+    const weak = applyAspectGlow(tier, resolveAvatarAspect({ ...base, social: 10 }));
     expect(weak.rimOpacity).toBeCloseTo(g.rimOpacity * 0.35);
   });
 

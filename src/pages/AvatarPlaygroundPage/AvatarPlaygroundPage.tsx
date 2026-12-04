@@ -109,17 +109,17 @@ export function AvatarPlaygroundPage() {
   };
   const ATTRIBUTE_PRESETS: Array<{ label: string; base: number; values: AttrPreset }> = [
     { label: "Новичок", base: 1, values: {} },
-    { label: "Атлет", base: 2, values: { str: 14, end: 12, dis: 10 } },
-    { label: "Учёный", base: 2, values: { int: 15, foc: 12, cre: 8 } },
-    { label: "Душа компании", base: 2, values: { soc: 15, cre: 12 } },
-    { label: "Всё на 18", base: 18, values: {} },
-    { label: "Всё на 9", base: 9, values: {} },
-    // «Аспект: X» — X = 15, the next two attributes in ATTRIBUTE_ORDER (cyclic) = 6, the rest = 2
+    { label: "Атлет", base: 5, values: { str: 70, end: 55, dis: 40 } },
+    { label: "Учёный", base: 5, values: { int: 75, foc: 55, cre: 30 } },
+    { label: "Душа компании", base: 5, values: { soc: 75, cre: 50 } },
+    { label: "Всё на 100", base: 100, values: {} },
+    { label: "Всё на 50", base: 50, values: {} },
+    // «Аспект: X» — X = 70, the next two attributes in ATTRIBUTE_ORDER (cyclic) = 25, the rest = 5 (scale 1–100)
     ...ATTRIBUTE_ORDER.map((attr, i) => {
       const next = [1, 2].map((d) => ATTRIBUTE_ORDER[(i + d) % ATTRIBUTE_ORDER.length]!);
-      const values: AttrPreset = { [PRESET_KEY[attr]]: 15 };
-      for (const n of next) values[PRESET_KEY[n]] = 6;
-      return { label: `Аспект: ${ATTR_RU[attr]}`, base: 2, values };
+      const values: AttrPreset = { [PRESET_KEY[attr]]: 70 };
+      for (const n of next) values[PRESET_KEY[n]] = 25;
+      return { label: `Аспект: ${ATTR_RU[attr]}`, base: 5, values };
     }),
   ];
 
@@ -377,7 +377,7 @@ export function AvatarPlaygroundPage() {
                 <input
                   type="range"
                   min="1"
-                  max="18"
+                  max="100"
                   value={strength}
                   onChange={(e) => setStrength(Number(e.target.value))}
                 />
@@ -390,7 +390,7 @@ export function AvatarPlaygroundPage() {
                 <input
                   type="range"
                   min="1"
-                  max="18"
+                  max="100"
                   value={endurance}
                   onChange={(e) => setEndurance(Number(e.target.value))}
                 />
@@ -403,7 +403,7 @@ export function AvatarPlaygroundPage() {
                 <input
                   type="range"
                   min="1"
-                  max="18"
+                  max="100"
                   value={discipline}
                   onChange={(e) => setDiscipline(Number(e.target.value))}
                 />
@@ -416,7 +416,7 @@ export function AvatarPlaygroundPage() {
                 <input
                   type="range"
                   min="1"
-                  max="18"
+                  max="100"
                   value={intelligence}
                   onChange={(e) => setIntelligence(Number(e.target.value))}
                 />
@@ -429,7 +429,7 @@ export function AvatarPlaygroundPage() {
                 <input
                   type="range"
                   min="1"
-                  max="18"
+                  max="100"
                   value={focus}
                   onChange={(e) => setFocus(Number(e.target.value))}
                 />
@@ -442,7 +442,7 @@ export function AvatarPlaygroundPage() {
                 <input
                   type="range"
                   min="1"
-                  max="18"
+                  max="100"
                   value={social}
                   onChange={(e) => setSocial(Number(e.target.value))}
                 />
@@ -455,7 +455,7 @@ export function AvatarPlaygroundPage() {
                 <input
                   type="range"
                   min="1"
-                  max="18"
+                  max="100"
                   value={creativity}
                   onChange={(e) => setCreativity(Number(e.target.value))}
                 />

@@ -502,7 +502,6 @@ export function DailyPlanPage() {
   function handleCompleted(done: CompletingQuest, result: QuestCompletionResult) {
     // a quest without a skill is completed for 0 XP
     let toastMsg = result.xpAwarded > 0 ? `+${result.xpAwarded} XP` : "Выполнено ✓";
-    if (result.attributeGained > 0) toastMsg += ` · +${result.attributeGained} к хар.`;
     if (result.skillXpGained > 0) toastMsg += ` · +${result.skillXpGained} к навыку`;
     pushToast(toastMsg);
 

@@ -130,7 +130,7 @@ Supabase CLI: Docker не запускать; `db push --remote`, типы — `
 
 ## Файлы контекста (`docs/ai-context/`)
 
-- [product.md](docs/ai-context/product.md) — видение, основной цикл, MVP, что отложено.
+- [product.md](docs/ai-context/product.md) — видение, цикл, MVP; [attributes.md](docs/ai-context/attributes.md) — характеристики 1–100 от часов.
 - [architecture.md](docs/ai-context/architecture.md) — FSD-слои, роутинг/Auth Gate, данные, схема БД, RPC, RLS, формулы.
 - [avatar-system.md](docs/ai-context/avatar-system.md) — архитектура аватара, ассеты и id зон, атрибут→визуал (решение vs код), баги.
 - [decisions.md](docs/ai-context/decisions.md) — журнал решений и отвергнутых подходов (с причинами).

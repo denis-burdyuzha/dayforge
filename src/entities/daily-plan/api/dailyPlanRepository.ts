@@ -1,7 +1,11 @@
 import { xpRequiredForLevel } from "@/entities/character/model/characterTypes";
 import { skillNameErrorMessage } from "@/entities/character/model/skillName";
 import { supabase } from "@/shared/api/supabase/client";
-import type { NewRelicPayload, QuestCompletionResult } from "@/shared/api/supabase/rpcTypes";
+import type {
+  AttributeChangePayload,
+  NewRelicPayload,
+  QuestCompletionResult,
+} from "@/shared/api/supabase/rpcTypes";
 
 import type {
   CalendarQuest,
@@ -254,6 +258,7 @@ export const dailyPlanRepository = {
       skillLevel: number;
       message?: string;
       new_relics?: NewRelicPayload[];
+      attributeChanges?: AttributeChangePayload[];
     };
 
     if (!res.success && res.message === "Quest already completed") {
@@ -275,6 +280,7 @@ export const dailyPlanRepository = {
       skillXpGained: res.skillXpGained ?? 0,
       skillLevel: res.skillLevel ?? 0,
       newRelics: res.new_relics ?? [],
+      attributeChanges: res.attributeChanges ?? [],
     };
   },
 

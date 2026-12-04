@@ -7,6 +7,7 @@ import { FoxZonedAsset } from "../../assets/FoxZonedAsset";
 import { AttributeFxLayer } from "../../attributeFx/AttributeFxLayer";
 import { createBodyToneResolver } from "../../attributeFx/bodyTone";
 import { createFxContext } from "../../attributeFx/fxContext";
+import { toLegacyFxScale } from "../../attributeFx/fxSeed";
 import { CreatureAura } from "../../CreatureAura";
 import { CreatureShadow } from "../../CreatureShadow";
 import styles from "../../ModularAvatar.module.scss";
@@ -112,7 +113,8 @@ const FoxAvatarLoaded: React.FC<FoxAvatarLoadedProps> = ({
 
   // 2. Universal attribute FX context (anatomy + geometry + palette + seed)
   const anatomy = getFoxAnatomy(tierIndex);
-  const values = params.attributeValues;
+  // the archived FX keep their 1..18 tuning
+  const values = toLegacyFxScale(params.attributeValues);
   const seedKey = params.identity.seedKey;
   const ctx = createFxContext({ anatomy, classId, values, seedKey, transform: { tx, ty, scale } });
   // Eyes + tail tips take the aspect colour via the shared aspect accent (tierData.aspectAccentIds,

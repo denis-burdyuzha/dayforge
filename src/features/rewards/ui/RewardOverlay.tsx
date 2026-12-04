@@ -1,9 +1,14 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef } from "react";
 
-import { isAttributeKey } from "@/entities/character/model/aspect";
+import {
+  ATTRIBUTE_COLORS,
+  ATTRIBUTE_LABELS_RU,
+  isAttributeKey,
+} from "@/entities/character/model/aspect";
 import { RELIC_THRESHOLDS, romanTier } from "@/entities/character/model/relics";
 import { getSkillColor } from "@/entities/character/model/skillPresentation";
+import { AttributeRune } from "@/entities/character/ui/AttributeRuneRing";
 import { Relic, relicMaterialColor } from "@/entities/character/ui/Relic";
 import { Button } from "@/shared/ui/Button/ui/Button";
 import { type ImpactHandle, ImpactLayer, impactVibrate, shakeElement } from "@/shared/ui/impact";
@@ -12,10 +17,11 @@ import { LevelUp } from "@/shared/ui/LevelUp/ui/LevelUp";
 import type { Reward } from "../model/useRewardQueue";
 import styles from "./RewardOverlay.module.scss";
 
-/** The current reward of the queue: LevelUp or «Получена реликвия» */
+/** The current reward of the queue: LevelUp, «Получена реликвия» or «Сила 11 → 12» */
 export function RewardOverlay({ reward, onNext }: { reward: Reward | null; onNext: () => void }) {
   if (!reward) return null;
   if (reward.kind === "level") return <LevelUp level={reward.level} onComplete={onNext} />;
+  if (reward.kind === "attributes") return <AttributeReward reward={reward} onNext={onNext} />;
   return (
     <RelicReward
       key={`${reward.relic.skillId}-${reward.relic.tier}`}
@@ -128,6 +134,53 @@ function RelicReward({
         </Button>
       </div>
       <ImpactLayer ref={impact} />
+    </div>
+  );
+}
+
+/** The attributes whose value went up with this credit: a rune and «Сила 11 → 12» each, soft (no hit) */
+function AttributeReward({
+  reward,
+  onNext,
+}: {
+  reward: Extract<Reward, { kind: "attributes" }>;
+  onNext: () => void;
+}) {
+  const reduce = useReducedMotion() ?? false;
+  return (
+    <div
+      className={styles.overlay}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="attribute-reward-title"
+      data-testid="attribute-reward"
+    >
+      <div className={styles.content}>
+        <p id="attribute-reward-title" className={styles.label}>
+          {reward.growth.length > 1 ? "Характеристики выросли" : "Характеристика выросла"}
+        </p>
+        <ul className={styles.attrList}>
+          {reward.growth.map((g, i) => (
+            <motion.li
+              key={g.attribute}
+              className={styles.attrRow}
+              data-testid="attribute-reward-row"
+              initial={reduce ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: reduce ? 0 : 0.1 + i * 0.12 }}
+            >
+              <AttributeRune attribute={g.attribute} value={g.to} size={32} />
+              <span>
+                {ATTRIBUTE_LABELS_RU[g.attribute]} {g.from} →{" "}
+                <strong style={{ color: ATTRIBUTE_COLORS[g.attribute] }}>{g.to}</strong>
+              </span>
+            </motion.li>
+          ))}
+        </ul>
+        <Button autoFocus onClick={onNext} data-testid="attribute-reward-next">
+          Дальше
+        </Button>
+      </div>
     </div>
   );
 }

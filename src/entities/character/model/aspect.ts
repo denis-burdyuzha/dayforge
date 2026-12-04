@@ -1,7 +1,7 @@
 /**
  * aspect.ts — dominant attribute "aspect" of a character.
  *
- * The body of the avatar carries no attribute effects. The strongest attribute (≥ 3) becomes the
+ * The body of the avatar carries no attribute effects. The strongest attribute (≥ 10 on the 1–100 scale) becomes the
  * aspect: it colours the rim light and the aura of the avatar (all classes). Fills/facets never change.
  * All 7 attributes are shown separately by the rune ring (ui/AttributeRuneRing).
  */
@@ -44,12 +44,12 @@ export function isAttributeKey(code: string): code is AttributeKey {
 }
 
 /** Minimum attribute value that can become the aspect */
-export const ASPECT_MIN_VALUE = 3;
+export const ASPECT_MIN_VALUE = 10;
 
 export type AttributeValues = Partial<Record<AttributeKey, number>>;
 
 /**
- * The aspect: the attribute with the maximum value, but only if that value is ≥ 3 AND strictly greater than
+ * The aspect: the attribute with the maximum value, but only if that value is ≥ 10 AND strictly greater than
  * the second-largest value. Any tie at the top → null (no aspect).
  */
 export function getAspect(attributes: AttributeValues): AttributeKey | null {
@@ -70,9 +70,9 @@ export function getAspect(attributes: AttributeValues): AttributeKey | null {
   return best;
 }
 
-/** 3 → 0.35, 18 → 1.0, linear (clamped) */
+/** 10 → 0.35, 100 → 1.0, linear (clamped) */
 export function getAspectIntensity(value: number): number {
-  const t = (value - ASPECT_MIN_VALUE) / (18 - ASPECT_MIN_VALUE);
+  const t = (value - ASPECT_MIN_VALUE) / (100 - ASPECT_MIN_VALUE);
   return 0.35 + 0.65 * Math.min(1, Math.max(0, t));
 }
 

@@ -109,7 +109,6 @@ export function CalendarPage() {
   /** complete_quest answered (after the undo window): XP toast, LevelUp + relics, caches */
   function handleCompleted(_quest: CompletingQuest, result: QuestCompletionResult) {
     let text = result.xpAwarded > 0 ? `+${result.xpAwarded} XP` : "Выполнено ✓";
-    if (result.attributeGained > 0) text += ` · +${result.attributeGained} к хар.`;
     if (result.skillXpGained > 0) text += ` · +${result.skillXpGained} к навыку`;
     showToast(text);
     rewards.push(rewardsOf(result));

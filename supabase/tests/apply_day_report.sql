@@ -69,10 +69,20 @@ begin
         and secondary_attribute_id = (select id from public.attribute_definitions where code = 'focus')) <> 1 then
     raise exception 'first: new skill row with 2 attributes';
   end if;
-  -- creativity +1 (Рисование), focus +1 (Рисование), endurance +1 (Бег), intelligence +1 (Английский)
+  -- hours (20261205120000): creativity 2 h → 5, focus 0.5 × 2 = 1 h → 4 (Рисование), endurance 1.5 h → 4 (Бег),
+  -- intelligence 1 h → 4 (Английский), the other three stay 1
   if (select sum(value) from public.character_attributes
-      where character_id = 'aaaaaaaa-0000-0000-0000-00000000000a') <> 7 + 4 then
-    raise exception 'first: attribute total';
+      where character_id = 'aaaaaaaa-0000-0000-0000-00000000000a') <> 5 + 4 + 4 + 4 + 3 then
+    raise exception 'first: attribute total %', (select jsonb_object_agg(attribute_id, value)
+      from public.character_attributes where character_id = 'aaaaaaaa-0000-0000-0000-00000000000a');
+  end if;
+  -- attributeChanges: one per attribute, summed over the events
+  if jsonb_array_length(r->'attributeChanges') <> 4
+     or (select (e->>'new_value')::int from jsonb_array_elements(r->'attributeChanges') e
+         where e->>'code' = 'creativity') <> 5
+     or (select (e->>'hours_added')::numeric from jsonb_array_elements(r->'attributeChanges') e
+         where e->>'code' = 'focus') <> 1 then
+    raise exception 'first: attributeChanges %', r->'attributeChanges';
   end if;
   -- quests created by the report are marked ai_report; the planned one keeps its source
   if (select count(*) from public.quests where daily_plan_id = 'd0000000-0000-0000-0000-00000000000a'

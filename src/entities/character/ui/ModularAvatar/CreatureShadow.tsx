@@ -14,7 +14,7 @@ const TIER_SCALE: Record<AvatarParams["evolution"]["tier"], number> = {
 /** Ground shadow under the creature: grows with the evolution tier and with Strength (bulk 0..1) */
 export function CreatureShadow({ params }: { params: AvatarParams }) {
   const scale = TIER_SCALE[params.evolution.tier];
-  const bulk = Math.min(1, Math.max(0, (params.attributeValues.strength - 1) / 17));
+  const bulk = Math.min(1, Math.max(0, (params.attributeValues.strength - 1) / 99));
   const rx = 35 * scale * (1 + bulk * 0.2);
   const ry = 8 * scale;
 

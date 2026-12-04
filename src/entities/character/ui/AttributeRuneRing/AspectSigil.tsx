@@ -6,7 +6,7 @@ import { getGlyphExtent, RUNE_GLYPHS } from "./runeGlyphs";
 import { getSigilGlowPx, getSigilOpacity, getSigilStrokePx } from "./runeLayout";
 
 export interface AspectSigilProps {
-  /** attribute values 1..18 — the sigil shows the aspect (strict maximum ≥ 3); none → nothing */
+  /** attribute values 1..100 — the sigil shows the aspect (strict maximum ≥ 10); none → nothing */
   attributes: AttributeValues;
   /** diameter of the circle the glyph is fitted into, px (0.78 × rune-ring area) */
   diameter: number;

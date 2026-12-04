@@ -27,7 +27,7 @@ import {
 } from "./runeLayout";
 
 export interface AttributeRuneRingProps {
-  /** attribute values 1..18 (missing → 1) */
+  /** attribute values 1..100 (missing → 1) */
   attributes: AttributeValues;
   /** diameter of the ring area, px */
   size: number;

@@ -13,22 +13,26 @@ import {
 } from "./runeLayout";
 
 describe("rune states", () => {
-  it("levels by value", () => {
-    expect([1, 2, 5, 6, 11, 12, 17, 18].map(getRuneLevel)).toEqual([0, 1, 1, 2, 2, 3, 3, 4]);
+  it("levels by value (scale 1–100)", () => {
+    expect([1, 2, 24, 25, 49, 50, 79, 80, 99, 100].map(getRuneLevel)).toEqual([
+      0, 1, 1, 2, 2, 3, 3, 4, 4, 5,
+    ]);
   });
 
   it("visuals follow the spec", () => {
     expect(getRuneVisual(1)).toMatchObject({ active: false, opacity: 0.25, frame: false, glow: 0 });
     expect(getRuneVisual(2).opacity).toBeCloseTo(0.7);
-    expect(getRuneVisual(5).opacity).toBeCloseTo(0.85);
-    expect(getRuneVisual(8)).toMatchObject({
+    expect(getRuneVisual(24).opacity).toBeCloseTo(0.85);
+    expect(getRuneVisual(13).opacity).toBeCloseTo(0.775);
+    expect(getRuneVisual(30)).toMatchObject({
       opacity: 0.9,
       frame: true,
       frameOpacity: 0.6,
       glow: 0,
     });
-    expect(getRuneVisual(14)).toMatchObject({ opacity: 0.9, frame: true, glow: 4, ticks: false });
-    expect(getRuneVisual(18)).toMatchObject({ opacity: 1, frameOpacity: 1, glow: 8, ticks: true });
+    expect(getRuneVisual(60)).toMatchObject({ opacity: 0.9, frame: true, glow: 4, ticks: false });
+    expect(getRuneVisual(85)).toMatchObject({ frame: true, glow: 8, ticks: false });
+    expect(getRuneVisual(100)).toMatchObject({ opacity: 1, frameOpacity: 1, glow: 8, ticks: true });
   });
 
   it("every attribute has a glyph; frame is a hexagon", () => {
@@ -77,13 +81,13 @@ describe("ring layout", () => {
 });
 
 describe("aspect sigil", () => {
-  it("line width 3 → 5px, glow none / 6 / 10px, opacity 0.18 → 0.45", () => {
-    expect(getSigilStrokePx(3)).toBeCloseTo(3);
-    expect(getSigilStrokePx(18)).toBeCloseTo(5);
-    expect(getSigilStrokePx(10.5)).toBeCloseTo(4);
-    expect([3, 11, 12, 17, 18].map(getSigilGlowPx)).toEqual([0, 0, 6, 6, 10]);
-    expect(getSigilOpacity(3)).toBeCloseTo(0.18);
-    expect(getSigilOpacity(18)).toBeCloseTo(0.45);
+  it("line width 3 → 5px, glow none / 6 / 10px, opacity 0.18 → 0.45 (scale 10–100)", () => {
+    expect(getSigilStrokePx(10)).toBeCloseTo(3);
+    expect(getSigilStrokePx(100)).toBeCloseTo(5);
+    expect(getSigilStrokePx(55)).toBeCloseTo(4);
+    expect([10, 49, 50, 79, 80, 100].map(getSigilGlowPx)).toEqual([0, 0, 6, 6, 10, 10]);
+    expect(getSigilOpacity(10)).toBeCloseTo(0.18);
+    expect(getSigilOpacity(100)).toBeCloseTo(0.45);
   });
 
   it("glyph extent: centre of the bbox and outer radius", () => {

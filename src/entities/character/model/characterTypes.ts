@@ -33,7 +33,10 @@ export interface CharacterAttribute {
   code: string;
   name: string;
   description?: string;
+  /** 1–100: least(100, 1 + floor(sqrt(10 × hours))) — model/attributeScale */
   value: number;
+  /** hours credited to the attribute (primary skill × 1.0, secondary × 0.5) */
+  hours?: number;
 }
 
 export interface DailyState {

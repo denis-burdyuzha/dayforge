@@ -307,6 +307,7 @@ export type Database = {
           attribute_id: string;
           character_id: string;
           created_at: string;
+          hours: number;
           id: string;
           updated_at: string;
           value: number;
@@ -316,6 +317,7 @@ export type Database = {
           attribute_id: string;
           character_id: string;
           created_at?: string;
+          hours?: number;
           id?: string;
           updated_at?: string;
           value?: number;
@@ -324,6 +326,7 @@ export type Database = {
           attribute_id?: string;
           character_id?: string;
           created_at?: string;
+          hours?: number;
           id?: string;
           updated_at?: string;
           value?: number;
@@ -1323,6 +1326,7 @@ export type Database = {
         Args: { p_character_id: string; p_code: string; p_date: string };
         Returns: number;
       };
+      _attribute_value_for_hours: { Args: { p_hours: number }; Returns: number };
       _challenge_card: { Args: { p_user_id: string }; Returns: Json };
       _challenge_day_value: {
         Args: { p_challenge: string; p_date: string; p_user_id: string };
@@ -1407,6 +1411,7 @@ export type Database = {
         Args: { p_character_id: string; p_date: string; p_skill_id: string };
         Returns: Json;
       };
+      _hours_for_attribute_value: { Args: { p_value: number }; Returns: number };
       _is_sim_user: { Args: { p_user_id: string }; Returns: boolean };
       _is_test_account: { Args: { p_user_id: string }; Returns: boolean };
       _league_catch_up: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -1466,6 +1471,10 @@ export type Database = {
       _own_skill_name: {
         Args: { p_character_id: string; p_skill_id: string };
         Returns: string;
+      };
+      _recompute_attributes_from_quests: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
       };
       _relic_threshold: { Args: { p_tier: number }; Returns: number };
       _relic_tier_for_hours: { Args: { p_hours: number }; Returns: number };

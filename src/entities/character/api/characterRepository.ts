@@ -45,7 +45,7 @@ export const characterRepository = {
         supabase.from("attribute_definitions").select("id, code, name, description"),
         supabase
           .from("character_attributes")
-          .select("id, attribute_id, value")
+          .select("id, attribute_id, value, hours")
           .eq("character_id", characterId),
       ]);
 
@@ -63,6 +63,7 @@ export const characterRepository = {
         name: def.name,
         description: def.description ?? "",
         value: userAttr?.value ?? 1,
+        hours: Number(userAttr?.hours ?? 0),
       };
     });
   },

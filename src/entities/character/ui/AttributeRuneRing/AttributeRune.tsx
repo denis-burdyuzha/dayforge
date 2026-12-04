@@ -8,7 +8,7 @@ import { getRuneVisual, RUNE_INACTIVE_COLOR, RUNE_SIZE } from "./runeLayout";
 
 export interface AttributeRuneProps {
   attribute: AttributeKey;
-  /** attribute value 1..18 — selects the state (colour, frame, glow, ticks) */
+  /** attribute value 1..100 — selects the state (colour, frame, glow, ticks) */
   value: number;
   /** rendered size, px (ring: 28; glow scales proportionally) */
   size?: number;

@@ -9,6 +9,11 @@ import {
   ATTRIBUTE_LABELS_RU,
   isAttributeKey,
 } from "@/entities/character/model/aspect";
+import {
+  ATTRIBUTE_MAX_VALUE,
+  attributeProgress,
+  formatHoursLeft,
+} from "@/entities/character/model/attributeScale";
 import { computeAvatarParams } from "@/entities/character/model/avatarEngine";
 import {
   xpRequiredForLevel,
@@ -105,7 +110,7 @@ function useSectionReveal<T extends HTMLElement>() {
 }
 
 // ---------------------------------------------------------------------------
-// AttributeCard — expandable HUD card (NO progress bar, just the number)
+// AttributeCard — expandable HUD card: the value 1–100 + a thin bar to the next value
 // ---------------------------------------------------------------------------
 
 function AttributeCard({
@@ -114,16 +119,19 @@ function AttributeCard({
   icon,
   description,
   value,
+  hours,
   accentColor,
 }: {
   code: string;
   label: string;
+  hours: number;
   icon: string;
   description: string;
   value: number;
   accentColor: string;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const progress = attributeProgress(hours);
 
   return (
     <Card
@@ -147,17 +155,34 @@ function AttributeCard({
           <span className={styles.attrIcon}>{icon}</span>
         )}
         <span className={styles.attrName}>{label}</span>
-        {/* Plain number — no progress bar */}
         <span className={styles.attrValue} style={{ color: accentColor }}>
           {value}
         </span>
       </div>
+      {progress.value < ATTRIBUTE_MAX_VALUE ? (
+        <div className={styles.attrProgress} data-testid="attr-progress">
+          <span className={styles.attrProgressTrack}>
+            <span
+              className={styles.attrProgressFill}
+              style={{ width: `${Math.round(progress.fraction * 100)}%`, background: accentColor }}
+            />
+          </span>
+          <span className={styles.attrProgressLabel}>
+            до {progress.value + 1}: {formatHoursLeft(progress.hoursToNext)}
+          </span>
+        </div>
+      ) : (
+        <div className={styles.attrProgress}>
+          <span className={styles.attrProgressLabel}>максимум</span>
+        </div>
+      )}
 
       {expanded && (
         <div className={styles.attrExpanded}>
           <p className={styles.attrDescription}>{description}</p>
           <p className={styles.attrHistoryNote}>
-            +1 за каждый выполненный квест с этой характеристикой.
+            Растёт от часов квестов: основной навык даёт все часы, второй — половину. Чем выше
+            значение, тем больше часов до следующего.
           </p>
         </div>
       )}
@@ -372,6 +397,7 @@ const HomePage = () => {
                 icon={getAttrIcon(attr.code)}
                 description={attr.description || "Прокачивается через реальные действия."}
                 value={attr.value}
+                hours={attr.hours ?? 0}
                 accentColor={isAttributeKey(attr.code) ? ATTRIBUTE_COLORS[attr.code] : accentColor}
               />
             ))

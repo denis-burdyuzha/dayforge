@@ -101,7 +101,7 @@ describe("character snapshots", () => {
     });
     expect(rows[0]?.attributes).toEqual({
       strength: 1,
-      endurance: 2,
+      endurance: 4,
       intelligence: 1,
       focus: 1,
       discipline: 1,
@@ -128,8 +128,8 @@ describe("character snapshots", () => {
     const rows = await snapshotsOf(CHAR_A);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ snapshot_date: "2026-11-20", total_xp: 20, level: 2 });
-    expect(rows[0]?.attributes.endurance).toBe(3);
-    expect(rows[0]?.aspect).toBe("endurance"); // 3 and strictly above the others (1)
+    expect(rows[0]?.attributes.endurance).toBe(5); // 2 h
+    expect(rows[0]?.aspect).toBeNull(); // the aspect needs ≥ 10
     expect(rows[0]?.created_at).toBe(before?.created_at);
   });
 
@@ -141,7 +141,7 @@ describe("character snapshots", () => {
     expect(rows.map((r) => r.snapshot_date)).toEqual(["2026-11-20", "2026-11-21"]);
     expect(rows[0]?.total_xp).toBe(20);
     expect(rows[1]?.total_xp).toBe(30);
-    expect(rows[1]?.attributes.endurance).toBe(4);
+    expect(rows[1]?.attributes.endurance).toBe(6); // 3 h
   });
 
   it("apply_day_report writes the snapshot of the report date", async () => {
@@ -224,7 +224,7 @@ describe("character snapshots", () => {
 
 describe("SQL rules match the client", () => {
   it("_snapshot_aspect == getAspect on the same inputs", async () => {
-    // deterministic pseudo-random values (0..6, so ties and the ≥ 3 threshold are frequent) + edge cases
+    // deterministic pseudo-random values (6..14, so ties and the ≥ 10 threshold are frequent) + edge cases
     let seed = 42;
     const rnd = () => {
       seed = (seed * 1103515245 + 12345) % 2 ** 31;
@@ -232,16 +232,16 @@ describe("SQL rules match the client", () => {
     };
     const cases: AttributeValues[] = [
       {},
-      { strength: 3 },
-      { strength: 2 },
-      { creativity: 3, strength: 3 },
-      { focus: 5, social: 4 },
-      { discipline: 18, endurance: 17 },
+      { strength: 10 },
+      { strength: 9 },
+      { creativity: 10, strength: 10 },
+      { focus: 12, social: 11 },
+      { discipline: 100, endurance: 99 },
     ];
     for (let i = 0; i < 400; i++) {
       const c: AttributeValues = {};
       for (const key of ATTRIBUTE_ORDER) {
-        if (rnd() < 0.9) c[key] = Math.floor(rnd() * 7);
+        if (rnd() < 0.9) c[key] = 6 + Math.floor(rnd() * 9);
       }
       cases.push(c);
     }

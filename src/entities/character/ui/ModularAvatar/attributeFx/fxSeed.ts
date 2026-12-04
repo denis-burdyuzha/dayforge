@@ -28,6 +28,19 @@ export function fxHash01(text: string): number {
 }
 
 /**
+ * The archived FX were tuned on the old 1..18 scale; the app now has 1..100 (20261205120000). The single entry
+ * (FoxAvatar) maps the values: 1 → 1, 100 → 18, linear.
+ */
+export function toLegacyFxScale<K extends string>(values: Record<K, number>): Record<K, number> {
+  const out = {} as Record<K, number>;
+  for (const k of Object.keys(values) as K[]) {
+    const v = Math.max(1, Math.min(100, values[k]));
+    out[k] = 1 + ((v - 1) / 99) * 17;
+  }
+  return out;
+}
+
+/**
  * Attribute value (1..18) → discrete FX step.
  * 1 → 0 (effect not rendered at all); 18 → maxSteps;
  * otherwise floor((v − 1) / 17 × maxSteps), but at least 1 for v ≥ 2.

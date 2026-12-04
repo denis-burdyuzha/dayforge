@@ -19,13 +19,13 @@
 2. идемпотентность: уже `completed` → `{success:false, message:'Quest already completed', xpAwarded:0, …}`;
 3. если у квеста нет skill_id, но есть skill_name — upsert character_skills по `lower(name)`;
 4. статус → completed; **один вызов `calculate_quest_effects(skill_id, hours)`**;
-5. XP персонажа (+ `xp_transactions`), уровень по кривой `10·N·(N−1)`; атрибуты +1 по primary/secondary
-   атрибутам навыка; навык: total_xp, total_hours, last_practiced_at, уровень по той же кривой.
+5. XP персонажа (+ `xp_transactions`), уровень по кривой `10·N·(N−1)`; часы атрибутам навыка: primary × 1.0,
+   secondary × 0.5 (`attributes.md`); навык: total_xp, total_hours, last_practiced_at, уровень по той же кривой.
 6. Возвращает `{success, xpAwarded, oldLevel, newLevel, nextLevelThreshold, attributeGained, skillXpGained, skillLevel}`.
 
 **`calculate_quest_effects(p_skill_id, p_hours)`** (STABLE, чистая формула): characterXp = round(hours·10)
 (hours null → 1); skillXp = round(hours·20·formMultiplier) (форма: 3 дня grace, −5%/день, мин 20%;
-множитель 1.0/0.9/0.75/0.5); attributeChanges = +1 primary, +1 secondary (если есть). Без навыка — только XP.
+множитель 1.0/0.9/0.75/0.5); attributeChanges = primary с весом 1.0, secondary 0.5 (часы, `attributes.md`). Без навыка — только XP.
 
 **Отчёт** — `features/daily-report/ui/DailyReportPage.tsx`: textarea + «Завершить день» →
 `dailyReportRepository.completeDay` = upsert `daily_reports(character_id, date, content)` + сумма

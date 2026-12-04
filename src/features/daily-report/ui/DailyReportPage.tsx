@@ -172,6 +172,7 @@ export function DailyReportPage() {
     levelBefore: number,
     levelAfter?: number,
     newRelics?: QuestCompletionResult["newRelics"],
+    attributeChanges?: QuestCompletionResult["attributeChanges"],
   ) {
     if (!characterId) return;
     const result = await dailyReportRepository.completeDay(
@@ -194,12 +195,25 @@ export function DailyReportPage() {
         queryKey: ["character", characterId, "character-skills"],
       });
     }
-    rewards.push(rewardsOf({ oldLevel: levelBefore, newLevel, newRelics: newRelics ?? [] }));
+    rewards.push(
+      rewardsOf({
+        oldLevel: levelBefore,
+        newLevel,
+        newRelics: newRelics ?? [],
+        attributeChanges: attributeChanges ?? [],
+      }),
+    );
   }
 
   /** AI flow: apply_day_report already credited XP — save the text and show the result */
   async function handleApplied(result: ApplyDayReportResult, text: string) {
-    await finishDay(text, result.oldLevel, result.newLevel, result.newRelics);
+    await finishDay(
+      text,
+      result.oldLevel,
+      result.newLevel,
+      result.newRelics,
+      result.attributeChanges,
+    );
   }
 
   /** Old flow: complete the day without parsing (quests were marked on the plan page) */

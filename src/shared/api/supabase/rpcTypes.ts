@@ -11,6 +11,16 @@ export interface QuestCompletionResult {
   skillLevel: number;
   /** relics granted by this credit (RPC key new_relics; mapped by entities/character/model/relics) */
   newRelics?: readonly NewRelicPayload[];
+  /** per touched attribute: hours added and the value before/after (scale 1–100; 20261205120000) */
+  attributeChanges?: readonly AttributeChangePayload[];
+}
+
+/** One attribute of attributeChanges as the server sends it */
+export interface AttributeChangePayload {
+  code: string;
+  hours_added: number;
+  old_value: number;
+  new_value: number;
 }
 
 /** One relic of new_relics as the server sends it */

@@ -448,15 +448,32 @@ async function challenge(): Promise<void> {
 }
 
 async function day(): Promise<void> {
-  const date = arg("date") ?? (await today());
+  const now = await today();
+  const date = arg("date") ?? now;
+  if (date > now) {
+    // sim_act_as refuses moments ahead of the clock (SIM_FUTURE_MOMENT): move the clock first
+    console.error(
+      `${date} ещё не наступил (сейчас ${now}). Сначала sim:time --set "${date} 09:00".`,
+    );
+    process.exit(1);
+  }
   await liveDay(await loadBots(), date);
 }
 
+/** The rest of the week: each later day moves the virtual clock to that day first — data never runs ahead of it */
 async function week(): Promise<void> {
   const players = await loadBots();
   const start = await today();
   const sunday = addDays(weekStart(start), 6);
-  for (let d = start; d <= sunday; d = addDays(d, 1)) await liveDay(players, d);
+  for (let d = start; d <= sunday; d = addDays(d, 1)) {
+    if (d > start) await rpc("sim_set_virtual_now", { p_at: atChisinau(d, "23:30") });
+    await liveDay(players, d);
+  }
+  if (sunday > start) {
+    console.log(
+      `Виртуальное время → ${sunday} 23:30 (Кишинёв). Вернуть реальное: npm run sim:time -- --real`,
+    );
+  }
 }
 
 async function finalize(): Promise<void> {

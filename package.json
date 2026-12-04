@@ -30,6 +30,7 @@
     "sim:challenge": "tsx scripts/sim/cli.ts challenge",
     "sim:reset": "tsx scripts/sim/cli.ts reset",
     "sim:disable": "tsx scripts/sim/cli.ts disable",
+    "sim:cleanup-future": "tsx scripts/sim/cleanup-future.ts",
     "check": "npm run typecheck && npm run lint && npm run test",
     "verify": "npm run check && npm run build",
     "prepare": "husky",

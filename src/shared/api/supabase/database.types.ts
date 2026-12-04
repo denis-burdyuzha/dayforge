@@ -1646,6 +1646,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      sim_cleanup_future: { Args: { p_execute?: boolean }; Returns: Json };
       sim_disable: { Args: Record<PropertyKey, never>; Returns: Json };
       sim_enable: { Args: Record<PropertyKey, never>; Returns: boolean };
       sim_finalize_challenges: {

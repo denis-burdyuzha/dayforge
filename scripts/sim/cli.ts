@@ -226,6 +226,15 @@ async function seed(): Promise<void> {
   }
   await rpc("sim_open_week", { p_week_start: currentWeek });
   console.log(`Открыта неделя ${currentWeek}.`);
+  // the current week: only the days that have passed in real time (the clock never moves forward here)
+  for (let d = currentWeek; d < now; d = addDays(d, 1)) await liveDay(players, d);
+  // today: the morning once its window is over; the evening is the autopilot's (or sim:evening after 22:00)
+  if (chisinauMinutes(new Date()) >= 11 * 60) {
+    await pool(players, PARALLEL, async (p) => {
+      await simulateMorning(p, now);
+    });
+    console.log(`${now}: утро прожито, вечер — за автопилотом.`);
+  }
 }
 
 /** The autopilot windows (Chisinau, real time): the scheduled runs act only inside them (two UTC crons each) */

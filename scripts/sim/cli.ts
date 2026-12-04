@@ -497,10 +497,30 @@ async function finalize(): Promise<void> {
   await finalizeChallenges();
 }
 
+/** What _sim_purge_future removed (counts) + bots registered in the virtual future (deleted here) */
+type PurgeSummary = Record<string, number> & { future_bot_ids: string[] };
+
 async function time(): Promise<void> {
   if (flag("real")) {
+    // the way back purges the simulator's future (sim_set_virtual_now(null) → _sim_purge_future)
     await rpc("sim_set_virtual_now", { p_at: null });
     console.log("Время — реальное.");
+    const { data } = await sim()
+      .from("app_settings")
+      .select("value")
+      .eq("key", "sim_last_purge")
+      .maybeSingle();
+    const purge = data ? (JSON.parse((data as { value: string }).value) as PurgeSummary) : null;
+    if (purge) {
+      const { future_bot_ids: futureBots, ...counts } = purge;
+      const removed = Object.entries(counts).filter(([, n]) => n > 0);
+      console.log(
+        removed.length
+          ? `Будущее симулятора удалено: ${removed.map(([k, n]) => `${k} ${n}`).join(", ")}.`
+          : "Данных из будущего не было.",
+      );
+      if (futureBots.length > 0) await deleteBots(futureBots);
+    }
     await finalizeChallenges();
     return;
   }

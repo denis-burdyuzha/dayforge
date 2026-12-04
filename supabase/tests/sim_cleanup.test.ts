@@ -160,9 +160,12 @@ describe("sim_cleanup_future", () => {
   }, 60_000);
 
   it("refuses while the virtual time is on", async () => {
-    await svc("public.sim_set_virtual_now($1)", ["2027-01-08 10:00:00+02"]);
+    // the setting directly: sim_set_virtual_now(null) would purge the scenario on the way back (20261204180000)
+    await db.query(
+      "insert into public.app_settings (key, value) values ('sim_virtual_now', '2027-01-08 10:00:00+02')",
+    );
     await expect(svc("public.sim_cleanup_future(false)")).rejects.toThrow(/SIM_VIRTUAL_TIME_ON/);
-    await svc("public.sim_set_virtual_now(null)");
+    await db.query("delete from public.app_settings where key = 'sim_virtual_now'");
   });
 
   it("service_role only", async () => {

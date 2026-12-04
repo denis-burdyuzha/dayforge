@@ -118,7 +118,10 @@ describe("test accounts and the league", () => {
   });
 
   it("_league_week_open skips recently registered test accounts", async () => {
-    const week = "2026-12-14";
+    // the real current week: a week ahead of it takes simulator accounts only (20261204180000)
+    const week = (
+      await db.query<{ w: string }>("select public._league_week_start(now())::text as w")
+    ).rows[0]!.w;
     const t = await makeUser("example.com");
     const real = await makeUser("gmail.com");
     await db.query("select public._league_week_open($1)", [week]);

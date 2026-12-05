@@ -1,17 +1,19 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  formName,
   frameAvatarParams,
-  frameDurationMs,
+  frameCaption,
   isTierChange,
   mapEvolution,
-  REPLAY_MAX_MS,
-  REPLAY_MIN_MS,
+  newRelicKeys,
+  storyDurations,
 } from "./evolution";
 
 const RAW = {
   name: "Альфа",
   class: "explorer",
+  summary: { days: 9, forms: 2, relics: 1, hours: 12, level: 10 },
   frames: [
     {
       day: 1,
@@ -64,18 +66,27 @@ describe("evolution", () => {
       name: "Б",
       classId: null,
       frames: [],
+      summary: null,
     });
   });
 
-  it("the whole replay is 10–15 s", () => {
-    expect(frameDurationMs(0)).toBe(0);
-    for (const n of [2, 3, 5, 8, 10, 12]) {
-      const total = frameDurationMs(n) * n;
-      expect(total).toBeGreaterThanOrEqual(REPLAY_MIN_MS - n);
-      expect(total).toBeLessThanOrEqual(REPLAY_MAX_MS + n);
-    }
-    expect(frameDurationMs(2)).toBe(5000);
-    expect(frameDurationMs(12)).toBe(1250);
+  it("story pace: opening 2.4 s, a new form 2.4 s, other frames 1.4 s", () => {
+    const e = mapEvolution(RAW)!;
+    expect(storyDurations(e.frames)).toEqual([2400, 2400]);
+    expect(storyDurations([e.frames[0]!, { ...e.frames[1]!, events: [] }])).toEqual([2400, 1400]);
+  });
+
+  it("summary, form names, captions, new relics", () => {
+    const e = mapEvolution(RAW)!;
+    expect(e.summary).toEqual({ days: 9, forms: 2, relics: 1, hours: 12, level: 10 });
+    expect(mapEvolution({ name: "x", frames: [] })!.summary).toBeNull();
+    expect(formName("warrior", 1)).toBe("Детёныш");
+    expect(formName("warrior", 5)).toBe("Высшая форма");
+    expect(formName("explorer", 5)).toBe("Кицунэ");
+    expect(frameCaption("warrior", e.frames[1]!)).toBe("Новая форма: Молодой");
+    expect(frameCaption("warrior", e.frames[0]!)).toBe("Начало пути");
+    expect([...newRelicKeys(e.frames[0], e.frames[1]!)]).toEqual(["Английский:2"]);
+    expect(newRelicKeys(undefined, e.frames[1]!).size).toBe(0);
   });
 
   it("frame avatar follows the frame's level and attributes", () => {

@@ -247,6 +247,11 @@ describe("evolution keyframes", { timeout: 30_000 }, () => {
     );
     expect(ev.name).toBe("Альфа");
     expect(ev.class).toBe("explorer");
+    expect(Object.keys(ev).sort()).toEqual(["class", "frames", "name", "summary"]);
+    const summary = (ev as unknown as { summary: Record<string, number> }).summary;
+    expect(Object.keys(summary).sort()).toEqual(["days", "forms", "hours", "level", "relics"]);
+    expect(summary.forms).toBeGreaterThanOrEqual(1);
+    expect(summary.days).toBeGreaterThanOrEqual(1);
     expect(ev.frames.map((f) => [f.day, f.caption])).toEqual([
       [1, "Начало пути"],
       [3, "Новая форма"],

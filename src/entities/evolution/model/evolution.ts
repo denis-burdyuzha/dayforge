@@ -20,10 +20,21 @@ export interface EvolutionFrame {
   events: { kind: EvolutionEventKind; text: string }[];
 }
 
+/** The final card: days in the path, forms reached, relics earned, skill hours, current level */
+export interface EvolutionSummary {
+  days: number;
+  forms: number;
+  relics: number;
+  hours: number;
+  level: number;
+}
+
 export interface Evolution {
   name: string;
   classId: CharacterClassId | null;
   frames: EvolutionFrame[];
+  /** null — an older server without the summary */
+  summary: EvolutionSummary | null;
 }
 
 type Raw = Record<string, unknown>;
@@ -72,6 +83,7 @@ export function mapEvolution(raw: unknown): Evolution | null {
   const frames = Array.isArray(r.frames)
     ? r.frames.map(mapFrame).filter((f): f is EvolutionFrame => f !== null)
     : [];
+  const sm = r.summary && typeof r.summary === "object" ? (r.summary as Raw) : null;
   return {
     name: String(r.name ?? ""),
     classId:
@@ -79,6 +91,15 @@ export function mapEvolution(raw: unknown): Evolution | null {
         ? (r.class as CharacterClassId)
         : null,
     frames,
+    summary: sm
+      ? {
+          days: Math.max(1, num(sm.days, 1)),
+          forms: Math.max(1, num(sm.forms, 1)),
+          relics: Math.max(0, num(sm.relics, 0)),
+          hours: Math.max(0, num(sm.hours, 0)),
+          level: Math.max(1, num(sm.level, 1)),
+        }
+      : null,
   };
 }
 
@@ -103,15 +124,43 @@ export function frameAvatarParams(
   );
 }
 
-/** The whole replay lasts 10–15 s: 1.25 s a frame, stretched to 10 s for few frames, capped at 15 s */
-export const REPLAY_MIN_MS = 10_000;
-export const REPLAY_MAX_MS = 15_000;
+/** Story pace: a frame 1.4 s, «Новая форма» 2.4 s, the opening (dark → «День 1» → spark → character) 2.4 s */
+export const FRAME_MS = 1400;
+export const TIER_FRAME_MS = 2400;
+export const INTRO_MS = 2400;
 
-export function frameDurationMs(frameCount: number): number {
-  if (frameCount <= 0) return 0;
-  const total = Math.min(REPLAY_MAX_MS, Math.max(REPLAY_MIN_MS, frameCount * 1250));
-  return Math.round(total / frameCount);
+/** A tier change gets its own «было → стало» animation; everything else — the event's own small one */
+export const isTierChange = (frame: EvolutionFrame) => frame.events.some((e) => e.kind === "tier");
+
+export function storyDurations(frames: readonly EvolutionFrame[]): number[] {
+  return frames.map((f, i) => (i === 0 ? INTRO_MS : isTierChange(f) ? TIER_FRAME_MS : FRAME_MS));
 }
 
-/** A tier change gets the flash and the impact; everything else — a soft fade */
-export const isTierChange = (frame: EvolutionFrame) => frame.events.some((e) => e.kind === "tier");
+/**
+ * Form names (5 asset tiers) — the arc «детёныш → молодой → взрослый → встаёт → высшая форма» (decisions.md:
+ * the fox arc ends with the kitsune).
+ */
+const FORM_NAMES = ["Детёныш", "Молодой", "Взрослый", "Встаёт", "Высшая форма"] as const;
+const CLASS_FORM_NAMES: Partial<Record<CharacterClassId, Partial<Record<number, string>>>> = {
+  explorer: { 5: "Кицунэ" },
+};
+
+export function formName(classId: CharacterClassId | null, tier: number): string {
+  const t = Math.max(1, Math.min(5, Math.round(tier)));
+  return (
+    (classId ? CLASS_FORM_NAMES[classId]?.[t] : undefined) ?? FORM_NAMES[t - 1] ?? FORM_NAMES[0]
+  );
+}
+
+/** The frame's main caption: «Новая форма: Взрослый» for a tier change, else the server's caption */
+export function frameCaption(classId: CharacterClassId | null, frame: EvolutionFrame): string {
+  return isTierChange(frame) ? `Новая форма: ${formName(classId, frame.tier)}` : frame.caption;
+}
+
+/** Relics that appear (or rise a tier) in this frame compared with the previous one — they fly in */
+export function newRelicKeys(prev: EvolutionFrame | undefined, frame: EvolutionFrame): Set<string> {
+  const before = new Set((prev?.relics ?? []).map((r) => `${r.skillName}:${r.tier}`));
+  return new Set(
+    frame.relics.map((r) => `${r.skillName}:${r.tier}`).filter((key) => prev && !before.has(key)),
+  );
+}

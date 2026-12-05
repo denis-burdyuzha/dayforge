@@ -19,3 +19,5 @@ export function countRu(n: number, forms: PluralForms): string {
 export const DAYS: PluralForms = ["день", "дня", "дней"];
 export const HOURS: PluralForms = ["час", "часа", "часов"];
 export const SKILLS: PluralForms = ["навык", "навыка", "навыков"];
+export const FORMS: PluralForms = ["форма", "формы", "форм"];
+export const RELICS: PluralForms = ["реликвия", "реликвии", "реликвий"];

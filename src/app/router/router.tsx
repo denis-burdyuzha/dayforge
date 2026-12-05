@@ -15,16 +15,17 @@ import { AvatarPlaygroundPage } from "@/pages/AvatarPlaygroundPage/AvatarPlaygro
 import HomePage from "@/pages/HomePage/HomePage";
 import { InvitePage } from "@/pages/InvitePage/InvitePage";
 import { LandingPage } from "@/pages/LandingPage/LandingPage";
-import { LeaguePage } from "@/pages/LeaguePage/LeaguePage";
 import { LoginPage } from "@/pages/LoginPage/LoginPage";
 import { OgPreviewPage } from "@/pages/OgPreviewPage/OgPreviewPage";
 import { PublicCharacterPage } from "@/pages/PublicCharacterPage/PublicCharacterPage";
+import { RivalsPage } from "@/pages/RivalsPage/RivalsPage";
 import { SettingsPage } from "@/pages/SettingsPage/SettingsPage";
 import { WeekReviewDetailPage, WeekReviewsPage } from "@/pages/WeekReviewsPage/WeekReviewsPage";
 
 import { AppShell } from "../layouts/AppShell";
 import { GuestLayout } from "../layouts/GuestLayout";
 import { ProtectedLayout } from "../layouts/ProtectedLayout";
+import { RedirectKeepingSearch } from "./RedirectKeepingSearch";
 
 export const appRouter = createBrowserRouter([
   // Dev-only Playground Route
@@ -114,17 +115,21 @@ export const appRouter = createBrowserRouter([
             element: <DailyReportPage />,
           },
           {
-            path: "league",
-            element: <LeaguePage />,
+            path: "rivals",
+            element: <RivalsPage />,
           },
-          // the old «Друзья» tab: now a section of «Лига» (invite links and bookmarks still land here)
+          // old tabs → «Соперники» (bookmarks, invite links); other query params are kept
+          {
+            path: "league",
+            element: <RedirectKeepingSearch to="/app/rivals" />,
+          },
           {
             path: "friends",
-            element: <Navigate to="/app/league?section=friends" replace />,
+            element: <RedirectKeepingSearch to="/app/rivals" section="friends" />,
           },
           {
             path: "challenges",
-            element: <Navigate to="/app/league?section=challenges" replace />,
+            element: <RedirectKeepingSearch to="/app/rivals" section="challenges" />,
           },
           {
             path: "challenges/:id",

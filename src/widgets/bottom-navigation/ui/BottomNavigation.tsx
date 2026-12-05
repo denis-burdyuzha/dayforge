@@ -1,4 +1,4 @@
-import { CalendarDays, House, ListTodo, NotebookPen, Trophy } from "lucide-react";
+import { CalendarDays, House, ListTodo, NotebookPen, Swords } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 
 import { useChallengeAttention } from "@/entities/challenge";
@@ -10,12 +10,12 @@ const navigationItems = [
   { label: "План", to: "/app/plan", icon: ListTodo },
   { label: "Календарь", to: "/app/calendar", icon: CalendarDays },
   { label: "Отчёт", to: "/app/report", icon: NotebookPen },
-  { label: "Лига", to: "/app/league", icon: Trophy },
+  { label: "Соперники", to: "/app/rivals", icon: Swords },
 ];
 
-/** «Лига» stays active on a friend's profile and on a challenge / an alliance (sections of the tab) */
-const isLeaguePath = (path: string) =>
-  path.startsWith("/app/league") ||
+/** «Соперники» stays active on a friend's profile and on a challenge / an alliance (sections of the tab) */
+const isRivalsPath = (path: string) =>
+  path.startsWith("/app/rivals") ||
   path.startsWith("/app/friends") ||
   path.startsWith("/app/challenges") ||
   path.startsWith("/app/alliances");
@@ -31,17 +31,17 @@ export function BottomNavigation() {
           to={to}
           end={to === "/app"}
           className={({ isActive }) =>
-            isActive || (to === "/app/league" && isLeaguePath(pathname))
+            isActive || (to === "/app/rivals" && isRivalsPath(pathname))
               ? styles.active
               : styles.link
           }
         >
           <span className={styles.iconWrap}>
             <Icon size={20} aria-hidden="true" />
-            {to === "/app/league" && attention > 0 && (
+            {to === "/app/rivals" && attention > 0 && (
               <span
                 className={styles.dot}
-                data-testid="nav-league-dot"
+                data-testid="nav-rivals-dot"
                 aria-label="Есть новое в вызовах"
               />
             )}

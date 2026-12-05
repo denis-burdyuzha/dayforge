@@ -319,7 +319,8 @@ async function answerInvitations(players: Player[], at: string): Promise<void> {
     .from("alliance_members")
     .select("alliance_id, user_id, alliances!inner(status)")
     .eq("status", "invited")
-    .eq("alliances.status", "forming")
+    // an active alliance takes late joiners in its first 2 days (join_alliance checks the days left)
+    .in("alliances.status", ["forming", "active"])
     .in("user_id", ids);
   let accepted = 0;
   let skipped = 0;
@@ -344,7 +345,7 @@ async function answerInvitations(players: Player[], at: string): Promise<void> {
       await actAs(m.user_id, "join_alliance", { alliance_id: m.alliance_id }, at);
       joined++;
     } catch (e) {
-      // the alliance started with the first two members: the other invitations expired (by design)
+      // the first 2 days of an active alliance are over: the invitation has lapsed (by design)
       if (e instanceof Error && e.message.includes("ALLIANCE_NOT_FORMING")) late++;
       else failed++;
     }
@@ -352,7 +353,7 @@ async function answerInvitations(players: Player[], at: string): Promise<void> {
   if (accepted + skipped + joined + late + failed > 0) {
     console.log(
       `Вызовы: принято ${accepted}, ленивые пропустили ${skipped}; союзы: вступили ${joined}` +
-        (late > 0 ? `, опоздали (союз уже стартовал) ${late}` : "") +
+        (late > 0 ? `, опоздали (прошли 2 дня после старта) ${late}` : "") +
         (failed > 0 ? `; отказано сервером ${failed}` : ""),
     );
   }

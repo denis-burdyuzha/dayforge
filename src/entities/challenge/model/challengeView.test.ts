@@ -14,6 +14,8 @@ import {
   daysWord,
   formatScore,
   genitive,
+  isAllianceInvite,
+  lateJoinLabel,
   suggestedTarget,
 } from "./challengeView";
 
@@ -110,6 +112,25 @@ describe("attention", () => {
         ],
       ),
     ).toBe(4);
+  });
+
+  it("a late join: an active alliance counts as an invitation while days are left", () => {
+    expect(isAllianceInvite(al({ status: "active", myStatus: "invited", joinDaysLeft: 2 }))).toBe(
+      true,
+    );
+    expect(isAllianceInvite(al({ status: "active", myStatus: "invited", joinDaysLeft: 0 }))).toBe(
+      false,
+    );
+    expect(isAllianceInvite(al({ status: "forming", myStatus: "invited", joinDaysLeft: 0 }))).toBe(
+      true,
+    );
+    expect(isAllianceInvite(al({ status: "active", myStatus: "joined", joinDaysLeft: 0 }))).toBe(
+      false,
+    );
+    expect(
+      attentionCount([], [al({ status: "active", myStatus: "invited", joinDaysLeft: 1 })]),
+    ).toBe(1);
+    expect(lateJoinLabel(2)).toBe("Ещё может присоединиться (2 дн.)");
   });
 });
 

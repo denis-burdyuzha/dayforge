@@ -10,6 +10,7 @@ import {
   daysLeftLabel,
   formatHours,
   formatScore,
+  isAllianceInvite,
   playerAvatarParams,
 } from "@/entities/challenge";
 import { ModularAvatar } from "@/entities/character/ui/ModularAvatar";
@@ -118,6 +119,7 @@ function allianceStatusLine(a: Alliance, today: string): string {
     return a.myStatus === "invited" ? "Тебя зовут в союз" : "Ждём, кто присоединится";
   }
   if (a.status === "active") {
+    if (isAllianceInvite(a)) return `Союз идёт — можно вступить (${a.joinDaysLeft} дн.)`;
     if (a.startDate && a.startDate > today) return "Начинается завтра";
     return daysLeftLabel(daysLeft(a.endDate, today));
   }

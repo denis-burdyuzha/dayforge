@@ -64,6 +64,10 @@ export interface AllianceMember extends ChallengePlayer {
   isCreator: boolean;
   contribution: number;
   days: AllianceMemberDay[];
+  /** the member's day of a late join (null — joined before the start) */
+  joinedOn: string | null;
+  /** an invited member of an active alliance: days left to join (2 → 1 → 0 lapsed) */
+  joinDaysLeft: number;
 }
 
 export interface Alliance {
@@ -80,6 +84,8 @@ export interface Alliance {
   expiresAt: string | null;
   myStatus: AllianceMemberStatus;
   isCreator: boolean;
+  /** I'm invited to an active alliance: days left to join (0 — not invited or closed) */
+  joinDaysLeft: number;
   total: number;
   resultSeen: boolean;
   members: AllianceMember[];
@@ -225,6 +231,7 @@ export function mapAlliance(raw: unknown): Alliance {
     expiresAt: str(r.expires_at),
     myStatus: toMemberStatus(r.my_status),
     isCreator: r.is_creator === true,
+    joinDaysLeft: num(r.join_days_left),
     total: num(r.total),
     resultSeen: r.result_seen === true,
     members: members.map((m) => ({
@@ -244,6 +251,8 @@ export function mapAlliance(raw: unknown): Alliance {
       days: Array.isArray(m.days)
         ? (m.days as Raw[]).map((d) => ({ date: String(d.date ?? ""), value: numOrNull(d.value) }))
         : [],
+      joinedOn: str(m.joined_on),
+      joinDaysLeft: num(m.join_days_left),
     })),
   };
 }

@@ -12,6 +12,8 @@ import {
   daysLeft,
   daysLeftLabel,
   formatHours,
+  isAllianceInvite,
+  lateJoinLabel,
   useMyAlliances,
 } from "@/entities/challenge";
 import { useUserToday } from "@/entities/profile/model/useProfile";
@@ -38,6 +40,9 @@ function statusText(a: Alliance, today: string): string {
       : "Союз стартует завтра, как только присоединится хотя бы один друг";
   }
   if (a.status === "active") {
+    if (isAllianceInvite(a)) {
+      return `Союз уже идёт — ты ещё можешь вступить (${a.joinDaysLeft} дн.); часы считаются со дня вступления`;
+    }
     if (a.startDate && a.startDate > today) return "Начинается завтра";
     return daysLeftLabel(daysLeft(a.endDate, today));
   }
@@ -131,7 +136,9 @@ export function AllianceScreen() {
                 </span>
                 <span className={styles.optionHint}>
                   {m.isCreator ? "собрал союз · " : ""}
-                  {MEMBER_STATUS[m.status]}
+                  {m.status === "invited" && a.status === "active" && m.joinDaysLeft > 0
+                    ? lateJoinLabel(m.joinDaysLeft)
+                    : MEMBER_STATUS[m.status]}
                 </span>
               </span>
               {m.status === "joined" && started && (
@@ -143,7 +150,7 @@ export function AllianceScreen() {
       </div>
 
       <div className={styles.buttons}>
-        {a.status === "forming" && a.myStatus === "invited" && (
+        {isAllianceInvite(a) && (
           <>
             <Button
               disabled={busy}

@@ -1,6 +1,8 @@
 # Simulator autopilot: the bots live every day by themselves (docs/ai-context/simulator.md → «Автопилот»).
-# Morning 09:30 and evening 22:30 Chisinau: two UTC crons each (winter UTC+2 / summer UTC+3); the script acts only
-# inside the local window (morning 09:00–10:59, evening 22:00–23:59), so the other cron of the pair does nothing.
+# Morning 09:30 and evening 22:30 Chisinau + a backup run 2 h later (11:30, 00:30 — a missed or failed main run):
+# two UTC crons each (winter UTC+2 / summer UTC+3); the script acts only inside the local window (morning
+# 09:00–12:59, evening 22:00–03:59; 00:00–03:59 closes yesterday's date). The phases are idempotent: a backup after
+# a successful main run, or the off-season cron of a pair landing inside a window, adds nothing.
 # Secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (a separate secret key «sim-autopilot»).
 # BEFORE THE BETA: delete the secret, revoke the key in Supabase, delete or disable this workflow.
 name: Sim autopilot
@@ -9,8 +11,12 @@ on:
   schedule:
     - cron: "30 7 * * *" # morning, winter
     - cron: "30 6 * * *" # morning, summer
+    - cron: "30 9 * * *" # morning backup 11:30, winter
+    - cron: "30 8 * * *" # morning backup 11:30, summer
     - cron: "30 20 * * *" # evening, winter
     - cron: "30 19 * * *" # evening, summer
+    - cron: "30 22 * * *" # evening backup 00:30, winter
+    - cron: "30 21 * * *" # evening backup 00:30, summer
   workflow_dispatch:
     inputs:
       phase:
@@ -60,7 +66,7 @@ jobs:
             echo "args=" >> "$GITHUB_OUTPUT"
           else
             case "$SCHEDULE" in
-              "30 7 * * *"|"30 6 * * *") echo "name=morning" >> "$GITHUB_OUTPUT" ;;
+              "30 7 * * *"|"30 6 * * *"|"30 9 * * *"|"30 8 * * *") echo "name=morning" >> "$GITHUB_OUTPUT" ;;
               *) echo "name=evening" >> "$GITHUB_OUTPUT" ;;
             esac
             # a scheduled run acts only inside the local window

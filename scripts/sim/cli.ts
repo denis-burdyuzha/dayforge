@@ -19,7 +19,17 @@ import {
   SKILLS,
 } from "./personas";
 import { type Player, simulateDay, simulateEvening, simulateMorning } from "./simulateDay";
-import { addDays, atChisinau, chisinauDate, chisinauMinutes, hhmm, rng, weekStart } from "./time";
+import {
+  addDays,
+  atChisinau,
+  chisinauDate,
+  chisinauMinutes,
+  hhmm,
+  inAutopilotWindow,
+  phaseDate,
+  rng,
+  weekStart,
+} from "./time";
 
 const PARALLEL = 6;
 /** the command decided not to act (outside the window / simulator off): no summary */
@@ -228,17 +238,15 @@ async function seed(): Promise<void> {
   console.log(`Открыта неделя ${currentWeek}.`);
   // the current week: only the days that have passed in real time (the clock never moves forward here)
   for (let d = currentWeek; d < now; d = addDays(d, 1)) await liveDay(players, d);
-  // today: the morning once its window is over; the evening is the autopilot's (or sim:evening after 22:00)
-  if (chisinauMinutes(new Date()) >= 11 * 60) {
+  // today: the morning once its window has opened (idempotent — the autopilot run then adds nothing); the evening is
+  // the autopilot's (or sim:evening after 22:00)
+  if (chisinauMinutes(new Date()) >= 9 * 60) {
     await pool(players, PARALLEL, async (p) => {
       await simulateMorning(p, now);
     });
     console.log(`${now}: утро прожито, вечер — за автопилотом.`);
   }
 }
-
-/** The autopilot windows (Chisinau, real time): the scheduled runs act only inside them (two UTC crons each) */
-const AUTOPILOT_WINDOWS = { morning: [9 * 60, 11 * 60], evening: [22 * 60, 24 * 60] } as const;
 
 /** Newbie bots that don't exist yet register on this evening (the first evening of the week they're missing) */
 async function registerMissingNewbies(date: string): Promise<number> {
@@ -253,9 +261,8 @@ async function registerMissingNewbies(date: string): Promise<number> {
 
 async function phase(kind: "morning" | "evening"): Promise<void> {
   if (flag("scheduled")) {
-    const [from, to] = AUTOPILOT_WINDOWS[kind];
     const m = chisinauMinutes(new Date());
-    if (m < from || m >= to) {
+    if (!inAutopilotWindow(kind, m)) {
       console.log(
         `Вне окна автопилота (${kind}, сейчас ${hhmm(m)} по Кишинёву) — ничего не делаю.`,
       );
@@ -269,7 +276,8 @@ async function phase(kind: "morning" | "evening"): Promise<void> {
     quiet = true;
     return;
   }
-  const date = chisinauDate(s.now);
+  // the evening after midnight (00:00–03:59) still closes yesterday
+  const date = phaseDate(kind, new Date(s.now));
   if (kind === "evening") {
     const newbies = await registerMissingNewbies(date);
     if (newbies > 0) console.log(`Зарегистрировано новичков: ${newbies}`);

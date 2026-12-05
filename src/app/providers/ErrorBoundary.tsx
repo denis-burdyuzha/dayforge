@@ -20,7 +20,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   override componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error("Dayforge error:", error, errorInfo);
+    console.error("Totemly error:", error, errorInfo);
   }
 
   override render() {

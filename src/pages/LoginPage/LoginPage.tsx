@@ -80,7 +80,7 @@ export function LoginPage() {
     <div className={styles.page}>
       <div className={styles.container}>
         <div className={styles.header}>
-          <h1 className={styles.logo}>DAYFORGE</h1>
+          <h1 className={styles.logo}>TOTEMLY</h1>
           <p className={styles.subtitle}>Вход в аккаунт</p>
         </div>
 
@@ -88,7 +88,7 @@ export function LoginPage() {
           <Input
             label="Email"
             type="email"
-            placeholder="hero@dayforge.app"
+            placeholder="hero@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             {...(errors.email ? { error: errors.email } : {})}

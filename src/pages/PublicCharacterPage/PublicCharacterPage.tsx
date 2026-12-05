@@ -66,7 +66,7 @@ function MainAction({ appState }: { appState: AppState }) {
   if (appState === "ready") {
     return (
       <Button size="lg" fullWidth onClick={() => navigate("/app")} data-testid="public-open-app">
-        Открыть Dayforge
+        Открыть Totemly
       </Button>
     );
   }
@@ -156,7 +156,7 @@ function CharacterScreen({
       <footer className={styles.footer}>
         <PathButton handle={handle} own={isOwner} />
         {isOwner ? <OwnerActions /> : <MainAction appState={appState} />}
-        <p className={styles.brand}>Dayforge</p>
+        <p className={styles.brand}>Totemly</p>
       </footer>
     </main>
   );
@@ -174,7 +174,7 @@ function HiddenScreen({
   return (
     <main className={styles.hiddenPage}>
       <div className={styles.card} data-testid="public-hidden">
-        <p className={styles.logo}>DAYFORGE</p>
+        <p className={styles.logo}>TOTEMLY</p>
         <h1 className={styles.title}>
           {failed ? "Не удалось открыть страницу" : "Персонаж скрыт или не найден"}
         </h1>

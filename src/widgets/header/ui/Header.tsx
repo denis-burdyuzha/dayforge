@@ -32,7 +32,7 @@ export function Header() {
     <header className={styles.header}>
       <div className={styles.container}>
         {/* ── Brand ────────────────────────────────── */}
-        <span className={styles.brand}>DAYFORGE</span>
+        <span className={styles.brand}>TOTEMLY</span>
         {simulated && (
           <span
             className={styles.simBadge}

@@ -229,7 +229,7 @@ export function ConfirmationStep({ values, onBack }: ConfirmationStepProps) {
             <Input
               label="Email"
               type="email"
-              placeholder="hero@dayforge.app"
+              placeholder="hero@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               {...(errors.email ? { error: errors.email } : {})}

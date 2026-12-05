@@ -10,7 +10,7 @@ export function IntroStep({ onStart }: IntroStepProps) {
   return (
     <div className={styles.intro}>
       <div className={styles.logoGroup}>
-        <h1 className={styles.logo}>DAYFORGE</h1>
+        <h1 className={styles.logo}>TOTEMLY</h1>
         <p className={styles.tagline}>YOUR LIFE AWAITS</p>
       </div>
       <Button size="lg" fullWidth onClick={onStart} className={styles.enterBtn}>

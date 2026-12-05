@@ -11,7 +11,7 @@ export function LandingPage() {
     <div className={styles.landing}>
       <div className={styles.container}>
         <div className={styles.hero}>
-          <h1 className={styles.logo}>DAYFORGE</h1>
+          <h1 className={styles.logo}>TOTEMLY</h1>
           <p className={styles.subtitle}>Твоя жизнь. Твоя RPG.</p>
           <p className={styles.description}>
             Превращай реальные действия в прокачку персонажа.

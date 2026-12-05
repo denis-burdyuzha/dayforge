@@ -22,7 +22,7 @@ import styles from "./InvitePage.module.scss";
  * /invite/:code — public.
  * Signed in with a character → add the friend at once → «Друзья» + toast.
  * Otherwise → remember the code (claimed after onboarding / sign-in by useClaimPendingFriendCode) and show
- * «{Имя} зовёт тебя в Dayforge» with «Начать».
+ * «{Имя} зовёт тебя в Totemly» with «Начать».
  */
 export function InvitePage() {
   const { code: rawCode = "" } = useParams();
@@ -81,14 +81,14 @@ function InviteScreen({ code, signedIn }: { code: string | null; signedIn: boole
   return (
     <main className={styles.page}>
       <div className={styles.card} data-testid="invite-screen">
-        <p className={styles.logo}>DAYFORGE</p>
+        <p className={styles.logo}>TOTEMLY</p>
         {inviter ? (
           <>
             <div className={styles.avatar} data-testid="invite-avatar">
               <ModularAvatar params={inviterAvatar(inviter)} size={150} />
             </div>
             <h1 className={styles.title} data-testid="invite-title">
-              {inviter.name} зовёт тебя в Dayforge
+              {inviter.name} зовёт тебя в Totemly
             </h1>
             <p className={styles.meta} data-testid="invite-meta">
               {charClass ? `${charClass.name} · ` : ""}

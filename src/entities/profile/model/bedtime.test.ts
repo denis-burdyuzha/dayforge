@@ -68,7 +68,7 @@ describe("bedtime ↔ day boundary", () => {
 
   it("the hint is computed from the choice", () => {
     expect(dayStartExplanation("before-midnight")).toBe(
-      "День для Dayforge заканчивается в 04:00 — так поздние дела не потеряются.",
+      "День для Totemly заканчивается в 04:00 — так поздние дела не потеряются.",
     );
     expect(dayStartExplanation("02:00")).toBe(
       "Всё, что ты делаешь до 04:00, засчитается в прошедший день. Например, отчёт в 01:30 попадёт во вчерашний день.",

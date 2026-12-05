@@ -223,6 +223,16 @@
 
 ## Журнал сессий
 
+### 05.12.2026 — Claude, сессия 30: переименование Dayforge → Totemly (ветка chore/rename-totemly)
+
+Продукт называется **Totemly** (латиницей и в русском интерфейсе; «TOTEMLY» в логотипах). Заменены все видимые
+названия (интерфейс, `<title>`/description, тексты приглашений и вызовов, картинки витрины/открытки/og, промпты AI,
+og-тексты middleware, `public/og-default.png` перерисована), `package.json`, README, CLAUDE.md, текущие места в
+docs. Технические идентификаторы не менялись: ключи localStorage `dayforge:*` / `dayforge-theme`, `@sim.dayforge.test`,
+`seedKey` аватара, `project_id` в `supabase/config.toml`, имена в старых миграциях и тестах, URL-фикстуры
+`dayforge.app` в тестах. Название файла картинки теперь `totemly-{имя}.png`. История (`decisions.md`, прошлые записи
+журнала) не переписывалась. Edge Functions `parse-day-report` и `parse-day-plan` передеплоены.
+
 ### 05.12.2026 — Claude, сессия 29: шлифовка по ручному тесту, раунд 3 (ветка polish/round-3)
 
 **Сделано (коммиты):** `36c8e22` вкладка «Соперники»; `8f06ccf` главная (`get_recent_gains`, `FriendsToday`,

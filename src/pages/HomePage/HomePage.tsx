@@ -482,7 +482,7 @@ const HomePage = () => {
           CHARACTER EVOLUTION
       ══════════════════════════════════════════════════════════ */}
       <RevealSection>
-        <h2 className={styles.sectionTitle}>День {dayCount} в Кузнице</h2>
+        <h2 className={styles.sectionTitle}>День {dayCount} в пути</h2>
         <Card className={styles.evolutionCard}>
           {attrDeltas.length > 0 && (
             <div className={styles.evolutionDeltas}>

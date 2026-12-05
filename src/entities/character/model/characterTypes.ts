@@ -13,7 +13,7 @@ export interface Character {
 
 /**
  * A single XP transaction row, joined with its optional report event.
- * Returned by characterRepository.getRecentXpEvents().
+ * Returned by characterRepository.getXpEventsPage().
  */
 export interface XpEvent {
   id: string;

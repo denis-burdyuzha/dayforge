@@ -29,16 +29,18 @@
 - ProtectedLayout без AppShell: `/app/showcase` — полноэкранная витрина персонажа (`relics-and-showcase.md`),
   `/app/path` — «Мой путь», повтор эволюции из снимков (`public.md`).
 - ProtectedLayout → AppShell: `/app` (HomePage), `/app/plan` (`?date=`), `/app/calendar` (`?date=&view=day|week`),
-  `/app/report`, `/app/league` (`?section=friends` — «Друзья», `?section=challenges` — «Вызовы»), `/app/friends` →
-  редирект на `/app/league?section=friends`, `/app/friends/:userId`, `/app/challenges/:id`, `/app/alliances/:id`, `/app/settings`, `/app/settings/reviews`,
+  `/app/report`, `/app/rivals` («Соперники»: `?section=league|challenges|friends`, по умолчанию league),
+  редиректы с сохранением query: `/app/league` → `/app/rivals`, `/app/friends` → `/app/rivals?section=friends`,
+  `/app/challenges` → `/app/rivals?section=challenges` (`app/router/RedirectKeepingSearch`), `/app/friends/:userId`, `/app/challenges/:id`, `/app/alliances/:id`, `/app/settings`, `/app/settings/reviews`,
   `/app/settings/reviews/:weekStart`; заглушки `/app/report/review`,
   `/app/character` (страница персонажа = `/app`).
 - Шапка: кнопка профиля (аватар + уровень) ведёт на `/app/settings` (шестерёнки нет). Настройки
   (`pages/SettingsPage`): список секций `SECTIONS` (id + компонент, каждая через `SettingsSection`) —
-  «Персонаж» (имя, `rename_character`), «Аккаунт» (email, «Выйти» → `signOut` + полная перезагрузка на лендинг),
-  «Мой день» (вопрос о времени сна), «Приватность» (сводка дня для друзей), «История» (недельные обзоры).
+  порядок: «Персонаж» (имя, `rename_character`) → «Приватность» (сводка дня, публичная страница, ник) → «Мой день»
+  (время сна) → «История» (недельные обзоры + «Лента событий» — XP-транзакции, `useXpEventFeed`, по 30 с «Показать
+  ещё») → «Аккаунт» (email, «Выйти» → `signOut` + полная перезагрузка на лендинг).
   Новая секция = компонент в `ui/` + запись в `SECTIONS`.
-- Нижняя навигация: Главная, План, Календарь, Отчёт, Лига (иконки lucide; «Лига» активна и на профиле друга, на
+- Нижняя навигация: Главная, План, Календарь, Отчёт, Соперники (иконка lucide `Swords`; вкладка активна и на `/app/league`, профиле друга, на
   экранах вызова и союза; точка — что-то ждёт в «Вызовах»).
   AppShell монтирует `WeeklyGates`: итоги недели лиги → итоги вызовов и союзов (по одному) → «Твоя неделя»
   (`league.md`, `challenges.md`).
@@ -237,3 +239,26 @@ RLS включён на всех таблицах. Клиент только ч�
   `_shared/skillIcons.json` читается и клиентом. Типы функций/тестов — `tsconfig.supabase.json`.
 - Сборка: один чанк ~1.15 МБ (ассеты аватара — TS-данные внутри бандла), Vite предупреждает >500 кБ.
 - `vite-tsconfig-paths` избыточен (Vite 8 умеет сам) + дублирующий `resolve.alias`.
+
+## Главная, карточка навыка (раунд 3, 05.12.2026)
+
+- Главная: герой (бейдж «{класс} · {название формы}»), «Характеристики», «Друзья сегодня» (`features/friends/FriendsToday`:
+  до 3 друзей — сначала сдавшие сегодня, затем по серии; «Все соперники» → `/app/rivals?section=friends`; без друзей —
+  приглашение тем же `useInvitePost`), «Навыки», «День N в Кузнице». Блоков «Рост сегодня» и «Последние события» нет
+  (лента — в настройках). «Состояние сегодня» (`pages/HomePage/ui/DayStateCard`) не показывается, пока состояния нет;
+  компонент оставлен для механики «трудный день».
+- Прирост в карточках: RPC `get_recent_gains()` (`20261205220000`) → по атрибутам и навыкам часы за сегодня и вчера
+  (по датам планов пользователя, выполненные квесты с навыком; основной атрибут × 1,0, второй × 0,5) и `week` — часы
+  навыка за 7 дней. Клиент: `entities/character/model/gainsTypes.ts`, `useRecentGains`; строка «+1,5 ч сегодня ·
+  +0,5 ч вчера» (только ненулевые, округление до 0,1).
+- Форма навыка — статус, не процент: ≥ 80 «В форме» (зелёная точка), 40–79 «Остывает» (жёлтая), < 40 «Давно не
+  практиковал» (серая) — `entities/character/model/skillForm.ts`.
+- Шторка навыка (`features/skills/ui/SkillSheet`, открывается тапом по `SkillCard` через `onSelect`): иконка, «Уровень
+  N · ранг», всего часов, форма (статус + % + объяснение), реликвия и «До серебра N ч», характеристики (основная —
+  100 % часов, вторая — 50 %), столбики за 7 дней, «Последнее занятие», «Переименовать» / «Сменить иконку».
+- RPC `rename_skill(p_skill_id, p_name)`: `_check_skill_name` (2–40, бан-лист), другой навык персонажа с таким
+  именем/синонимом → `SKILL_EXISTS`, старое имя уходит в `aliases`, `quests.skill_name` обновляется; характеристики,
+  часы и XP не меняются. `set_skill_icon(p_skill_id, p_icon)` — только ключ из `skillIcons.json`
+  (`INVALID_SKILL_ICON`). Оба — SECURITY DEFINER, чужой навык → `SKILL_NOT_FOUND` (`20261205230000`).
+- Названия форм — одна константа `entities/character/model/formNames.ts` (5 форм × 5 классов): «Мой путь»
+  («Новая форма: {название}»), витрина, публичная страница, превью-картинка, бейдж на главной.

@@ -138,6 +138,8 @@ export interface SkillView {
   level: number;
   rank: SkillRank;
   totalXp: number;
+  /** all hours put into the skill (own skills only; the sheet) */
+  totalHours?: number | undefined;
   lastPracticedAt: string | null;
   /** 0..100 */
   form: number;
@@ -171,6 +173,7 @@ export function toSkillView(
     level: skill.level,
     rank: getSkillRank(skill.level),
     totalXp: skill.totalXp,
+    totalHours: skill.totalHours,
     lastPracticedAt: skill.lastPracticedAt,
     form: skill.formPercentage,
     primaryAttribute: primary,

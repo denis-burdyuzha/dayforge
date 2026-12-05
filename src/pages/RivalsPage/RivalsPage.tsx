@@ -5,22 +5,22 @@ import { ChallengesSection } from "@/features/challenges/ui/ChallengesSection";
 import { FriendsPage } from "@/features/friends/ui/FriendsPage";
 import { LeagueSection } from "@/features/league/ui/LeagueSection";
 
-import styles from "./LeaguePage.module.scss";
+import styles from "./RivalsPage.module.scss";
 
 type Section = "league" | "friends" | "challenges";
 
 const SECTIONS: readonly (readonly [Section, string])[] = [
   ["league", "Лига"],
-  ["friends", "Друзья"],
   ["challenges", "Вызовы"],
+  ["friends", "Друзья"],
 ];
 
 function parseSection(raw: string | null): Section {
   return raw === "friends" || raw === "challenges" ? raw : "league";
 }
 
-/** The «Лига» tab: «Лига | Друзья | Вызовы» (the section is in the URL: ?section=friends|challenges) */
-export function LeaguePage() {
+/** The «Соперники» tab: «Лига | Вызовы | Друзья» (the section is in the URL: ?section=friends|challenges) */
+export function RivalsPage() {
   const [params, setParams] = useSearchParams();
   const section = parseSection(params.get("section"));
   const attention = useChallengeAttention();

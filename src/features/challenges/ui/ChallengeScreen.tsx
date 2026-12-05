@@ -114,7 +114,7 @@ export function ChallengeScreen() {
   if (!c) {
     return (
       <div className={styles.screen}>
-        <Link to="/app/league?section=challenges" className={styles.back}>
+        <Link to="/app/rivals?section=challenges" className={styles.back}>
           <ChevronLeft size={16} aria-hidden="true" /> Вызовы
         </Link>
         <ErrorState
@@ -167,7 +167,7 @@ export function ChallengeScreen() {
 
   return (
     <div className={styles.screen} data-testid="challenge-screen" data-status={c.status}>
-      <Link to="/app/league?section=challenges" className={styles.back}>
+      <Link to="/app/rivals?section=challenges" className={styles.back}>
         <ChevronLeft size={16} aria-hidden="true" /> Вызовы
       </Link>
 

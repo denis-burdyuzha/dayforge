@@ -49,7 +49,7 @@ export function FriendProfilePage() {
   const [removing, setRemoving] = useState(false);
 
   const back = (
-    <Link to="/app/league?section=friends" className={styles.back}>
+    <Link to="/app/rivals?section=friends" className={styles.back}>
       <ChevronLeft size={18} aria-hidden="true" />
       Друзья
     </Link>
@@ -72,7 +72,7 @@ export function FriendProfilePage() {
           title={friendErrorMessage(profile.error)}
           description="Вернись к списку друзей."
           action={
-            <Button variant="secondary" onClick={() => navigate("/app/league?section=friends")}>
+            <Button variant="secondary" onClick={() => navigate("/app/rivals?section=friends")}>
               К друзьям
             </Button>
           }
@@ -93,7 +93,7 @@ export function FriendProfilePage() {
       queryClient.removeQueries({ queryKey: friendsKeys.profile(friend.userId) });
       await queryClient.invalidateQueries({ queryKey: friendsKeys.list() });
       notify(`${friend.name} больше не в друзьях`, "success");
-      navigate("/app/league?section=friends", { replace: true });
+      navigate("/app/rivals?section=friends", { replace: true });
     } catch (err) {
       notify(friendErrorMessage(err), "error");
       setRemoving(false);

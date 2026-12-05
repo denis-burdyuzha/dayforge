@@ -3,6 +3,7 @@ import { supabase } from "@/shared/api/supabase/client";
 import type { CharacterSkill } from "../model/characterSkillTypes";
 import { type CharacterSnapshot, mapSnapshotRow } from "../model/characterSnapshotTypes";
 import type { Character, CharacterAttribute, DailyState, XpEvent } from "../model/characterTypes";
+import { mapRecentGains, type RecentGains } from "../model/gainsTypes";
 import { mapRelicProgress, type SkillRelicProgress } from "../model/relics";
 import { mapStreak, type Streak } from "../model/streakTypes";
 
@@ -98,15 +99,17 @@ export const characterRepository = {
   },
 
   /**
-   * Returns recent XP transactions for a character with linked report event details.
+   * One page of XP transactions of a character (newest first) with the linked report event details:
+   * `limit` rows starting at `offset`. RLS: only the owner's rows.
    */
-  async getRecentXpEvents(characterId: string, limit = 20): Promise<XpEvent[]> {
+  async getXpEventsPage(characterId: string, offset: number, limit: number): Promise<XpEvent[]> {
     const { data, error } = await supabase
       .from("xp_transactions")
       .select("id, amount, reason, created_at, report_events(type, description)")
       .eq("character_id", characterId)
       .order("created_at", { ascending: false })
-      .limit(limit);
+      .order("id", { ascending: false })
+      .range(offset, offset + limit - 1);
 
     if (error) {
       throw new Error(error.message);
@@ -180,6 +183,25 @@ export const characterRepository = {
     const { data, error } = await supabase.rpc("get_my_streak");
     if (error) throw new Error(error.message);
     return mapStreak(data);
+  },
+
+  /** Renames a skill (RPC rename_skill; the old name becomes an alias). Errors: SKILL_EXISTS, INVALID_SKILL_NAME … */
+  async renameSkill(skillId: string, name: string): Promise<void> {
+    const { error } = await supabase.rpc("rename_skill", { p_skill_id: skillId, p_name: name });
+    if (error) throw new Error(error.message);
+  },
+
+  /** Sets a skill's icon to a key of the shared list (RPC set_skill_icon) */
+  async setSkillIcon(skillId: string, icon: string): Promise<void> {
+    const { error } = await supabase.rpc("set_skill_icon", { p_skill_id: skillId, p_icon: icon });
+    if (error) throw new Error(error.message);
+  },
+
+  /** Hours gained today / yesterday per attribute and skill (RPC get_recent_gains, by the user's days) */
+  async getRecentGains(): Promise<RecentGains> {
+    const { data, error } = await supabase.rpc("get_recent_gains");
+    if (error) throw new Error(error.message);
+    return mapRecentGains(data);
   },
 
   /**

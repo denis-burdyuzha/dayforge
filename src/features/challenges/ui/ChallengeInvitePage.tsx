@@ -101,7 +101,7 @@ export function ChallengeInvitePage() {
             <Button
               size="lg"
               fullWidth
-              onClick={() => navigate(ready ? "/app/league?section=challenges" : "/")}
+              onClick={() => navigate(ready ? "/app/rivals?section=challenges" : "/")}
             >
               {ready ? "К вызовам" : "На главную"}
             </Button>

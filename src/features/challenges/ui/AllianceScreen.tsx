@@ -68,7 +68,7 @@ export function AllianceScreen() {
   if (!a) {
     return (
       <div className={styles.screen}>
-        <Link to="/app/league?section=challenges" className={styles.back}>
+        <Link to="/app/rivals?section=challenges" className={styles.back}>
           <ChevronLeft size={16} aria-hidden="true" /> Вызовы
         </Link>
         <ErrorState
@@ -100,7 +100,7 @@ export function AllianceScreen() {
 
   return (
     <div className={styles.screen} data-testid="alliance-screen" data-status={a.status}>
-      <Link to="/app/league?section=challenges" className={styles.back}>
+      <Link to="/app/rivals?section=challenges" className={styles.back}>
         <ChevronLeft size={16} aria-hidden="true" /> Вызовы
       </Link>
 

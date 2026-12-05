@@ -1,3 +1,4 @@
+import { skillFormStatus } from "../../model/skillForm";
 import type { SkillView } from "../../model/skillPresentation";
 import styles from "./SkillBadge.module.scss";
 import { SkillIcon } from "./SkillIcon";
@@ -25,7 +26,11 @@ export function SkillTitlePlate({
     <div
       className={[styles.plate, className ?? ""].filter(Boolean).join(" ")}
       data-testid="skill-title-plate"
-      title={details ? `${text} · ур. ${skill.level} · форма ${skill.form}%` : text}
+      title={
+        details
+          ? `${text} · ур. ${skill.level} · ${skillFormStatus(skill.form).label.toLowerCase()}`
+          : text
+      }
     >
       <SkillIcon
         name={skill.name}

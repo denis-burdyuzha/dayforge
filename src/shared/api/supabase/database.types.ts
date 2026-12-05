@@ -1565,6 +1565,7 @@ export type Database = {
         Args: { p_now?: string; p_user_id: string };
         Returns: string;
       };
+      _valid_skill_icon: { Args: { p_icon: string }; Returns: boolean };
       accept_challenge: {
         Args: { p_challenge_id: string; p_token: string };
         Returns: Json;
@@ -1649,6 +1650,7 @@ export type Database = {
       get_or_create_daily_plan: { Args: { p_date: string }; Returns: Json };
       get_public_character: { Args: { p_handle: string }; Returns: Json };
       get_public_evolution: { Args: { p_handle: string }; Returns: Json };
+      get_recent_gains: { Args: Record<PropertyKey, never>; Returns: Json };
       get_server_now: { Args: Record<PropertyKey, never>; Returns: string };
       get_week_review: { Args: { p_week_start: string }; Returns: Json };
       get_week_review_list: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -1676,6 +1678,10 @@ export type Database = {
       };
       remove_friend: { Args: { p_friend_user_id: string }; Returns: Json };
       rename_character: { Args: { p_name: string }; Returns: Json };
+      rename_skill: {
+        Args: { p_name: string; p_skill_id: string };
+        Returns: Json;
+      };
       report_league_member: {
         Args: { p_reason: string; p_user_id: string };
         Returns: Json;
@@ -1686,6 +1692,10 @@ export type Database = {
       };
       set_handle: { Args: { p_handle: string }; Returns: Json };
       set_og_meta: { Args: { p_hash: string }; Returns: Json };
+      set_skill_icon: {
+        Args: { p_icon: string; p_skill_id: string };
+        Returns: Json;
+      };
       sim_act_as: {
         Args: {
           p_action: string;

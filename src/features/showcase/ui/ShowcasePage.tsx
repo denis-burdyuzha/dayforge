@@ -135,6 +135,13 @@ export function ShowcasePage() {
           >
             {preparing ? "Готовлю картинку…" : "Сохранить картинку"}
           </Button>
+          <Button
+            variant="secondary"
+            onClick={() => navigate("/app/path")}
+            data-testid="showcase-path"
+          >
+            Мой путь
+          </Button>
           {publicUrl && (
             <Button
               variant="secondary"

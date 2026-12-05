@@ -262,6 +262,47 @@ describe("evolution keyframes", { timeout: 30_000 }, () => {
     expect(JSON.stringify(ev)).not.toMatch(/2026-|skill_id|snapshot_date/);
   });
 
+  it("a relic back in the top 3 is not new; only a higher tier than ever before is", async () => {
+    await db.query("delete from public.character_snapshots where character_id = $1", [CHAR_A]);
+    const other = { ...relic, skill_id: "5a000000-0000-0000-0000-000000000002", skill_name: "Бег" };
+    await snap("2026-11-01", 1, 1, { strength: 1 }, null, []);
+    await snap("2026-11-02", 2, 1, { strength: 1 }, null, [relic]); // new
+    await snap("2026-11-03", 2, 1, { strength: 1 }, null, [other]); // new; Английский left the top
+    await snap("2026-11-04", 2, 1, { strength: 1 }, null, [relic, other]); // back — not new
+    await snap("2026-11-05", 2, 1, { strength: 1 }, null, [{ ...relic, tier: 2 }, other]); // tier up
+    await snap("2026-11-06", 2, 1, { strength: 1 }, null, [{ ...relic, tier: 2 }, other]);
+    const ev = await as<{ frames: { day: number; caption: string }[] }>(
+      USER_A,
+      "public.get_my_evolution()",
+    );
+    expect(ev.frames.map((f) => [f.day, f.caption])).toEqual([
+      [1, "Начало пути"],
+      [2, "Реликвия: Английский I"],
+      [3, "Реликвия: Бег I"],
+      [5, "Реликвия: Английский II"],
+      [6, "Сейчас"],
+    ]);
+  });
+
+  it("an aspect change counts only when it holds for the next snapshot too (or is the last one)", async () => {
+    await db.query("delete from public.character_snapshots where character_id = $1", [CHAR_A]);
+    await snap("2026-11-01", 1, 1, { strength: 1 }, null, []);
+    await snap("2026-11-02", 2, 1, { strength: 11 }, "strength", []); // flicker: gone the next day
+    await snap("2026-11-03", 2, 1, { strength: 11 }, null, []);
+    await snap("2026-11-04", 2, 1, { strength: 12 }, "strength", []); // holds on 05 → «Аспект: Сила» on 04
+    await snap("2026-11-05", 2, 1, { strength: 12 }, "strength", []);
+    await snap("2026-11-06", 2, 1, { focus: 13 }, "focus", []); // the last snapshot → counts
+    const ev = await as<{ frames: { day: number; caption: string }[] }>(
+      USER_A,
+      "public.get_my_evolution()",
+    );
+    expect(ev.frames.map((f) => [f.day, f.caption])).toEqual([
+      [1, "Начало пути"],
+      [4, "Аспект: Сила"],
+      [6, "Аспект: Фокус"],
+    ]);
+  });
+
   it("at most 12: first, last, every tier change and the most recent of the rest", async () => {
     await db.query("delete from public.character_snapshots where character_id = $1", [CHAR_A]);
     // 20 days, the level crosses a multiple of 5 every day; tier changes on days 3 and 15

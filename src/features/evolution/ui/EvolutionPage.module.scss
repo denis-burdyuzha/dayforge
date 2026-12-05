@@ -1,0 +1,52 @@
+/* full screen, no app shell (like the showcase) */
+.page {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #0a0b11;
+}
+
+.close {
+  position: absolute;
+  top: calc(var(--space-3) + env(safe-area-inset-top));
+  right: var(--space-3);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: rgb(255 255 255 / 8%);
+  color: #ffffff;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.message {
+  margin: auto;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  text-align: center;
+  color: #ffffff;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-lg, 1.25rem);
+  font-weight: 800;
+}
+
+.text {
+  margin: 0;
+  color: rgb(255 255 255 / 70%);
+}

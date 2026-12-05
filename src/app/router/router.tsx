@@ -6,6 +6,7 @@ import { ChallengeInvitePage } from "@/features/challenges/ui/ChallengeInvitePag
 import { ChallengeScreen } from "@/features/challenges/ui/ChallengeScreen";
 import { DailyPlanPage } from "@/features/daily-plan/ui/DailyPlanPage";
 import { DailyReportPage } from "@/features/daily-report/ui/DailyReportPage";
+import { MyEvolutionPage, PublicEvolutionPage } from "@/features/evolution/ui/EvolutionPage";
 import { FriendProfilePage } from "@/features/friends/ui/FriendProfilePage";
 import { OnboardingPage } from "@/features/onboarding/ui/OnboardingPage";
 import { ShowcasePage } from "@/features/showcase/ui/ShowcasePage";
@@ -64,6 +65,11 @@ export const appRouter = createBrowserRouter([
     path: "/c/:handle",
     element: <PublicCharacterPage />,
   },
+  // «Мой путь» of a public character (same access as /c/:handle)
+  {
+    path: "/c/:handle/path",
+    element: <PublicEvolutionPage />,
+  },
   // Challenge link: public, works signed in and out (see ChallengeInvitePage)
   {
     path: "/challenge/:token",
@@ -83,6 +89,10 @@ export const appRouter = createBrowserRouter([
       {
         path: "showcase",
         element: <ShowcasePage />,
+      },
+      {
+        path: "path",
+        element: <MyEvolutionPage />,
       },
       {
         element: <AppShell />,

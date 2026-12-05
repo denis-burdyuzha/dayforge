@@ -51,7 +51,9 @@ export function PublicCharacterPage() {
   if (query.isError || !query.data) {
     return <HiddenScreen failed={query.isError} isOwner={isOwner} appState={appState} />;
   }
-  return <CharacterScreen character={query.data} isOwner={isOwner} appState={appState} />;
+  return (
+    <CharacterScreen character={query.data} handle={handle} isOwner={isOwner} appState={appState} />
+  );
 }
 
 type AppState = ReturnType<typeof useAppState>["appState"];
@@ -92,12 +94,29 @@ function OwnerActions() {
   );
 }
 
+/** «Мой путь» (the owner) / «Путь персонажа» (anyone else) → /c/:handle/path */
+function PathButton({ handle, own }: { handle: string; own: boolean }) {
+  const navigate = useNavigate();
+  return (
+    <Button
+      variant="secondary"
+      fullWidth
+      onClick={() => navigate(`/c/${handle}/path`)}
+      data-testid="public-path"
+    >
+      {own ? "Мой путь" : "Путь персонажа"}
+    </Button>
+  );
+}
+
 function CharacterScreen({
   character,
+  handle,
   isOwner,
   appState,
 }: {
   character: PublicCharacter;
+  handle: string;
   isOwner: boolean;
   appState: AppState;
 }) {
@@ -133,6 +152,7 @@ function CharacterScreen({
       </div>
 
       <footer className={styles.footer}>
+        <PathButton handle={handle} own={isOwner} />
         {isOwner ? <OwnerActions /> : <MainAction appState={appState} />}
         <p className={styles.brand}>Dayforge</p>
       </footer>

@@ -20,6 +20,7 @@ import {
   xpWithinCurrentLevel,
 } from "@/entities/character/model/characterTypes";
 import { characterClasses } from "@/entities/character/model/classes";
+import { formName } from "@/entities/character/model/formNames";
 import { gainLines, type HoursGain } from "@/entities/character/model/gainsTypes";
 import { topRelics } from "@/entities/character/model/relics";
 import { pickTitleSkill, toSkillView } from "@/entities/character/model/skillPresentation";
@@ -29,6 +30,7 @@ import { useMyRelics } from "@/entities/character/model/useRelics";
 import { useStreak } from "@/entities/character/model/useStreak";
 import { AttributeRune, AttributeRuneRing } from "@/entities/character/ui/AttributeRuneRing";
 import { ModularAvatar } from "@/entities/character/ui/ModularAvatar";
+import { assetTierForLevel } from "@/entities/character/ui/ModularAvatar/tierFx";
 import { RelicRow } from "@/entities/character/ui/Relic";
 import { SkillCard, SkillTitlePlate } from "@/entities/character/ui/SkillBadge";
 import { StreakBlock } from "@/entities/character/ui/Streak";
@@ -373,7 +375,8 @@ const HomePage = () => {
           {charClass && (
             <div className={styles.heroClass}>
               <Badge variant="primary">
-                {charClass.avatarIcon}&nbsp;{charClass.name}
+                {charClass.avatarIcon}&nbsp;{charClass.name} ·{" "}
+                {formName(charClass.id, assetTierForLevel(character.level))}
               </Badge>
             </div>
           )}

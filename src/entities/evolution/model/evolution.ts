@@ -1,6 +1,7 @@
 import { computeAvatarParams } from "@/entities/character/model/avatarEngine";
 import type { AvatarParams } from "@/entities/character/model/avatarTypes";
 import type { Character } from "@/entities/character/model/characterTypes";
+import { formName } from "@/entities/character/model/formNames";
 import { mapRelics, type Relic } from "@/entities/character/model/relics";
 import type { CharacterClassId } from "@/entities/character/model/types";
 
@@ -136,21 +137,7 @@ export function storyDurations(frames: readonly EvolutionFrame[]): number[] {
   return frames.map((f, i) => (i === 0 ? INTRO_MS : isTierChange(f) ? TIER_FRAME_MS : FRAME_MS));
 }
 
-/**
- * Form names (5 asset tiers) — the arc «детёныш → молодой → взрослый → встаёт → высшая форма» (decisions.md:
- * the fox arc ends with the kitsune).
- */
-const FORM_NAMES = ["Детёныш", "Молодой", "Взрослый", "Встаёт", "Высшая форма"] as const;
-const CLASS_FORM_NAMES: Partial<Record<CharacterClassId, Partial<Record<number, string>>>> = {
-  explorer: { 5: "Кицунэ" },
-};
-
-export function formName(classId: CharacterClassId | null, tier: number): string {
-  const t = Math.max(1, Math.min(5, Math.round(tier)));
-  return (
-    (classId ? CLASS_FORM_NAMES[classId]?.[t] : undefined) ?? FORM_NAMES[t - 1] ?? FORM_NAMES[0]
-  );
-}
+export { formName };
 
 /** The frame's main caption: «Новая форма: Взрослый» for a tier change, else the server's caption */
 export function frameCaption(classId: CharacterClassId | null, frame: EvolutionFrame): string {

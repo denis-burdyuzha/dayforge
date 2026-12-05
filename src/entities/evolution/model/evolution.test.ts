@@ -80,10 +80,10 @@ describe("evolution", () => {
     const e = mapEvolution(RAW)!;
     expect(e.summary).toEqual({ days: 9, forms: 2, relics: 1, hours: 12, level: 10 });
     expect(mapEvolution({ name: "x", frames: [] })!.summary).toBeNull();
-    expect(formName("warrior", 1)).toBe("Детёныш");
-    expect(formName("warrior", 5)).toBe("Высшая форма");
+    expect(formName("warrior", 1)).toBe("Волчонок");
+    expect(formName("warrior", 5)).toBe("Ульфхеднар");
     expect(formName("explorer", 5)).toBe("Кицунэ");
-    expect(frameCaption("warrior", e.frames[1]!)).toBe("Новая форма: Молодой");
+    expect(frameCaption("warrior", e.frames[1]!)).toBe("Новая форма: Молодой волк");
     expect(frameCaption("warrior", e.frames[0]!)).toBe("Начало пути");
     expect([...newRelicKeys(e.frames[0], e.frames[1]!)]).toEqual(["Английский:2"]);
     expect(newRelicKeys(undefined, e.frames[1]!).size).toBe(0);

@@ -5,6 +5,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useAppState } from "@/entities/auth/model/useAppState";
 import { ATTRIBUTE_COLORS, getAspect } from "@/entities/character/model/aspect";
 import { characterClasses } from "@/entities/character/model/classes";
+import { formName } from "@/entities/character/model/formNames";
+import { assetTierForLevel } from "@/entities/character/ui/ModularAvatar/tierFx";
 import { DIVISIONS } from "@/entities/league/model/leagueTypes";
 import { AwardsBadge } from "@/entities/league/ui/AwardsBadge";
 import { DivisionBadge } from "@/entities/league/ui/DivisionBadge";
@@ -125,7 +127,7 @@ function CharacterScreen({
   const aspectColor = aspect ? ATTRIBUTE_COLORS[aspect] : null;
   const charClass = characterClasses.find((c) => c.id === character.classId);
   const classLabel = charClass
-    ? `${charClass.avatarIcon} ${charClass.name} · ${character.level} уровень`
+    ? `${charClass.avatarIcon} ${charClass.name} · ${formName(charClass.id, assetTierForLevel(character.level))} · ${character.level} уровень`
     : `${character.level} уровень`;
 
   return (

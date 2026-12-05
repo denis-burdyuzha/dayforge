@@ -4,6 +4,7 @@ import { ATTRIBUTE_COLORS, getAspect } from "@/entities/character/model/aspect";
 import { computeAvatarParams } from "@/entities/character/model/avatarEngine";
 import type { AvatarParams } from "@/entities/character/model/avatarTypes";
 import { characterClasses } from "@/entities/character/model/classes";
+import { formName } from "@/entities/character/model/formNames";
 import { type Relic, topRelics } from "@/entities/character/model/relics";
 import {
   pickTitleSkill,
@@ -13,6 +14,7 @@ import {
 import { useCharacterData } from "@/entities/character/model/useCharacterData";
 import { useMyRelics } from "@/entities/character/model/useRelics";
 import { useStreak } from "@/entities/character/model/useStreak";
+import { assetTierForLevel } from "@/entities/character/ui/ModularAvatar/tierFx";
 
 import { showcaseStats } from "./showcaseStats";
 
@@ -47,7 +49,9 @@ export function useShowcaseView(userId: string | undefined): {
     isLoading,
     view: {
       name: character.name,
-      classLabel: charClass ? `${charClass.avatarIcon} ${charClass.name}` : null,
+      classLabel: charClass
+        ? `${charClass.avatarIcon} ${charClass.name} · ${formName(charClass.id, assetTierForLevel(character.level))}`
+        : null,
       avatarParams,
       titleSkill: pickTitleSkill(characterSkills.map((s) => toSkillView(s, attributes))),
       relics: relicProgress ? topRelics(relicProgress) : [],

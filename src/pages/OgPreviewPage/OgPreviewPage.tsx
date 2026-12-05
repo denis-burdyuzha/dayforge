@@ -161,7 +161,7 @@ const OgDefaultCard = forwardRef<HTMLDivElement, { preview?: boolean }>(function
     >
       <div style={{ textAlign: "center" }}>
         <div style={{ fontSize: 112, fontWeight: 800, letterSpacing: "0.06em", lineHeight: 1 }}>
-          Dayforge
+          Totemly
         </div>
         <div
           style={{ marginTop: 20, fontSize: 34, fontWeight: 600, color: "rgb(255 255 255 / 75%)" }}

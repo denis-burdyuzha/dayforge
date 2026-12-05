@@ -11,7 +11,7 @@ import {
 
 const ENV = { SUPABASE_URL: "https://proj.supabase.co", SUPABASE_ANON_KEY: "anon-key" };
 const INDEX_HTML =
-  '<!doctype html><html><head><meta charset="UTF-8" /><title>dayforge</title></head><body></body></html>';
+  '<!doctype html><html><head><meta charset="UTF-8" /><title>Totemly</title></head><body></body></html>';
 
 /** Enough of HTMLRewriter for <title> and <head>: setInnerContent / append before </head> */
 class FakeRewriter implements Rewriter {
@@ -125,7 +125,7 @@ describe("og middleware: request", () => {
     expect(JSON.parse(String(init.body))).toEqual({ p_handle: "test_chasov" });
 
     expect(metaContent(html, "og:title")).toBe("Тест &lt;Часов&gt; — Воин, 12 уровень");
-    expect(metaContent(html, "og:description")).toBe("Адепт · Бег. 21 день в пути в Dayforge");
+    expect(metaContent(html, "og:description")).toBe("Адепт · Бег. 21 день в пути в Totemly");
     expect(metaContent(html, "og:image")).toBe(
       "https://proj.supabase.co/storage/v1/object/public/og/user-1/character.png",
     );
@@ -141,7 +141,7 @@ describe("og middleware: request", () => {
     const { d } = deps("/c/nobody_here", rpcFetch(null));
     const html = await (await handleOgRequest(d)).text();
     expect(metaContent(html, "og:image")).toBe("https://dayforge.pages.dev/og-default.png");
-    expect(metaContent(html, "og:title")).toContain("Dayforge");
+    expect(metaContent(html, "og:title")).toContain("Totemly");
   });
 
   it("no images uploaded yet (og_image_owner null) → /og-default.png", () => {
@@ -160,7 +160,7 @@ describe("og middleware: request", () => {
     );
     expect(meta.image).toBe("https://x.dev/og-default.png");
     expect(meta.title).toBe("А — Исследователь, 1 уровень");
-    expect(meta.description).toBe("1 день в пути в Dayforge");
+    expect(meta.description).toBe("1 день в пути в Totemly");
   });
 
   it("invite → creator's invite.png and the invite texts", async () => {
@@ -172,7 +172,7 @@ describe("og middleware: request", () => {
     ).toEqual({
       p_code: "ABCD2345",
     });
-    expect(metaContent(html, "og:title")).toBe("Альфа зовёт тебя в Dayforge");
+    expect(metaContent(html, "og:title")).toBe("Альфа зовёт тебя в Totemly");
     expect(metaContent(html, "og:description")).toBe(
       "Пиши план и итоги дня обычным текстом — персонаж растёт от реальных дел",
     );
@@ -259,6 +259,6 @@ describe("og middleware: request", () => {
     const html = await (await handleOgRequest(second.d)).text();
     expect(fetchFn).toHaveBeenCalledOnce();
     expect(second.fetchIndex).not.toHaveBeenCalled();
-    expect(metaContent(html, "og:title")).toBe("Альфа зовёт тебя в Dayforge");
+    expect(metaContent(html, "og:title")).toBe("Альфа зовёт тебя в Totemly");
   });
 });

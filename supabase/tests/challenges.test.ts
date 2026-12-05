@@ -530,6 +530,7 @@ describe("privacy", () => {
       skill_name: "Английский",
       duration_days: 7,
       status: "active",
+      og_image_owner: null,
     });
     const bad = await asAnon<{ r: unknown }>(db, "select public.get_challenge_invite('nope') as r");
     expect(bad.rows[0]!.r).toBeNull();

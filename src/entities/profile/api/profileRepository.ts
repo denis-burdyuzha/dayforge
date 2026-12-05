@@ -15,7 +15,7 @@ export const profileRepository = {
     const { data, error } = await supabase
       .from("profiles")
       .select(
-        "id, username, display_name, day_start_time, timezone, share_daily_summary, handle, handle_changed_at, public_profile",
+        "id, username, display_name, day_start_time, timezone, share_daily_summary, handle, handle_changed_at, public_profile, og_hash, og_updated_at",
       )
       .eq("id", userId)
       .maybeSingle();
@@ -31,6 +31,8 @@ export const profileRepository = {
       handle: data.handle,
       handleChangedAt: data.handle_changed_at,
       publicProfile: data.public_profile,
+      ogHash: data.og_hash,
+      ogUpdatedAt: data.og_updated_at,
     };
   },
 

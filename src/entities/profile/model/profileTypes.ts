@@ -14,4 +14,7 @@ export interface Profile {
   handleChangedAt: string | null;
   /** the public character page /c/:handle is on */
   publicProfile: boolean;
+  /** the hash of what the uploaded og images show (null — none uploaded yet) */
+  ogHash: string | null;
+  ogUpdatedAt: string | null;
 }

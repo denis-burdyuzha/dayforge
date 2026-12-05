@@ -26,6 +26,7 @@ const PUBLIC_FIELDS = [
   "league_awards_count",
   "level",
   "name",
+  "og_image_owner",
   "relics",
   "seals",
   "skills_count",
@@ -163,6 +164,9 @@ describe("get_public_character", { timeout: 30_000 }, () => {
 
   it("public → strictly the listed fields, for anon and authenticated", async () => {
     await db.query("update public.profiles set public_profile = true where id = $1", [USER_A]);
+    await db.query("update public.character_skills set total_hours = 2.6 where id = $1", [
+      "5a000000-0000-0000-0000-000000000001",
+    ]);
     const r = await anon<Record<string, unknown>>("public.get_public_character('ALFA_TWO')");
     expect(Object.keys(r).sort()).toEqual(PUBLIC_FIELDS);
     expect(r.name).toBe("Альфа");
@@ -170,7 +174,8 @@ describe("get_public_character", { timeout: 30_000 }, () => {
     expect(Object.keys(r.attributes as object)).toHaveLength(7);
     expect(r.seals).toEqual({ duel_win: 0, alliance: 0 });
     expect(r.skills_count).toBe(2);
-    expect(r.total_hours).toBe(2); // the seed's completed «Чтение», 2 h
+    expect(r.total_hours).toBe(3); // the skills' hours: 2.6 + 0 → 3 (like the own showcase)
+    expect(r.og_image_owner).toBeNull(); // no og images yet
     expect(r.days_in_path).toBeGreaterThanOrEqual(1);
     expect(r.title).toEqual({ rank: "Посвящённый", skill_name: expect.any(String), icon: null });
     expect(await as(USER_B, "public.get_public_character('alfa_two')")).toEqual(r);

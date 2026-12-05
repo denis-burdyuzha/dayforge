@@ -16,6 +16,7 @@ import { InvitePage } from "@/pages/InvitePage/InvitePage";
 import { LandingPage } from "@/pages/LandingPage/LandingPage";
 import { LeaguePage } from "@/pages/LeaguePage/LeaguePage";
 import { LoginPage } from "@/pages/LoginPage/LoginPage";
+import { OgPreviewPage } from "@/pages/OgPreviewPage/OgPreviewPage";
 import { PublicCharacterPage } from "@/pages/PublicCharacterPage/PublicCharacterPage";
 import { SettingsPage } from "@/pages/SettingsPage/SettingsPage";
 import { WeekReviewDetailPage, WeekReviewsPage } from "@/pages/WeekReviewsPage/WeekReviewsPage";
@@ -29,6 +30,11 @@ export const appRouter = createBrowserRouter([
   {
     path: "/dev/avatar",
     element: <AvatarPlaygroundPage />,
+  },
+  // Dev-only: the og images (1200×630) on any class / name
+  {
+    path: "/dev/og",
+    element: <OgPreviewPage />,
   },
   // Guest accessible routes
   {

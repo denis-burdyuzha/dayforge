@@ -1488,6 +1488,7 @@ export type Database = {
       _normalize_name_for_ban: { Args: { p_text: string }; Returns: string };
       _normalize_skill_name: { Args: { p_name: string }; Returns: string };
       _now: { Args: Record<PropertyKey, never>; Returns: string };
+      _og_image_owner: { Args: { p_user_id: string }; Returns: string };
       _own_skill_name: {
         Args: { p_character_id: string; p_skill_id: string };
         Returns: string;
@@ -1677,6 +1678,7 @@ export type Database = {
         Returns: Json;
       };
       set_handle: { Args: { p_handle: string }; Returns: Json };
+      set_og_meta: { Args: { p_hash: string }; Returns: Json };
       sim_act_as: {
         Args: {
           p_action: string;

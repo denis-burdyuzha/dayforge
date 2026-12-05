@@ -147,4 +147,54 @@ describe("set_og_meta and og_image_owner", { timeout: 30_000 }, () => {
     );
     expect(card.rows[0]!.r).not.toHaveProperty("og_image_owner");
   });
+
+  it("toggling the public page resets og_hash (keeps og_updated_at); other updates keep it", async () => {
+    const state = async () =>
+      (
+        await db.query<{ og_hash: string | null; set: boolean }>(
+          "select og_hash, og_updated_at is not null as set from public.profiles where id = $1",
+          [USER_A],
+        )
+      ).rows[0];
+    await as(USER_A, "public.set_og_meta('abcdef0123456789')");
+    // the client's own update (column grant): off → hash reset, the invite preview still has its owner
+    await asUser(db, USER_A, "update public.profiles set public_profile = false where id = $1", [
+      USER_A,
+    ]);
+    expect(await state()).toEqual({ og_hash: null, set: true });
+    const code = await db.query<{ friend_code: string }>(
+      "select friend_code from public.profiles where id = $1",
+      [USER_A],
+    );
+    expect(
+      (
+        await anon<{ og_image_owner: unknown }>("public.get_invite_preview($1)", [
+          code.rows[0]!.friend_code,
+        ])
+      ).og_image_owner,
+    ).toBe(USER_A);
+
+    await as(USER_A, "public.set_og_meta('abcdef0123456789')");
+    // same value → no change
+    await asUser(db, USER_A, "update public.profiles set public_profile = false where id = $1", [
+      USER_A,
+    ]);
+    expect((await state())!.og_hash).toBe("abcdef0123456789");
+    // on → reset again (re-render)
+    await asUser(db, USER_A, "update public.profiles set public_profile = true where id = $1", [
+      USER_A,
+    ]);
+    expect((await state())!.og_hash).toBeNull();
+  });
+
+  it("a user deletes only the own character.png", async () => {
+    const del = await asUser(db, USER_A, "delete from storage.objects where name = $1", [
+      `${USER_A}/character.png`,
+    ]);
+    expect(del.affectedRows).toBe(1);
+    const left = await db.query<{ name: string }>(
+      "select name from storage.objects where bucket_id = 'og' order by name",
+    );
+    expect(left.rows.map((r) => r.name)).toEqual([`${USER_A}/invite.png`]);
+  });
 });

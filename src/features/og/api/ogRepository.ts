@@ -14,6 +14,12 @@ export const ogRepository = {
     if (error) throw new Error(error.message);
   },
 
+  /** The public page was turned off: its preview goes (invite.png stays — invitations use it) */
+  async remove(userId: string, name: OgImageName): Promise<void> {
+    const { error } = await supabase.storage.from("og").remove([`${userId}/${name}`]);
+    if (error) throw new Error(error.message);
+  },
+
   async setMeta(hash: string): Promise<void> {
     const { error } = await supabase.rpc("set_og_meta", { p_hash: hash });
     if (error) throw new Error(error.message);

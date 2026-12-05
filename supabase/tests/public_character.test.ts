@@ -140,8 +140,11 @@ describe("suggest_handle", { timeout: 30_000 }, () => {
       handle: "beta",
     });
     await db.query("update public.profiles set handle = 'beta' where id = $1", [USER_A]);
-    const s = await as<{ handle: string }>(USER_B, "public.suggest_handle()");
-    expect(s.handle).toMatch(/^beta\d{2,4}$/);
+    // random suffix: many draws, so a 1-digit suffix (the old 0..99) fails every run, not one in ten
+    for (let i = 0; i < 60; i++) {
+      const s = await as<{ handle: string }>(USER_B, "public.suggest_handle()");
+      expect(s.handle).toMatch(/^beta\d{2,4}$/);
+    }
     await db.query("update public.profiles set handle = 'alfa_two' where id = $1", [USER_A]);
   });
 

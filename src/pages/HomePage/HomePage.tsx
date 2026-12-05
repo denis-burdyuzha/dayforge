@@ -36,6 +36,7 @@ import { AwardsBadge, useMyAwards } from "@/entities/league";
 import { useProfile } from "@/entities/profile/model/useProfile";
 import { FriendsToday } from "@/features/friends/ui/FriendsToday";
 import { OgImagesSync } from "@/features/og/ui/OgImagesSync";
+import { SkillSheet } from "@/features/skills/ui/SkillSheet";
 import { serverNow } from "@/shared/lib/serverClock";
 import { Badge } from "@/shared/ui/Badge/ui/Badge";
 import { Card } from "@/shared/ui/Card/ui/Card";
@@ -229,14 +230,23 @@ function RevealSection({ children, className }: { children: React.ReactNode; cla
 const HomePage = () => {
   const { session } = useAppState();
   const userId = session?.user?.id;
-  const { character, attributes, characterSkills, todayState, isLoading, error } =
-    useCharacterData(userId);
+  const {
+    character,
+    attributes,
+    characterSkills,
+    todayState,
+    today,
+    dayStartTime,
+    isLoading,
+    error,
+  } = useCharacterData(userId);
   const { data: streak } = useStreak(userId);
   const { data: relicProgress } = useMyRelics(userId);
   const { data: awards } = useMyAwards(Boolean(userId));
   const { data: seals } = useMySeals(Boolean(userId));
   const { data: profile } = useProfile(userId);
   const gains = useRecentGains(userId);
+  const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
   const sealCount = (seals?.duelWin ?? 0) + (seals?.alliance ?? 0);
 
   if (isLoading) {
@@ -443,6 +453,7 @@ const HomePage = () => {
                 attributeValues={avatarParams.attributeValues}
                 relic={relicOf(skill.id)}
                 gain={gains.skills[skill.id]}
+                onSelect={setSelectedSkillId}
               />
             ))}
           </div>
@@ -503,6 +514,17 @@ const HomePage = () => {
           )}
         </Card>
       </RevealSection>
+
+      <SkillSheet
+        skill={skillViews.find((s) => s.id === selectedSkillId) ?? null}
+        characterId={character.id}
+        relic={selectedSkillId ? relicOf(selectedSkillId) : undefined}
+        gain={selectedSkillId ? gains.skills[selectedSkillId] : undefined}
+        attributeValues={avatarParams.attributeValues}
+        today={today}
+        dayStartTime={dayStartTime}
+        onClose={() => setSelectedSkillId(null)}
+      />
     </div>
   );
 };

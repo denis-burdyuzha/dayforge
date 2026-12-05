@@ -84,6 +84,29 @@
   color: var(--color-text-secondary);
 }
 
+.cardInteractive {
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: color-mix(in srgb, var(--color-surface) 92%, var(--color-text) 8%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.formDot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  vertical-align: baseline;
+}
+
 .cardGain {
   display: flex;
   flex-wrap: wrap;

@@ -183,6 +183,18 @@ export const characterRepository = {
     return mapStreak(data);
   },
 
+  /** Renames a skill (RPC rename_skill; the old name becomes an alias). Errors: SKILL_EXISTS, INVALID_SKILL_NAME … */
+  async renameSkill(skillId: string, name: string): Promise<void> {
+    const { error } = await supabase.rpc("rename_skill", { p_skill_id: skillId, p_name: name });
+    if (error) throw new Error(error.message);
+  },
+
+  /** Sets a skill's icon to a key of the shared list (RPC set_skill_icon) */
+  async setSkillIcon(skillId: string, icon: string): Promise<void> {
+    const { error } = await supabase.rpc("set_skill_icon", { p_skill_id: skillId, p_icon: icon });
+    if (error) throw new Error(error.message);
+  },
+
   /** Hours gained today / yesterday per attribute and skill (RPC get_recent_gains, by the user's days) */
   async getRecentGains(): Promise<RecentGains> {
     const { data, error } = await supabase.rpc("get_recent_gains");

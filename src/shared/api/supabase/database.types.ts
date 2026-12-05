@@ -1565,6 +1565,7 @@ export type Database = {
         Args: { p_now?: string; p_user_id: string };
         Returns: string;
       };
+      _valid_skill_icon: { Args: { p_icon: string }; Returns: boolean };
       accept_challenge: {
         Args: { p_challenge_id: string; p_token: string };
         Returns: Json;
@@ -1677,6 +1678,10 @@ export type Database = {
       };
       remove_friend: { Args: { p_friend_user_id: string }; Returns: Json };
       rename_character: { Args: { p_name: string }; Returns: Json };
+      rename_skill: {
+        Args: { p_name: string; p_skill_id: string };
+        Returns: Json;
+      };
       report_league_member: {
         Args: { p_reason: string; p_user_id: string };
         Returns: Json;
@@ -1687,6 +1692,10 @@ export type Database = {
       };
       set_handle: { Args: { p_handle: string }; Returns: Json };
       set_og_meta: { Args: { p_hash: string }; Returns: Json };
+      set_skill_icon: {
+        Args: { p_icon: string; p_skill_id: string };
+        Returns: Json;
+      };
       sim_act_as: {
         Args: {
           p_action: string;

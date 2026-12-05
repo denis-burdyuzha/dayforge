@@ -1,5 +1,6 @@
 import { gainLines, type HoursGain } from "../../model/gainsTypes";
 import { relicProgressText, type RelicTier } from "../../model/relics";
+import { SKILL_FORM_DOT_COLOR, skillFormStatus } from "../../model/skillForm";
 import type { SkillView } from "../../model/skillPresentation";
 import type { AttributeKey } from "../../model/types";
 import { AttributeRune } from "../AttributeRuneRing/AttributeRune";
@@ -15,12 +16,32 @@ export interface SkillCardProps {
   relic?: { tier: 0 | RelicTier; hours: number } | undefined;
   /** hours of today / yesterday (get_recent_gains) */
   gain?: HoursGain | undefined;
+  /** tap → the skill sheet (the card becomes a button) */
+  onSelect?: ((skillId: string) => void) | undefined;
 }
 
 /** Skill row: icon in form ring (32px) · name · «ур. N · ранг» · «Форма N%» · runes of tied attributes */
-export function SkillCard({ skill, attributeValues, relic, gain }: SkillCardProps) {
+export function SkillCard({ skill, attributeValues, relic, gain, onSelect }: SkillCardProps) {
+  const form = skillFormStatus(skill.form);
+  const interactive = onSelect
+    ? {
+        role: "button",
+        tabIndex: 0,
+        onClick: () => onSelect(skill.id),
+        onKeyDown: (e: React.KeyboardEvent) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onSelect(skill.id);
+          }
+        },
+      }
+    : {};
   return (
-    <div className={styles.card} data-testid="skill-card">
+    <div
+      className={onSelect ? `${styles.card} ${styles.cardInteractive}` : styles.card}
+      data-testid="skill-card"
+      {...interactive}
+    >
       <SkillIcon
         name={skill.name}
         primaryAttribute={skill.primaryAttribute}
@@ -45,7 +66,14 @@ export function SkillCard({ skill, attributeValues, relic, gain }: SkillCardProp
         <span className={styles.cardMeta}>
           ур. {skill.level} · {skill.rank}
         </span>
-        <span className={styles.cardForm}>Форма {skill.form}%</span>
+        <span className={styles.cardForm} data-testid="skill-form-status">
+          <span
+            className={styles.formDot}
+            style={{ background: SKILL_FORM_DOT_COLOR[form.tone] }}
+            aria-hidden="true"
+          />
+          {form.label}
+        </span>
         {gainLines(gain).length > 0 && (
           <span className={styles.cardGain} data-testid="skill-gain">
             {gainLines(gain).map((l) => (

@@ -76,3 +76,28 @@ export function rng(seed: string): () => number {
 export const between = (r: () => number, min: number, max: number) => min + r() * (max - min);
 export const intBetween = (r: () => number, min: number, max: number) =>
   Math.floor(between(r, min, max + 1));
+
+/**
+ * The autopilot windows (Chisinau, real time): morning 09:00–12:59, evening 22:00–03:59. Each phase has a main and a
+ * backup cron 2 h later (09:30 / 11:30, 22:30 / 00:30) — the phases are idempotent, a second run adds nothing.
+ */
+export const AUTOPILOT_WINDOWS = {
+  morning: [[9 * 60, 13 * 60]],
+  evening: [
+    [22 * 60, 24 * 60],
+    [0, 4 * 60],
+  ],
+} as const satisfies Record<string, ReadonlyArray<readonly [number, number]>>;
+
+export function inAutopilotWindow(kind: "morning" | "evening", minutes: number): boolean {
+  return AUTOPILOT_WINDOWS[kind].some(([from, to]) => minutes >= from && minutes < to);
+}
+
+/**
+ * The date a phase lives at `at`: the evening at 00:00–03:59 is still yesterday's (the user's day ends at 04:00 —
+ * profiles.day_start_time), everything else — the Chisinau date
+ */
+export function phaseDate(kind: "morning" | "evening", at: Date): string {
+  const date = chisinauDate(at);
+  return kind === "evening" && chisinauMinutes(at) < 4 * 60 ? addDays(date, -1) : date;
+}

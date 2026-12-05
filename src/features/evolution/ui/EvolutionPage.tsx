@@ -8,8 +8,13 @@ import { evolutionRepository } from "@/entities/evolution/api/evolutionRepositor
 import type { Evolution, EvolutionFrame } from "@/entities/evolution/model/evolution";
 import { useProfile } from "@/entities/profile/model/useProfile";
 import { publicCharacterRepository } from "@/entities/public-character/api/publicCharacterRepository";
-import { normalizeHandle } from "@/entities/public-character/model/handle";
+import { normalizeHandle, publicCharacterUrl } from "@/entities/public-character/model/handle";
 import { daysOnTheWay } from "@/features/showcase/model/showcaseStats";
+import { useShowcaseView } from "@/features/showcase/model/useShowcaseView";
+import { ShareImageButton } from "@/features/showcase/ui/ShareImageButton";
+import { COPY_FAILED_MESSAGE } from "@/shared/lib/copyText";
+import { useNotifications } from "@/shared/lib/notifications/context";
+import { shareText } from "@/shared/lib/shareText";
 import { Button } from "@/shared/ui/Button/ui/Button";
 import { LoadingScreen } from "@/shared/ui/LoadingScreen/LoadingScreen";
 
@@ -54,6 +59,21 @@ function Shell({ onClose, children }: { onClose: () => void; children: React.Rea
   );
 }
 
+/** «Поделиться» of the final card: the link to the public page */
+function ShareLinkButton({ url }: { url: string }) {
+  const { notify } = useNotifications();
+  async function share() {
+    const outcome = await shareText(url);
+    if (outcome === "copied") notify("Ссылка скопирована", "success");
+    if (outcome === "failed") notify(COPY_FAILED_MESSAGE, "error");
+  }
+  return (
+    <Button variant="secondary" onClick={() => void share()} data-testid="evolution-share">
+      Поделиться
+    </Button>
+  );
+}
+
 function useClose(fallback: string) {
   const navigate = useNavigate();
   return () => {
@@ -94,6 +114,8 @@ export function MyEvolutionPage() {
     staleTime: 60_000,
   });
   const { character, attributes, isLoading } = useCharacterData(userId);
+  const { data: profile } = useProfile(userId);
+  const { view: showcaseView } = useShowcaseView(userId);
 
   if (query.isLoading || isLoading) return <LoadingScreen />;
   if (query.isError || !query.data || !character) {
@@ -112,13 +134,22 @@ export function MyEvolutionPage() {
             ),
           ],
         };
+  // the public page is on → share its link, else the showcase image
+  const share =
+    profile?.publicProfile && profile.handle ? (
+      <ShareLinkButton url={publicCharacterUrl(profile.handle)} />
+    ) : showcaseView ? (
+      <ShareImageButton view={showcaseView} label="Поделиться" testId="evolution-share" />
+    ) : null;
   return (
     <Shell onClose={close}>
       <EvolutionReplay
         name={evolution.name}
         classId={evolution.classId}
         frames={evolution.frames}
+        summary={evolution.summary}
         own
+        share={share}
       />
     </Shell>
   );
@@ -165,7 +196,9 @@ export function PublicEvolutionPage() {
         name={query.data.name}
         classId={query.data.classId}
         frames={frames}
+        summary={query.data.summary}
         own={own}
+        share={<ShareLinkButton url={publicCharacterUrl(handle)} />}
       />
     </Shell>
   );

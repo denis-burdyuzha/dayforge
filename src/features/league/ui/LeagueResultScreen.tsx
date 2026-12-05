@@ -126,7 +126,7 @@ export function LeagueResultScreen({
           {...soft(promoted ? (reduce ? 0 : 0.85) : 0.45)}
         >
           {promoted
-            ? `Ты поднялся в ${DIVISION_ACCUSATIVE[result.newDivision]}!`
+            ? `Ты поднимаешься в ${DIVISION_ACCUSATIVE[result.newDivision]}!`
             : demoted
               ? `Ты в дивизионе «${division.name}». Новая неделя — новый шанс`
               : `Ты остаёшься в дивизионе «${division.name}»`}

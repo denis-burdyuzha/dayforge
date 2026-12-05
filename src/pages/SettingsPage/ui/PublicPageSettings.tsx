@@ -13,6 +13,7 @@ import {
   normalizeHandle,
   publicCharacterUrl,
 } from "@/entities/public-character/model/handle";
+import { ogRepository } from "@/features/og/api/ogRepository";
 import { COPY_FAILED_MESSAGE, copyText } from "@/shared/lib/copyText";
 import { useNotifications } from "@/shared/lib/notifications/context";
 import { serverNow } from "@/shared/lib/serverClock";
@@ -68,6 +69,8 @@ export function PublicPageSettings({ userId, profile }: { userId: string; profil
     setSaving(true);
     try {
       await profileRepository.updatePublicProfile(userId, next);
+      // off: the page preview goes (og_hash is reset by the server on any toggle → on: the home screen re-renders it)
+      if (!next) await ogRepository.remove(userId, "character.png").catch(() => undefined);
       await refresh();
       notify(next ? "Страница персонажа открыта" : "Страница персонажа скрыта", "success");
     } catch {

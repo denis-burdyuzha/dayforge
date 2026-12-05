@@ -1,5 +1,6 @@
 /**
- * Co-op alliances (migration 20261204140000): forming, the start at 2 members, contributions by skill (synonyms) and
+ * Co-op alliances (migrations 20261204140000, 20261205210000): forming, the start at 2 members, a late join in the
+ * first 2 days, contributions by skill (synonyms) and
  * by attribute, the 6 h cap, success / failure, seals, limits, leaving, expiry, privacy.
  * Time runs on the simulator's virtual clock (_now()).
  */
@@ -171,7 +172,7 @@ describe("forming", () => {
     ).rejects.toThrow("INVALID_INPUT");
   });
 
-  it("starts when 2 have joined: from the creator's tomorrow for 7 days; the others' invitations lapse", async () => {
+  it("starts when 2 have joined: from the creator's tomorrow for 7 days; the others may still join", async () => {
     const a = await makeUser();
     const b = await makeUser();
     const c = await makeUser();
@@ -179,11 +180,67 @@ describe("forming", () => {
     const r = await create(a, [b, c]);
     const v = await join(b, r.id);
     expect(v).toMatchObject({ status: "active", start_date: "2026-10-06", end_date: "2026-10-12" });
-    expect(v.members.map((m) => m.user_id)).toEqual([a, b]);
-    await expect(join(c, r.id)).rejects.toThrow("ALLIANCE_NOT_FORMING");
-    expect((await mine(c)).map((x) => x.id)).not.toContain(r.id);
+    expect(v.members.map((m) => [m.user_id, m.status])).toEqual([
+      [a, "joined"],
+      [b, "joined"],
+      [c, "invited"],
+    ]);
+    expect(v.members.find((m) => m.user_id === c)!.join_days_left).toBe(2);
+    expect((await viewOf(c, r.id)).join_days_left).toBe(2);
     // joining again → the same view
     expect((await join(b, r.id)).status).toBe("active");
+  });
+
+  it("a late join: in the first 2 days after the start, counted from the join day; then the invitation lapses", async () => {
+    const a = await makeUser();
+    const b = await makeUser();
+    const c = await makeUser();
+    const d = await makeUser();
+    await befriend(a, b, c, d);
+    const aEn = await skill(a, "Английский", "intelligence");
+    const cEn = await skill(c, "Английский", "intelligence");
+    const r = await create(a, [b, c, d], { target: 50 });
+    await join(b, r.id); // start 10-06 … 10-12
+
+    // the start day: 2 days left; the day after: 1 (c's own dates)
+    await setNow("2026-10-06 12:00+00");
+    expect((await viewOf(c, r.id)).join_days_left).toBe(2);
+    await quest(c, "2026-10-06", cEn, 3); // before c joined → not counted
+    await quest(a, "2026-10-06", aEn, 1);
+    await setNow("2026-10-07 12:00+00");
+    expect((await viewOf(c, r.id)).join_days_left).toBe(1);
+    const joined = await join(c, r.id);
+    expect(joined.my_status).toBe("joined");
+    expect(joined.members.find((m) => m.user_id === c)!.joined_on).toBe("2026-10-07");
+    await quest(c, "2026-10-07", cEn, 2);
+
+    // the third day: closed for d; the invitation lapses
+    await setNow("2026-10-08 12:00+00");
+    const left = await db.query<{ n: number }>(
+      "select public._alliance_join_days_left($1, $2) as n",
+      [r.id, d],
+    );
+    expect(left.rows[0]!.n).toBe(0);
+    await expect(join(d, r.id)).rejects.toThrow("ALLIANCE_NOT_FORMING");
+    // get_my_alliances finalizes first: the invitation has lapsed, the alliance is gone from d's list
+    expect((await mine(d)).map((x) => x.id)).not.toContain(r.id);
+
+    const mc = (await viewOf(a, r.id)).members.find((m) => m.user_id === c)!;
+    expect(mc.days.slice(0, 2)).toEqual([
+      { date: "2026-10-06", value: null },
+      { date: "2026-10-07", value: 2 },
+    ]);
+    expect(mc.contribution).toBe(2);
+
+    await setNow("2026-10-14 12:00+00");
+    await finalizeDue();
+    const done = await viewOf(c, r.id);
+    expect(done).toMatchObject({ status: "failed", total: 3 });
+    expect(done.members.map((m) => [m.user_id, m.contribution])).toEqual([
+      [a, 1],
+      [b, 0],
+      [c, 2],
+    ]);
   });
 
   it("decline / leave: the creator leaving cancels; nobody left to join → cancelled; 72 h → cancelled", async () => {
@@ -367,6 +424,8 @@ describe("privacy", () => {
           "is_creator",
           "contribution",
           "days",
+          "joined_on",
+          "join_days_left",
         ].sort(),
       );
     }

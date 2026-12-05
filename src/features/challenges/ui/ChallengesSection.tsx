@@ -8,6 +8,7 @@ import {
   type Challenge,
   challengeKeys,
   challengeRepository,
+  isAllianceInvite,
   useMyAlliances,
   useMyChallenges,
 } from "@/entities/challenge";
@@ -83,7 +84,7 @@ export function ChallengesSection() {
   const all = challenges.data ?? [];
   const allAlliances = alliances.data ?? [];
   const incoming = all.filter((c) => c.status === "pending" && c.role === "opponent");
-  const invites = allAlliances.filter((a) => a.status === "forming" && a.myStatus === "invited");
+  const invites = allAlliances.filter(isAllianceInvite);
   const running = all.filter(
     (c) => c.status === "active" || (c.status === "pending" && c.role === "creator"),
   );

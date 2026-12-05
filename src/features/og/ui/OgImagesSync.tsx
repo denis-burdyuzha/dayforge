@@ -21,7 +21,10 @@ import { OG_HEIGHT, OG_WIDTH, OgCharacterCard, OgInviteCard } from "./OgCards";
 
 /** Start after the home screen settled (its reveal / data), not in the middle of it */
 const START_DELAY_MS = 2500;
-/** One attempt per user per page load: a failure retries on the next open, never in a loop */
+/**
+ * One attempt per user and public-page state per page load: a failure retries on the next open, never in a loop;
+ * turning the public page on in the same load is a new attempt
+ */
 const attempted = new Set<string>();
 
 export interface OgImagesSyncProps {
@@ -36,8 +39,9 @@ export interface OgImagesSyncProps {
 
 /**
  * Keeps the og images (character.png, invite.png) of the signed-in user fresh: when what they show changed (hash)
- * and the last upload is ≥ 24 h old, or there are none yet — renders both in the background, uploads them and calls
- * set_og_meta. Errors are silent. Renders nothing visible.
+ * and the last upload is ≥ 24 h old, or there are none yet — renders them in the background, uploads them and calls
+ * set_og_meta. character.png only while the public page is on (toggling it resets og_hash on the server → a fresh
+ * render here). Errors are silent. Renders nothing visible.
  */
 export function OgImagesSync({
   userId,
@@ -51,6 +55,7 @@ export function OgImagesSync({
   const [rendering, setRendering] = useState(false);
   const characterRef = useRef<HTMLDivElement>(null);
   const inviteRef = useRef<HTMLDivElement>(null);
+  const withCharacter = Boolean(profile?.publicProfile);
 
   const view = useMemo(() => {
     const avatarParams = computeAvatarParams(character, [...attributes], [...characterSkills]);
@@ -79,7 +84,9 @@ export function OgImagesSync({
 
   // decide: data loaded, not tried yet, and the images are missing or stale
   useEffect(() => {
-    if (!profile || relicProgress === undefined || attempted.has(userId)) return;
+    if (!profile || relicProgress === undefined) return;
+    const attempt = `${userId}:${profile.publicProfile ? "public" : "private"}`;
+    if (attempted.has(attempt)) return;
     const need = ogNeedsRefresh({
       hash: view.hash,
       storedHash: profile.ogHash,
@@ -90,7 +97,7 @@ export function OgImagesSync({
     // marked when the timer fires, not here: a refetch (new profile / relics object) re-runs this effect and its
     // cleanup cancels the pending timer — marking early made that cancel final
     const timer = window.setTimeout(() => {
-      attempted.add(userId);
+      attempted.add(attempt);
       setRendering(true);
     }, START_DELAY_MS);
     return () => window.clearTimeout(timer);
@@ -105,11 +112,12 @@ export function OgImagesSync({
         const size = { width: OG_WIDTH, height: OG_HEIGHT };
         const characterNode = characterRef.current;
         const inviteNode = inviteRef.current;
-        if (!characterNode || !inviteNode) throw new Error("NO_NODE");
-        const characterPng = await renderNodeImage(characterNode, size);
+        if (!inviteNode || (withCharacter && !characterNode)) throw new Error("NO_NODE");
+        const characterPng =
+          withCharacter && characterNode ? await renderNodeImage(characterNode, size) : null;
         const invitePng = await renderNodeImage(inviteNode, size);
         if (cancelled) return;
-        await ogRepository.upload(userId, "character.png", characterPng);
+        if (characterPng) await ogRepository.upload(userId, "character.png", characterPng);
         await ogRepository.upload(userId, "invite.png", invitePng);
         await ogRepository.setMeta(view.hash);
         void queryClient.invalidateQueries({ queryKey: profileQueryKey(userId) });
@@ -122,7 +130,7 @@ export function OgImagesSync({
     return () => {
       cancelled = true;
     };
-  }, [rendering, userId, view.hash, queryClient]);
+  }, [rendering, withCharacter, userId, view.hash, queryClient]);
 
   if (!rendering) return null;
   return createPortal(

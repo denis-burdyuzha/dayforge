@@ -44,6 +44,8 @@ export interface AttributeRuneRingProps {
   still?: boolean;
   /** showcase reveal: a rune slams in when it lights up, the sigil opens from the centre */
   revealAnimation?: boolean;
+  /** runes that moved up a state flash one after another with this gap, ms (0 — all at once) */
+  flashStaggerMs?: number;
 }
 
 const FLASH_MS = 400;
@@ -70,6 +72,7 @@ export function AttributeRuneRing({
   sigilVisible = true,
   still = false,
   revealAnimation = false,
+  flashStaggerMs = 0,
 }: AttributeRuneRingProps) {
   const values = Object.fromEntries(ATTRIBUTE_ORDER.map((a) => [a, attributes[a] ?? 1])) as Record<
     AttributeKey,
@@ -131,10 +134,29 @@ export function AttributeRuneRing({
     if (prev === levelKey) return;
     const grown = ATTRIBUTE_ORDER.filter((_, i) => Number(levelKey[i]) > Number(prev[i]));
     if (grown.length === 0) return;
-    setFlashing(new Set(grown));
-    const t = window.setTimeout(() => setFlashing(new Set()), FLASH_MS);
-    return () => window.clearTimeout(t);
-  }, [levelKey]);
+    if (flashStaggerMs <= 0) {
+      setFlashing(new Set(grown));
+      const t = window.setTimeout(() => setFlashing(new Set()), FLASH_MS);
+      return () => window.clearTimeout(t);
+    }
+    // one after another: rune i flashes at i × gap for FLASH_MS
+    const timers = grown.flatMap((attr, i) => [
+      window.setTimeout(() => setFlashing((cur) => new Set([...cur, attr])), i * flashStaggerMs),
+      window.setTimeout(
+        () =>
+          setFlashing((cur) => {
+            const next = new Set(cur);
+            next.delete(attr);
+            return next;
+          }),
+        i * flashStaggerMs + FLASH_MS,
+      ),
+    ]);
+    return () => {
+      timers.forEach((t) => window.clearTimeout(t));
+      setFlashing(new Set());
+    };
+  }, [levelKey, flashStaggerMs]);
 
   // ── Tooltip (hover / focus / tap). While a tooltip is open the ring stops rotating and floating; the
   // tooltip is placed on the inner side of the rune's CURRENT position (orbit angle read once on open). ──

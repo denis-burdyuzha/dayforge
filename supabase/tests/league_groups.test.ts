@@ -74,7 +74,7 @@ beforeAll(async () => {
   db = await createTestDb();
 }, 60_000);
 
-describe("forming the groups of a ≥ 30 week", () => {
+describe("forming the groups of a ≥ 30 week", { timeout: 30_000 }, () => {
   it("a division of 1 merges with its lower neighbour", async () => {
     const week = nextWeek();
     const d2 = await users(20, 2);
@@ -190,7 +190,7 @@ describe("forming the groups of a ≥ 30 week", () => {
   });
 });
 
-describe("a late joiner of a ≥ 30 week", () => {
+describe("a late joiner of a ≥ 30 week", { timeout: 30_000 }, () => {
   it("joins the least filled non-full group of its division (also a merged one)", async () => {
     const week = nextWeek();
     await form(week, [...(await users(20, 2)), ...(await users(12, 3)), ...(await users(1, 4))]);

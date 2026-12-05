@@ -38,6 +38,7 @@ export type Database = {
           alliance_id: string;
           contribution: number | null;
           joined_at: string | null;
+          joined_on: string | null;
           result_seen: boolean;
           status: string;
           user_id: string;
@@ -47,6 +48,7 @@ export type Database = {
           alliance_id: string;
           contribution?: number | null;
           joined_at?: string | null;
+          joined_on?: string | null;
           result_seen?: boolean;
           status?: string;
           user_id: string;
@@ -55,6 +57,7 @@ export type Database = {
           alliance_id?: string;
           contribution?: number | null;
           joined_at?: string | null;
+          joined_on?: string | null;
           result_seen?: boolean;
           status?: string;
           user_id?: string;
@@ -1316,6 +1319,10 @@ export type Database = {
       };
       _alliance_day_value: {
         Args: { p_alliance: string; p_date: string; p_user_id: string };
+        Returns: number;
+      };
+      _alliance_join_days_left: {
+        Args: { p_alliance: string; p_user_id: string };
         Returns: number;
       };
       _alliance_member_total: {

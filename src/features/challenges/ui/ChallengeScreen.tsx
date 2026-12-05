@@ -90,7 +90,7 @@ function statusText(c: Challenge, today: string, opponentName: string): string {
   if (c.status === "finished") {
     if (c.result === "win") return "Победа! Печать вызова твоя";
     if (c.result === "draw") return "Ничья! Силы равны";
-    return `${opponentName} был сильнее на этот раз`;
+    return `На этот раз сильнее — ${opponentName}`;
   }
   if (c.status === "declined") return "Вызов отклонён";
   if (c.status === "expired") return "Никто не принял вызов за 3 дня";

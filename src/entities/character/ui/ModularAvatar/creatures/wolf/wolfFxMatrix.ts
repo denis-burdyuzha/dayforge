@@ -37,7 +37,7 @@ export const WOLF_FX_MATRIX: TierFxMatrix = {
     filterStyle: "contrast(1.08) brightness(1.05)",
   },
 
-  // Силуэт 3: взрослый (L10 — матёрый, L20 — заряженная сигнатурная форма)
+  // Силуэт 3: взрослый (L10–19; на полпути, с 15, — ступень pickTierFx)
   10: {
     rimGlowOpacity: 0.35,
     rimStrokeWidth: 1.6,
@@ -47,17 +47,8 @@ export const WOLF_FX_MATRIX: TierFxMatrix = {
     auraRadius: 40,
     filterStyle: "none",
   },
-  20: {
-    rimGlowOpacity: 1.0,
-    rimStrokeWidth: 3.5,
-    particleCount: 8,
-    particles: { count: 8, radius: 88, jitter: 0.7, targetShape: "circle", decayRate: 0.03 },
-    auraOpacity: 0.6,
-    auraRadius: 75,
-    filterStyle: "contrast(1.12) brightness(1.08)",
-  },
 
-  // Силуэты 4 и 5: вознесённый / мифический
+  // Силуэт 4: вознесённый (L20–34), силуэт 5: мифический (L35+)
   35: {
     rimGlowOpacity: 0.75,
     rimStrokeWidth: 2.6,

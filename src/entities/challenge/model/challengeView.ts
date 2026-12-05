@@ -124,13 +124,22 @@ export function daysLeftLabel(n: number): string {
   return `Осталось ${daysWord(n)}`;
 }
 
+/** I can join: a forming alliance, or an active one in its first 2 days (a late join) */
+export function isAllianceInvite(a: Alliance): boolean {
+  if (a.myStatus !== "invited") return false;
+  return a.status === "forming" || (a.status === "active" && a.joinDaysLeft > 0);
+}
+
+/** «Ещё может присоединиться (N дн.)» — an invited member of an active alliance */
+export function lateJoinLabel(daysLeft: number): string {
+  return `Ещё может присоединиться (${daysLeft} дн.)`;
+}
+
 /** Things that need me: incoming challenges, alliance invitations, results I haven't seen */
 export function attentionCount(challenges: Challenge[], alliances: Alliance[]): number {
   const incoming = challenges.filter((c) => c.role === "opponent" && c.status === "pending").length;
   const unseen = challenges.filter((c) => c.status === "finished" && !c.resultSeen).length;
-  const invites = alliances.filter(
-    (a) => a.status === "forming" && a.myStatus === "invited",
-  ).length;
+  const invites = alliances.filter(isAllianceInvite).length;
   const allianceUnseen = alliances.filter(
     (a) =>
       (a.status === "succeeded" || a.status === "failed") &&

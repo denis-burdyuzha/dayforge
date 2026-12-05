@@ -5,15 +5,75 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: calc(var(--space-6, 2rem) + env(safe-area-inset-top)) var(--space-4)
+  gap: var(--space-2);
+  padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-4)
     calc(var(--space-4) + env(safe-area-inset-bottom));
   color: #ffffff;
+  overflow: hidden;
   transition: background 0.6s ease;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
+  }
+
+  > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+/* the opening: the screen starts dark and lights up with the character */
+.dark {
+  position: absolute !important;
+  inset: 0;
+  z-index: 0 !important;
+  background: #050608;
+  pointer-events: none;
+}
+
+/* ── story progress ── */
+.bars {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  max-width: 560px;
+  padding-right: 52px; /* the close button */
+}
+
+.bar {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 22%);
+  overflow: hidden;
+}
+
+.barFill {
+  position: absolute;
+  inset: 0;
+  width: 0;
+  background: #ffffff;
+  border-radius: 2px;
+}
+
+.barDone {
+  width: 100%;
+}
+
+.barRunning {
+  animation-name: barFill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes barFill {
+  from {
+    width: 0;
+  }
+
+  to {
+    width: 100%;
   }
 }
 
@@ -31,34 +91,120 @@
 }
 
 .name {
-  margin: var(--space-1) 0 0;
-  font-size: var(--font-size-xl, 1.5rem);
+  margin: 2px 0 0;
+  font-size: var(--font-size-lg, 1.25rem);
   font-weight: 800;
   line-height: 1.15;
   overflow-wrap: anywhere;
+}
+
+/* tap left / right, hold to pause */
+.tapArea {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
 }
 
 .stage {
   position: relative;
   display: grid;
   place-items: center;
-  flex: 0 0 auto;
+  width: 100%;
 }
 
-/* frames overlap during the 0.6 s fade */
-.frame {
+.avatarBox {
+  position: relative;
+}
+
+.layer {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
 }
 
+.fxLayer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 2;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+}
+
+.spark {
+  border-radius: 50%;
+  box-shadow: 0 0 8px currentcolor;
+}
+
+.shard {
+  width: 0;
+  height: 0;
+  border-left-style: solid;
+  border-right-style: solid;
+  border-bottom-style: solid;
+  border-left-color: transparent;
+  border-right-color: transparent;
+  filter: drop-shadow(0 0 4px rgb(255 255 255 / 60%));
+}
+
+/* ── relics under the character ── */
+.relics {
+  display: flex;
+  gap: var(--space-2);
+  min-height: 36px;
+}
+
+.relicSlot {
+  position: relative;
+  display: inline-grid;
+}
+
+/* the glint after landing */
+.relicGlint::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 85%) 50%, transparent 70%);
+  background-size: 250% 100%;
+  background-position: 120% 0;
+  opacity: 0;
+  animation: glint 0.6s ease-out 0.9s forwards;
+  pointer-events: none;
+}
+
+@keyframes glint {
+  0% {
+    opacity: 1;
+    background-position: 120% 0;
+  }
+
+  100% {
+    opacity: 0;
+    background-position: -40% 0;
+  }
+}
+
 .caption {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
-  min-height: 112px;
+  gap: 2px;
+  min-height: 108px;
   text-align: center;
 }
 
@@ -71,87 +217,144 @@
 }
 
 .event {
-  margin: var(--space-1) 0 0;
+  margin: 2px 0 0;
   font-size: var(--font-size-md, 1rem);
   font-weight: var(--font-weight-semibold, 600);
-  color: rgb(255 255 255 / 90%);
+  color: rgb(255 255 255 / 92%);
+}
+
+.secondary {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: rgb(255 255 255 / 65%);
 }
 
 .level {
-  margin: var(--space-1) 0 0;
+  margin: 2px 0 0;
   font-size: var(--font-size-sm);
   color: rgb(255 255 255 / 60%);
+  font-variant-numeric: tabular-nums;
 }
 
-.relics {
-  display: flex;
-  gap: var(--space-1);
-}
-
-.controls {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-}
-
-.dots {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 2px;
-  max-width: 360px;
-}
-
-/* 28px hit area, a small dot inside */
-.dot {
+/* ── the path ── */
+.trail {
   position: relative;
+  width: calc(100% - 32px);
+  max-width: 520px;
+  height: 32px;
+  margin: 0 16px;
+}
+
+.trailLine,
+.trailPassed {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  border-radius: 1px;
+}
+
+.trailLine {
+  right: 0;
+  background: rgb(255 255 255 / 18%);
+}
+
+.trailPassed {
+  background: var(--trail-color);
+  box-shadow: 0 0 8px var(--trail-color);
+}
+
+/* 28px hit area, a small point inside */
+.trailDot {
+  position: absolute;
+  top: 50%;
   width: 28px;
   height: 28px;
   padding: 0;
   border: none;
   background: transparent;
+  transform: translate(-50%, -50%);
   cursor: pointer;
 
   &::after {
     content: "";
     position: absolute;
     inset: 50% auto auto 50%;
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    background: rgb(255 255 255 / 28%);
+    background: rgb(255 255 255 / 35%);
     transform: translate(-50%, -50%);
-    transition:
-      transform 0.2s ease,
-      background 0.2s ease;
   }
 
   &:focus-visible {
     outline: 2px solid var(--color-primary);
-    outline-offset: -2px;
+    outline-offset: -4px;
     border-radius: var(--radius-full);
   }
 }
 
-.dotPast::after {
-  background: rgb(255 255 255 / 60%);
+.trailDotPassed::after {
+  background: var(--trail-color);
 }
 
 /* a new form: a diamond */
-.dotTier::after {
+.trailDotTier::after {
+  width: 9px;
+  height: 9px;
   border-radius: 1px;
   transform: translate(-50%, -50%) rotate(45deg);
 }
 
-.dotActive::after {
+.trailMarker {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
   background: #ffffff;
-  transform: translate(-50%, -50%) scale(1.5);
+  box-shadow:
+    0 0 0 3px var(--trail-color),
+    0 0 14px var(--trail-color);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
-.dotTier.dotActive::after {
-  transform: translate(-50%, -50%) rotate(45deg) scale(1.5);
+/* ── the final card ── */
+.finalCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 420px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: var(--radius-lg, 12px);
+  background: rgb(10 11 17 / 72%);
+  backdrop-filter: blur(6px);
+  text-align: center;
+}
+
+.finalTitle {
+  margin: 0;
+  font-size: var(--font-size-lg, 1.25rem);
+  font-weight: 800;
+}
+
+.finalStats {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: rgb(255 255 255 / 80%);
+}
+
+.finalActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
 }
 
 .again {

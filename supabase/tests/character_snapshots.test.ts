@@ -255,13 +255,36 @@ describe("SQL rules match the client", () => {
     expect(sql.filter((a) => a !== null).length).toBeGreaterThan(50); // the cases do exercise both outcomes
   });
 
-  it("_snapshot_tier == assetTierForLevel", async () => {
-    const levels = Array.from({ length: 70 }, (_, i) => i + 1);
+  it("_snapshot_tier == assetTierForLevel (1–80): forms at 1 / 3 / 10 / 20 / 35", async () => {
+    const levels = Array.from({ length: 80 }, (_, i) => i + 1);
     const res = await db.query<{ tier: number }>(
       "select public._snapshot_tier(l) as tier from unnest($1::int[]) with ordinality u(l, ord) order by ord",
       [levels],
     );
     expect(res.rows.map((r) => r.tier)).toEqual(levels.map(assetTierForLevel));
+    expect([1, 2, 3, 9, 10, 19, 20, 34, 35, 80].map(assetTierForLevel)).toEqual([
+      1, 1, 2, 2, 3, 3, 4, 4, 5, 5,
+    ]);
+    // the previous thresholds (1 / 3 / 10 / 35 / 50): nobody gets a lower tier
+    const before = (l: number) => (l >= 50 ? 5 : l >= 35 ? 4 : l >= 10 ? 3 : l >= 3 ? 2 : 1);
+    for (const l of levels) expect(assetTierForLevel(l)).toBeGreaterThanOrEqual(before(l));
+  });
+
+  it("a stored tier of level 22 (old 3) is recomputed to 4 by _snapshot_tier", async () => {
+    await db.query(
+      `insert into public.character_snapshots (character_id, snapshot_date, level, tier, total_xp, attributes)
+       values ($1, '2026-10-01', 22, 3, 0, '{}'::jsonb)
+       on conflict (character_id, snapshot_date) do update set level = 22, tier = 3`,
+      [CHAR_A],
+    );
+    await db.query(
+      "update public.character_snapshots set tier = public._snapshot_tier(level) where tier is distinct from public._snapshot_tier(level)",
+    );
+    const r = await db.query<{ tier: number }>(
+      "select tier from public.character_snapshots where character_id = $1 and snapshot_date = '2026-10-01'",
+      [CHAR_A],
+    );
+    expect(r.rows[0]?.tier).toBe(4);
   });
 
   it("_skill_level_for_xp == the skill level curve", async () => {

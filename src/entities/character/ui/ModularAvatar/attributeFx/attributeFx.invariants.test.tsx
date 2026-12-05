@@ -190,7 +190,7 @@ describe("attribute FX v2 invariants (fox L1–L5)", () => {
       });
 
       it("«Новичок»: rendered asset polygons keep their exact default fills", () => {
-        const level = ({ 1: 1, 2: 3, 3: 10, 4: 35, 5: 50 } as const)[tier];
+        const level = ({ 1: 1, 2: 3, 3: 10, 4: 20, 5: 35 } as const)[tier]; // first level of each form
         const attrs: CharacterAttribute[] = Object.entries(PRESETS["Новичок"]!).map(
           ([code, value], i) => ({
             id: `a${i}`,

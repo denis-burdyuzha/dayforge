@@ -1,3 +1,4 @@
+import { assetTierForLevel } from "../../tierFx";
 import type { FoxTierIndex } from "./foxZones";
 
 export interface FoxTierConfigItem {
@@ -70,20 +71,9 @@ export const FOX_TIER_CONFIG: Record<1 | 3 | 10 | 35 | 50, FoxTierConfigItem> = 
   },
 };
 
-/**
- * Returns the corresponding tier config object for the specified level threshold:
- * level < 3   -> L1
- * level < 10  -> L2 (key 3)
- * level < 35  -> L3 (key 10)
- * level < 50  -> L4 (key 35)
- * level >= 50 -> L5 (key 50)
- */
+/** The fox tier config of a level — the shared asset tier thresholds (tierFx.ts assetTierForLevel) */
 export function getFoxTierConfigForLevel(level: number): FoxTierConfigItem {
-  if (level < 3) return FOX_TIER_CONFIG[1];
-  if (level < 10) return FOX_TIER_CONFIG[3];
-  if (level < 35) return FOX_TIER_CONFIG[10];
-  if (level < 50) return FOX_TIER_CONFIG[35];
-  return FOX_TIER_CONFIG[50];
+  return getFoxTierConfigByIndex(assetTierForLevel(level));
 }
 
 /**
@@ -99,12 +89,10 @@ export function getFoxTierConfig(
   if (typeof level === "number") {
     return getFoxTierConfigForLevel(level);
   }
+  // no level: the 7-step evolution tier (thresholds 1, 3, 5, 10, 20, 35, 50) → its first level
   const tier = input?.tier ?? 1;
-  if (tier <= 1) return FOX_TIER_CONFIG[1];
-  if (tier <= 2) return FOX_TIER_CONFIG[3];
-  if (tier <= 4) return FOX_TIER_CONFIG[10];
-  if (tier <= 6) return FOX_TIER_CONFIG[35];
-  return FOX_TIER_CONFIG[50];
+  const firstLevel = [1, 1, 3, 5, 10, 20, 35, 50][Math.max(1, Math.min(7, tier))] ?? 1;
+  return getFoxTierConfigForLevel(firstLevel);
 }
 
 /** Tier config by asset tier index 1..5 */

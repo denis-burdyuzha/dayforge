@@ -1,4 +1,9 @@
-import type { ParticleConfig, TierFxConfig } from "../../tierFx";
+import {
+  type ParticleConfig,
+  pickTierFx,
+  type TierFxConfig,
+  type TierFxMatrix,
+} from "../../tierFx";
 
 export type { ParticleConfig, TierFxConfig } from "../../tierFx";
 
@@ -10,7 +15,7 @@ const DEFAULT_PARTICLES: ParticleConfig = {
   decayRate: 0.0,
 };
 
-export const FOX_FX_MATRIX: Record<number, TierFxConfig> = {
+export const FOX_FX_MATRIX: TierFxMatrix = {
   // L1: клубок — тихий спящий дух
   1: {
     rimGlowOpacity: 0.0,
@@ -42,7 +47,7 @@ export const FOX_FX_MATRIX: Record<number, TierFxConfig> = {
     filterStyle: "contrast(1.08) brightness(1.05)",
   },
 
-  // Силуэт 3: взрослый лис (L10 — матерый, L20 — заряженная сигнатурная форма)
+  // Силуэт 3: взрослый лис (L10–19; на полпути, с 15, — ступень pickTierFx)
   10: {
     rimGlowOpacity: 0.35,
     rimStrokeWidth: 1.6,
@@ -51,15 +56,6 @@ export const FOX_FX_MATRIX: Record<number, TierFxConfig> = {
     auraOpacity: 0.15,
     auraRadius: 40,
     filterStyle: "none",
-  },
-  20: {
-    rimGlowOpacity: 1.0,
-    rimStrokeWidth: 3.5,
-    particleCount: 8,
-    particles: { count: 8, radius: 88, jitter: 0.7, targetShape: "circle", decayRate: 0.03 },
-    auraOpacity: 0.6,
-    auraRadius: 75,
-    filterStyle: "contrast(1.12) brightness(1.08)",
   },
 
   // Силуэты 4 и 5: Кицунэ
@@ -83,25 +79,5 @@ export const FOX_FX_MATRIX: Record<number, TierFxConfig> = {
   },
 };
 
-// Extract named configs for type-safe access (avoids Record[number] = undefined issue)
-const FX_L1 = FOX_FX_MATRIX[1];
-const FX_L3 = FOX_FX_MATRIX[3];
-const FX_L5 = FOX_FX_MATRIX[5];
-const FX_L10 = FOX_FX_MATRIX[10];
-const FX_L20 = FOX_FX_MATRIX[20];
-const FX_L35 = FOX_FX_MATRIX[35];
-const FX_L50 = FOX_FX_MATRIX[50];
-
-if (!FX_L1 || !FX_L3 || !FX_L5 || !FX_L10 || !FX_L20 || !FX_L35 || !FX_L50) {
-  throw new Error("FOX_FX_MATRIX: missing required tier entries");
-}
-
-export const getFoxFxConfig = (level: number): TierFxConfig => {
-  if (level >= 50) return FX_L50;
-  if (level >= 35) return FX_L35;
-  if (level >= 20) return FX_L20;
-  if (level >= 10) return FX_L10;
-  if (level >= 5) return FX_L5;
-  if (level >= 3) return FX_L3;
-  return FX_L1;
-};
+/** Fox FX for a level — the shared tier rule (asset tier + halfway steps, tierFx.ts) */
+export const getFoxFxConfig = (level: number): TierFxConfig => pickTierFx(FOX_FX_MATRIX, level);

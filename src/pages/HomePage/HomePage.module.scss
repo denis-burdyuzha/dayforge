@@ -326,6 +326,23 @@
   flex-shrink: 0;
 }
 
+.gainRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-2);
+  margin-top: 2px;
+  font-size: var(--font-size-xs);
+}
+
+.gainToday {
+  color: var(--color-success, #4ade80);
+  font-weight: var(--font-weight-semibold);
+}
+
+.gainYesterday {
+  color: var(--color-text-secondary);
+}
+
 /* attrBarWrapper / attrBar — removed (Part 1: attributes show plain number, no bar) */
 
 /* Expanded detail area */
@@ -563,49 +580,6 @@
   color: var(--color-text);
   width: 2.5ch;
   text-align: right;
-}
-
-/* ═══════════════════════════════════════════════════════
-   TODAY'S GROWTH + RECENT EVENTS
-═══════════════════════════════════════════════════════ */
-.growthCard {
-  /* inherits Card default */
-}
-
-.eventList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.eventItem {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.eventDate {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-disabled);
-  white-space: nowrap;
-}
-
-.eventReason {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.eventAmount {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  white-space: nowrap;
 }
 
 .emptyCard {

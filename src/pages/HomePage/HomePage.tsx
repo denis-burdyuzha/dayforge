@@ -20,9 +20,11 @@ import {
   xpWithinCurrentLevel,
 } from "@/entities/character/model/characterTypes";
 import { characterClasses } from "@/entities/character/model/classes";
+import { gainLines, type HoursGain } from "@/entities/character/model/gainsTypes";
 import { topRelics } from "@/entities/character/model/relics";
 import { pickTitleSkill, toSkillView } from "@/entities/character/model/skillPresentation";
 import { useCharacterData } from "@/entities/character/model/useCharacterData";
+import { useRecentGains } from "@/entities/character/model/useRecentGains";
 import { useMyRelics } from "@/entities/character/model/useRelics";
 import { useStreak } from "@/entities/character/model/useStreak";
 import { AttributeRune, AttributeRuneRing } from "@/entities/character/ui/AttributeRuneRing";
@@ -32,9 +34,9 @@ import { SkillCard, SkillTitlePlate } from "@/entities/character/ui/SkillBadge";
 import { StreakBlock } from "@/entities/character/ui/Streak";
 import { AwardsBadge, useMyAwards } from "@/entities/league";
 import { useProfile } from "@/entities/profile/model/useProfile";
+import { FriendsToday } from "@/features/friends/ui/FriendsToday";
 import { OgImagesSync } from "@/features/og/ui/OgImagesSync";
 import { serverNow } from "@/shared/lib/serverClock";
-import { isInUserDay } from "@/shared/lib/userDay";
 import { Badge } from "@/shared/ui/Badge/ui/Badge";
 import { Card } from "@/shared/ui/Card/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState/ui/EmptyState";
@@ -43,6 +45,7 @@ import { Loading } from "@/shared/ui/Loading/ui/Loading";
 import { XPBar } from "@/shared/ui/XPBar/ui/XPBar";
 
 import styles from "./HomePage.module.scss";
+import { DayStateCard } from "./ui/DayStateCard";
 import { WelcomeBackCard } from "./ui/WelcomeBackCard";
 
 // ---------------------------------------------------------------------------
@@ -75,11 +78,6 @@ function daysSince(isoDate: string): number {
   const now = serverNow();
   const diffMs = now.getTime() - start.getTime();
   return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
-}
-
-function formatXpDate(isoDate: string): string {
-  const d = new Date(isoDate);
-  return d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
 }
 
 // ---------------------------------------------------------------------------
@@ -123,6 +121,7 @@ function AttributeCard({
   value,
   hours,
   accentColor,
+  gain,
 }: {
   code: string;
   label: string;
@@ -131,6 +130,7 @@ function AttributeCard({
   description: string;
   value: number;
   accentColor: string;
+  gain?: HoursGain | undefined;
 }) {
   const [expanded, setExpanded] = useState(false);
   const progress = attributeProgress(hours);
@@ -161,6 +161,18 @@ function AttributeCard({
           {value}
         </span>
       </div>
+      {gainLines(gain).length > 0 && (
+        <div className={styles.gainRow} data-testid="attr-gain">
+          {gainLines(gain).map((l) => (
+            <span
+              key={l.key}
+              className={l.key === "today" ? styles.gainToday : styles.gainYesterday}
+            >
+              {l.text}
+            </span>
+          ))}
+        </div>
+      )}
       {progress.value < ATTRIBUTE_MAX_VALUE ? (
         <div className={styles.attrProgress} data-testid="attr-progress">
           <span className={styles.attrProgressTrack}>
@@ -217,22 +229,14 @@ function RevealSection({ children, className }: { children: React.ReactNode; cla
 const HomePage = () => {
   const { session } = useAppState();
   const userId = session?.user?.id;
-  const {
-    character,
-    attributes,
-    characterSkills,
-    todayState,
-    xpEvents,
-    today,
-    dayStartTime,
-    isLoading,
-    error,
-  } = useCharacterData(userId);
+  const { character, attributes, characterSkills, todayState, isLoading, error } =
+    useCharacterData(userId);
   const { data: streak } = useStreak(userId);
   const { data: relicProgress } = useMyRelics(userId);
   const { data: awards } = useMyAwards(Boolean(userId));
   const { data: seals } = useMySeals(Boolean(userId));
   const { data: profile } = useProfile(userId);
+  const gains = useRecentGains(userId);
   const sealCount = (seals?.duelWin ?? 0) + (seals?.alliance ?? 0);
 
   if (isLoading) {
@@ -271,11 +275,6 @@ const HomePage = () => {
   const currentLevelXp = xpWithinCurrentLevel(character.totalXp, character.level);
   const requiredXp = xpRequiredForLevel(character.level);
   const xpToNext = requiredXp - currentLevelXp;
-
-  // XP of the user's day (by the day boundary, not the calendar date)
-  const todayXpEvents = xpEvents.filter((e) =>
-    isInUserDay(new Date(e.createdAt), today, dayStartTime),
-  );
 
   const dayCount = character.createdAt ? daysSince(character.createdAt) : 0;
 
@@ -412,6 +411,7 @@ const HomePage = () => {
                 value={attr.value}
                 hours={attr.hours ?? 0}
                 accentColor={isAttributeKey(attr.code) ? ATTRIBUTE_COLORS[attr.code] : accentColor}
+                gain={gains.attributes[attr.code]}
               />
             ))
           ) : (
@@ -423,6 +423,10 @@ const HomePage = () => {
             </div>
           )}
         </div>
+      </RevealSection>
+
+      <RevealSection>
+        <FriendsToday />
       </RevealSection>
 
       {/* ══════════════════════════════════════════════════════════
@@ -438,6 +442,7 @@ const HomePage = () => {
                 skill={skill}
                 attributeValues={avatarParams.attributeValues}
                 relic={relicOf(skill.id)}
+                gain={gains.skills[skill.id]}
               />
             ))}
           </div>
@@ -451,98 +456,13 @@ const HomePage = () => {
         )}
       </RevealSection>
 
-      {/* ══════════════════════════════════════════════════════════
-          CURRENT STATE
-      ══════════════════════════════════════════════════════════ */}
-      <RevealSection>
-        <h2 className={styles.sectionTitle}>Состояние сегодня</h2>
-        <Card className={styles.stateCard}>
-          {todayState ? (
-            <div className={styles.stateGrid}>
-              {[
-                { label: "Энергия", icon: "⚡", value: todayState.energy },
-                { label: "Настроение", icon: "😊", value: todayState.mood },
-                { label: "Усталость", icon: "😴", value: todayState.fatigue },
-                { label: "Фокус", icon: "🎯", value: todayState.focus },
-              ].map(({ label, icon, value }) => (
-                <div key={label} className={styles.statePill}>
-                  <span className={styles.stateIcon}>{icon}</span>
-                  <span className={styles.stateLabel}>{label}</span>
-                  <div className={styles.stateBarTrack}>
-                    <div
-                      className={styles.stateBarFill}
-                      style={{ width: `${Math.min(100, value)}%` }}
-                    />
-                  </div>
-                  <span className={styles.stateValue}>{value}</span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <EmptyState
-              title="Состояние не определено"
-              description="Состояние пока не определено. Оно появится после первого вечернего отчёта."
-            />
-          )}
-        </Card>
-      </RevealSection>
-
-      {/* ══════════════════════════════════════════════════════════
-          TODAY'S GROWTH
-      ══════════════════════════════════════════════════════════ */}
-      <RevealSection>
-        <h2 className={styles.sectionTitle}>Рост сегодня</h2>
-        <Card className={styles.growthCard}>
-          {todayXpEvents.length > 0 ? (
-            <ul className={styles.eventList}>
-              {todayXpEvents.map((ev) => (
-                <li key={ev.id} className={styles.eventItem}>
-                  <span className={styles.eventAmount} style={{ color: accentColor }}>
-                    +{ev.amount} XP
-                  </span>
-                  <span className={styles.eventReason}>
-                    {ev.eventDescription ?? ev.reason ?? "Достижение"}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <EmptyState
-              title="Сегодня ещё не было отчёта"
-              description="Расскажи, как прошёл твой день — и сигил наполнится новой силой."
-            />
-          )}
-        </Card>
-      </RevealSection>
-
-      {/* ══════════════════════════════════════════════════════════
-          RECENT EVENTS
-      ══════════════════════════════════════════════════════════ */}
-      <RevealSection>
-        <h2 className={styles.sectionTitle}>Последние события</h2>
-        <Card>
-          {xpEvents.length > 0 ? (
-            <ul className={styles.eventList}>
-              {xpEvents.slice(0, 10).map((ev) => (
-                <li key={ev.id} className={styles.eventItem}>
-                  <span className={styles.eventDate}>{formatXpDate(ev.createdAt)}</span>
-                  <span className={styles.eventReason}>
-                    {ev.eventDescription ?? ev.reason ?? "Достижение"}
-                  </span>
-                  <span className={styles.eventAmount} style={{ color: accentColor }}>
-                    +{ev.amount} XP
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <EmptyState
-              title="История пуста"
-              description="Твои события начнут появляться здесь после первого вечернего отчёта."
-            />
-          )}
-        </Card>
-      </RevealSection>
+      {/* «Состояние сегодня» is hidden while empty (DayStateCard) — kept for the «hard day» mechanic */}
+      {todayState && (
+        <RevealSection>
+          <h2 className={styles.sectionTitle}>Состояние сегодня</h2>
+          <DayStateCard state={todayState} />
+        </RevealSection>
+      )}
 
       {/* ══════════════════════════════════════════════════════════
           CHARACTER EVOLUTION

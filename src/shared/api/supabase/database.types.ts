@@ -1649,6 +1649,7 @@ export type Database = {
       get_or_create_daily_plan: { Args: { p_date: string }; Returns: Json };
       get_public_character: { Args: { p_handle: string }; Returns: Json };
       get_public_evolution: { Args: { p_handle: string }; Returns: Json };
+      get_recent_gains: { Args: Record<PropertyKey, never>; Returns: Json };
       get_server_now: { Args: Record<PropertyKey, never>; Returns: string };
       get_week_review: { Args: { p_week_start: string }; Returns: Json };
       get_week_review_list: { Args: Record<PropertyKey, never>; Returns: Json };

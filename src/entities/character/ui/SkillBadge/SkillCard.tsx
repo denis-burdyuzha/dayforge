@@ -1,3 +1,4 @@
+import { gainLines, type HoursGain } from "../../model/gainsTypes";
 import { relicProgressText, type RelicTier } from "../../model/relics";
 import type { SkillView } from "../../model/skillPresentation";
 import type { AttributeKey } from "../../model/types";
@@ -12,10 +13,12 @@ export interface SkillCardProps {
   attributeValues: Partial<Record<AttributeKey, number>>;
   /** the skill's relic (get_my_relics); undefined — not loaded yet, nothing shown */
   relic?: { tier: 0 | RelicTier; hours: number } | undefined;
+  /** hours of today / yesterday (get_recent_gains) */
+  gain?: HoursGain | undefined;
 }
 
 /** Skill row: icon in form ring (32px) · name · «ур. N · ранг» · «Форма N%» · runes of tied attributes */
-export function SkillCard({ skill, attributeValues, relic }: SkillCardProps) {
+export function SkillCard({ skill, attributeValues, relic, gain }: SkillCardProps) {
   return (
     <div className={styles.card} data-testid="skill-card">
       <SkillIcon
@@ -43,6 +46,18 @@ export function SkillCard({ skill, attributeValues, relic }: SkillCardProps) {
           ур. {skill.level} · {skill.rank}
         </span>
         <span className={styles.cardForm}>Форма {skill.form}%</span>
+        {gainLines(gain).length > 0 && (
+          <span className={styles.cardGain} data-testid="skill-gain">
+            {gainLines(gain).map((l) => (
+              <span
+                key={l.key}
+                className={l.key === "today" ? styles.gainToday : styles.gainYesterday}
+              >
+                {l.text}
+              </span>
+            ))}
+          </span>
+        )}
         {relic && (
           <span className={styles.cardRelic} data-testid="skill-relic-progress">
             {relicProgressText(relic.hours, relic.tier)}

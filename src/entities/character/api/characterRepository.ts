@@ -3,6 +3,7 @@ import { supabase } from "@/shared/api/supabase/client";
 import type { CharacterSkill } from "../model/characterSkillTypes";
 import { type CharacterSnapshot, mapSnapshotRow } from "../model/characterSnapshotTypes";
 import type { Character, CharacterAttribute, DailyState, XpEvent } from "../model/characterTypes";
+import { mapRecentGains, type RecentGains } from "../model/gainsTypes";
 import { mapRelicProgress, type SkillRelicProgress } from "../model/relics";
 import { mapStreak, type Streak } from "../model/streakTypes";
 
@@ -180,6 +181,13 @@ export const characterRepository = {
     const { data, error } = await supabase.rpc("get_my_streak");
     if (error) throw new Error(error.message);
     return mapStreak(data);
+  },
+
+  /** Hours gained today / yesterday per attribute and skill (RPC get_recent_gains, by the user's days) */
+  async getRecentGains(): Promise<RecentGains> {
+    const { data, error } = await supabase.rpc("get_recent_gains");
+    if (error) throw new Error(error.message);
+    return mapRecentGains(data);
   },
 
   /**

@@ -77,7 +77,7 @@ export function ChallengeInvitePage() {
         data-testid="challenge-invite"
         data-status={data?.status ?? "none"}
       >
-        <p className={styles.logo}>DAYFORGE</p>
+        <p className={styles.logo}>TOTEMLY</p>
         {data && data.status === "pending" ? (
           <PendingInvite
             invite={data}

@@ -127,7 +127,7 @@ export function AvatarPlaygroundPage() {
   const character: Character = {
     id: charId,
     profileId: "playground-profile",
-    name: "Dayforge Creature",
+    name: "Totemly Creature",
     class: selectedClass,
     level,
     totalXp: 100 * level,
@@ -232,7 +232,7 @@ export function AvatarPlaygroundPage() {
   return (
     <div className={styles.container}>
       <header className={styles.header}>
-        <h1>🐉 Dayforge Creature Playground (Adult Species)</h1>
+        <h1>🐉 Totemly Creature Playground (Adult Species)</h1>
         <p>Художественная биоморфология, 5 стадий эволюции и проверка качества чистого силуэта</p>
       </header>
 

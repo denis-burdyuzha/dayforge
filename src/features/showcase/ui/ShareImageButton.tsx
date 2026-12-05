@@ -32,7 +32,7 @@ export function ShareImageButton({ view, label, testId }: ShareImageButtonProps)
         if (!node) throw new Error("NO_NODE");
         const blob = await renderNodeImage(node, { width: 1080, height: 1920 });
         if (cancelled) return;
-        const result = await shareOrDownload(blob, shareFileName(name), "Мой персонаж в Dayforge");
+        const result = await shareOrDownload(blob, shareFileName(name), "Мой персонаж в Totemly");
         if (result === "downloaded") notify("Картинка сохранена", "success");
       } catch {
         if (!cancelled) notify("Не удалось подготовить картинку", "error");

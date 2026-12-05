@@ -66,7 +66,7 @@ export function ShowcasePage() {
       />
 
       <footer className={styles.footer}>
-        <p className={styles.brand}>Dayforge</p>
+        <p className={styles.brand}>Totemly</p>
         <div className={styles.footerActions}>
           <ShareImageButton view={view} label="Сохранить картинку" testId="showcase-save" />
           <Button

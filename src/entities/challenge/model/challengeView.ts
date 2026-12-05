@@ -91,7 +91,7 @@ export function challengeShareText(
   url: string,
 ): string {
   const animal = classId ? ` ${CLASS_ANIMAL[classId]}` : "";
-  return `Бросаю тебе вызов в Dayforge${animal}: ${conditionText(metric, skill, days)}? Принимай 👇 ${url}`;
+  return `Бросаю тебе вызов в Totemly${animal}: ${conditionText(metric, skill, days)}? Принимай 👇 ${url}`;
 }
 
 export function challengeUrl(origin: string, token: string): string {

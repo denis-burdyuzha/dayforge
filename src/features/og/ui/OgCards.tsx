@@ -48,7 +48,7 @@ const OgFrame = forwardRef<HTMLDivElement, OgFrameProps>(function OgFrame(
         </div>
         <div className={styles.side}>
           {children}
-          <p className={styles.brand}>Dayforge</p>
+          <p className={styles.brand}>Totemly</p>
         </div>
       </div>
     </div>
@@ -134,7 +134,7 @@ export const OgInviteCard = forwardRef<HTMLDivElement, OgInviteCardProps>(functi
     >
       <div className={styles.text}>
         <h1 className={styles.name} style={{ fontSize: name.length > 12 ? 24 : 30 }}>
-          {name} зовёт тебя в Dayforge
+          {name} зовёт тебя в Totemly
         </h1>
         <ul className={styles.benefits}>
           <li>План и итоги дня — текстом</li>

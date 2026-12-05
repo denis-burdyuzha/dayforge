@@ -1,4 +1,4 @@
-# Продукт — Dayforge
+# Продукт — Totemly
 
 Источник: `.ai-import/obsidian/Dayforge_Product_Strategy_Obsidian.md` (15.07.2026) + решения владельца
 (выжимка из чата, новее файлов Gemini). Это сжатие, а не копия стратегии.

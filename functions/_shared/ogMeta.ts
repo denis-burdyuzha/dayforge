@@ -134,7 +134,7 @@ export function challengeCondition(metric: unknown, skill: unknown, days: unknow
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
-const DEFAULT_TITLE = "Dayforge — персонаж растёт от реальных дел";
+const DEFAULT_TITLE = "Totemly — персонаж растёт от реальных дел";
 const DEFAULT_DESCRIPTION =
   "Пиши план и итоги дня обычным текстом — персонаж растёт от реальных дел";
 const INVITE_DESCRIPTION = DEFAULT_DESCRIPTION;
@@ -145,7 +145,7 @@ export function ogImageUrl(supabaseUrl: string, ownerId: string, file: string): 
 }
 
 /**
- * The texts and the image for one link. `data` null → the generic Dayforge preview with /og-default.png.
+ * The texts and the image for one link. `data` null → the generic Totemly preview with /og-default.png.
  * og:image — the owner's character.png (character) or the creator's invite.png (invite, challenge) once uploaded
  * (og_image_owner not null), else /og-default.png.
  */
@@ -178,7 +178,7 @@ export function buildOgMeta(
       type: "profile",
       image: image("character.png"),
       title: `${name} — ${cls ? `${cls}, ` : ""}${level} уровень`,
-      description: `${title ? `${title}. ` : ""}${daysWord(days)} в пути в Dayforge`,
+      description: `${title ? `${title}. ` : ""}${daysWord(days)} в пути в Totemly`,
     };
   }
 
@@ -187,7 +187,7 @@ export function buildOgMeta(
     return {
       ...base,
       image: image("invite.png"),
-      title: `${name} зовёт тебя в Dayforge`,
+      title: `${name} зовёт тебя в Totemly`,
       description: INVITE_DESCRIPTION,
     };
   }
@@ -213,7 +213,7 @@ export function escapeHtml(s: string): string {
 /** The tags appended to <head> */
 export function ogHeadHtml(meta: OgMeta): string {
   const tags: [string, string, string][] = [
-    ["property", "og:site_name", "Dayforge"],
+    ["property", "og:site_name", "Totemly"],
     ["property", "og:title", meta.title],
     ["property", "og:description", meta.description],
     ["property", "og:image", meta.image],

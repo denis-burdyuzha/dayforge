@@ -48,7 +48,7 @@ export const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function Sha
           />
         </div>
         <footer className={styles.footer}>
-          <p className={styles.brand}>Dayforge</p>
+          <p className={styles.brand}>Totemly</p>
           <p className={styles.tagline}>Прокачивай себя по-настоящему</p>
         </footer>
       </div>

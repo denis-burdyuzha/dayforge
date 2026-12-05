@@ -46,14 +46,14 @@ export async function renderNodeImage(
   return blob;
 }
 
-/** «dayforge-{name}.png» (or «dayforge-{prefix}-{name}.png»): letters of any alphabet, digits, dashes */
+/** «totemly-{name}.png» (or «totemly-{prefix}-{name}.png»): letters of any alphabet, digits, dashes */
 export function shareFileName(name: string, prefix?: string): string {
   const safe = name
     .trim()
     .replace(/\s+/g, "-")
     .replace(/[^\p{L}\p{N}_-]/gu, "")
     .slice(0, 40);
-  return `dayforge-${prefix ? `${prefix}-` : ""}${safe || "персонаж"}.png`;
+  return `totemly-${prefix ? `${prefix}-` : ""}${safe || "персонаж"}.png`;
 }
 
 export function downloadBlob(blob: Blob, fileName: string): void {

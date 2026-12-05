@@ -60,7 +60,7 @@ export const FoxAvatar: React.FC<FoxAvatarProps> = (props) => {
           viewBox="0 0 200 240"
           xmlns="http://www.w3.org/2000/svg"
           className={styles.svgRoot}
-          aria-label={`Dayforge Explorer Fox Avatar (${requested.name} Lvl ${level})`}
+          aria-label={`Totemly Explorer Fox Avatar (${requested.name} Lvl ${level})`}
           aria-busy="true"
           role="img"
           overflow="visible"
@@ -137,7 +137,7 @@ const FoxAvatarLoaded: React.FC<FoxAvatarLoadedProps> = ({
         viewBox="0 0 200 240"
         xmlns="http://www.w3.org/2000/svg"
         className={styles.svgRoot}
-        aria-label={`Dayforge Explorer Fox Avatar (${tierConfig.name} Lvl ${level})`}
+        aria-label={`Totemly Explorer Fox Avatar (${tierConfig.name} Lvl ${level})`}
         role="img"
         overflow="visible"
       >

@@ -62,11 +62,11 @@ describe("texts", () => {
     const url = challengeUrl("https://dayforge.app", "ABCDEFGHJKMN");
     expect(url).toBe("https://dayforge.app/challenge/ABCDEFGHJKMN");
     expect(challengeShareText("explorer", "skill_hours", "Английский", 7, url)).toBe(
-      "Бросаю тебе вызов в Dayforge 🦊: кто больше часов «Английского» за 7 дней? Принимай 👇 " +
+      "Бросаю тебе вызов в Totemly 🦊: кто больше часов «Английского» за 7 дней? Принимай 👇 " +
         "https://dayforge.app/challenge/ABCDEFGHJKMN",
     );
     expect(challengeShareText(null, "plan_days", null, 3, url)).toMatch(
-      /^Бросаю тебе вызов в Dayforge: /,
+      /^Бросаю тебе вызов в Totemly: /,
     );
   });
 

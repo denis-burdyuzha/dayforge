@@ -53,7 +53,7 @@ export function dayStartToBedtime(
 export function dayStartExplanation(choice: BedtimeChoice): string {
   const border = bedtimeToDayStart(choice);
   if (choice === "before-midnight") {
-    return `День для Dayforge заканчивается в ${border} — так поздние дела не потеряются.`;
+    return `День для Totemly заканчивается в ${border} — так поздние дела не потеряются.`;
   }
   // an example moment half an hour… 2.5 hours before the boundary; never before midnight (that is the same day)
   const exampleMinutes = timeToMinutes(border) - 150;

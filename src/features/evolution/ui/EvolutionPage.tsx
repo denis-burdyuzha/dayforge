@@ -9,16 +9,24 @@ import type { Evolution, EvolutionFrame } from "@/entities/evolution/model/evolu
 import { useProfile } from "@/entities/profile/model/useProfile";
 import { publicCharacterRepository } from "@/entities/public-character/api/publicCharacterRepository";
 import { normalizeHandle } from "@/entities/public-character/model/handle";
+import { daysOnTheWay } from "@/features/showcase/model/showcaseStats";
 import { Button } from "@/shared/ui/Button/ui/Button";
 import { LoadingScreen } from "@/shared/ui/LoadingScreen/LoadingScreen";
 
 import styles from "./EvolutionPage.module.scss";
 import { EvolutionReplay } from "./EvolutionReplay";
 
-/** No snapshot yet (the very first day) → the current character as the only frame */
-function currentFrame(level: number, attributes: Record<string, number>): EvolutionFrame {
+/**
+ * No snapshot yet → the current character as the only frame; `day` — the same «N дней в пути» as the showcase /
+ * public page show (not 1: an account can be days old before its first snapshot)
+ */
+function currentFrame(
+  day: number,
+  level: number,
+  attributes: Record<string, number>,
+): EvolutionFrame {
   return {
-    day: 1,
+    day: Math.max(1, day),
     level,
     tier: 1,
     attributes,
@@ -98,6 +106,7 @@ export function MyEvolutionPage() {
           ...query.data,
           frames: [
             currentFrame(
+              daysOnTheWay(character.createdAt),
               character.level,
               Object.fromEntries(attributes.map((a) => [a.code, a.value])),
             ),
@@ -148,7 +157,7 @@ export function PublicEvolutionPage() {
   let frames = query.data.frames;
   if (frames.length === 0) {
     if (!current.data) return <Unavailable onClose={close} failed={current.isError} />;
-    frames = [currentFrame(current.data.level, current.data.attributes)];
+    frames = [currentFrame(current.data.daysInPath, current.data.level, current.data.attributes)];
   }
   return (
     <Shell onClose={close}>

@@ -178,3 +178,43 @@
     color: var(--color-primary);
   }
 }
+
+/* «Приватность» → the public character page */
+.publicBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.handleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.handlePrefix {
+  font-size: var(--font-size-md, 1rem);
+  color: var(--color-text-secondary);
+}
+
+.publicUrl {
+  font-size: var(--font-size-sm);
+  color: var(--color-primary);
+  overflow-wrap: anywhere;
+}
+
+.buttonRow {
+  display: flex;
+  gap: var(--space-2);
+
+  > * {
+    flex: 1;
+  }
+}
+
+.divider {
+  width: 100%;
+  margin: var(--space-2) 0;
+  border: none;
+  border-top: 1px solid var(--color-border);
+}

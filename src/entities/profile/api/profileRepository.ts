@@ -7,14 +7,16 @@ import type { Profile } from "../model/profileTypes";
 const toHHMM = (t: string | null | undefined) => (t ? t.slice(0, 5) : DEFAULT_DAY_START_TIME);
 
 /**
- * profiles of the signed-in user. The client may update only display_name, avatar_url, day_start_time, timezone and share_daily_summary
- * of its own row (column-level grants, see docs/ai-context/security.md).
+ * profiles of the signed-in user. The client may update only display_name, avatar_url, day_start_time, timezone,
+ * share_daily_summary and public_profile of its own row (column-level grants, see docs/ai-context/security.md).
  */
 export const profileRepository = {
   async getProfile(userId: string): Promise<Profile | null> {
     const { data, error } = await supabase
       .from("profiles")
-      .select("id, username, display_name, day_start_time, timezone, share_daily_summary")
+      .select(
+        "id, username, display_name, day_start_time, timezone, share_daily_summary, handle, handle_changed_at, public_profile, og_hash, og_updated_at",
+      )
       .eq("id", userId)
       .maybeSingle();
     if (error && error.code !== "PGRST116") throw new Error(error.message);
@@ -26,6 +28,11 @@ export const profileRepository = {
       dayStartTime: toHHMM(data.day_start_time),
       timezone: data.timezone,
       shareDailySummary: data.share_daily_summary,
+      handle: data.handle,
+      handleChangedAt: data.handle_changed_at,
+      publicProfile: data.public_profile,
+      ogHash: data.og_hash,
+      ogUpdatedAt: data.og_updated_at,
     };
   },
 
@@ -41,6 +48,14 @@ export const profileRepository = {
     const { error } = await supabase
       .from("profiles")
       .update({ share_daily_summary: share })
+      .eq("id", userId);
+    if (error) throw new Error(error.message);
+  },
+
+  async updatePublicProfile(userId: string, isPublic: boolean): Promise<void> {
+    const { error } = await supabase
+      .from("profiles")
+      .update({ public_profile: isPublic })
       .eq("id", userId);
     if (error) throw new Error(error.message);
   },

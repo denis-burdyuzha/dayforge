@@ -37,18 +37,31 @@ beforeAll(async () => {
 
 describe("get_invite_preview", () => {
   it("anon: only the name, class, level and tier (any case, spaces)", async () => {
-    expect(await preview(codeB)).toEqual({ name: "Бета", class: "warrior", level: 1, tier: 1 });
+    expect(await preview(codeB)).toEqual({
+      name: "Бета",
+      class: "warrior",
+      level: 1,
+      tier: 1,
+      og_image_owner: null,
+    });
     expect(await preview(` ${codeB.toLowerCase()} `)).toEqual({
       name: "Бета",
       class: "warrior",
       level: 1,
       tier: 1,
+      og_image_owner: null,
     });
   });
 
   it("level and tier follow the character (tier 3 from level 10)", async () => {
     await db.query("update public.characters set level = 12 where profile_id = $1", [USER_B]);
-    expect(await preview(codeB)).toEqual({ name: "Бета", class: "warrior", level: 12, tier: 3 });
+    expect(await preview(codeB)).toEqual({
+      name: "Бета",
+      class: "warrior",
+      level: 12,
+      tier: 3,
+      og_image_owner: null,
+    });
     await db.query("update public.characters set level = 1 where profile_id = $1", [USER_B]);
   });
 
@@ -58,6 +71,7 @@ describe("get_invite_preview", () => {
       class: "warrior",
       level: 1,
       tier: 1,
+      og_image_owner: null,
     });
   });
 

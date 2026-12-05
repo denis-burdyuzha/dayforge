@@ -22,5 +22,10 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["supabase/functions/**/*.ts", "supabase/tests/**/*.ts", "scripts/**/*.ts"]
+  "include": [
+    "supabase/functions/**/*.ts",
+    "supabase/tests/**/*.ts",
+    "scripts/**/*.ts",
+    "functions/**/*.ts"
+  ]
 }

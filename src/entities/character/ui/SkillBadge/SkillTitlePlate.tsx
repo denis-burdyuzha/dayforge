@@ -8,17 +8,24 @@ export interface SkillTitlePlateProps {
   className?: string | undefined;
   /** long titles wrap instead of an ellipsis (the share image) */
   wrap?: boolean;
+  /** false — the tooltip shows no level / form (someone else's character: not shared) */
+  details?: boolean;
 }
 
 /** Title plate under the avatar: skill icon (20px) in its form ring + «{ранг} · {навык}» */
-export function SkillTitlePlate({ skill, className, wrap = false }: SkillTitlePlateProps) {
+export function SkillTitlePlate({
+  skill,
+  className,
+  wrap = false,
+  details = true,
+}: SkillTitlePlateProps) {
   if (!skill) return null;
   const text = `${skill.rank} · ${skill.name}`;
   return (
     <div
       className={[styles.plate, className ?? ""].filter(Boolean).join(" ")}
       data-testid="skill-title-plate"
-      title={`${text} · ур. ${skill.level} · форма ${skill.form}%`}
+      title={details ? `${text} · ур. ${skill.level} · форма ${skill.form}%` : text}
     >
       <SkillIcon
         name={skill.name}

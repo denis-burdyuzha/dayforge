@@ -47,7 +47,7 @@ anon сохраняет SELECT на справочниках на будущее
 | `get_my_streak()`                                                                            | своя серия (STABLE, без блокировок)                                                                                                                                                                                            |
 | `add_friend_by_code`, `remove_friend`, `regenerate_friend_code`, `get_my_friend_code`        | только свои пары и свой код; лимиты 100 друзей / 20 добавлений в сутки                                                                                                                                                         |
 | `get_friends()`, `get_friend_profile(p_friend_user_id)`                                      | только друзья (`NOT_FRIENDS`); отбирают поля сами — без текстов отчётов, планов и названий квестов; сводка null, если друг её скрыл                                                                                            |
-| `get_invite_preview(p_code)` — **также anon**                                                | только `{ name, class }` владельца кода или null                                                                                                                                                                               |
+| `get_invite_preview(p_code)` — **также anon**                                                | `{ name, class, level, tier, og_image_owner }` или null (с 05.12.2026)                                                                                                                                                         |
 | `get_my_relics()`                                                                            | свои навыки и реликвии (STABLE, без блокировок)                                                                                                                                                                                |
 | `get_my_league()`                                                                            | своя группа текущей недели (лениво распределяет); участники — только имя, класс, уровень, тир, аспект, 7 атрибутов, очки, ранг, серия, `is_me`, `is_friend`                                                                    |
 | `get_my_league_result()`, `mark_league_result_seen(p_week_start)`, `get_my_awards()`         | только свои строки                                                                                                                                                                                                             |
@@ -75,6 +75,35 @@ anon сохраняет SELECT на справочниках на будущее
   → `42501 permission denied for table characters` (уровень остался 1); update атрибутов, insert `xp_transactions`,
   insert `daily_plans`, update `profiles.username` — 42501; update `display_name` — ок; RPC create/delete_quest — ок;
   anon update/select `characters` — 42501, select `attribute_definitions` — ок.
+
+## Публичная страница, og, «Мой путь» (05.12.2026, `public.md`)
+
+**anon может вызывать ровно эти RPC** (всё остальное — REVOKE PUBLIC/anon):
+
+| RPC (anon + authenticated)     | Отдаёт                                                                                                                                                |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `get_public_character(handle)` | 16 полей (`public.md`) или null, если страница скрыта / ника нет                                                                                      |
+| `get_public_evolution(handle)` | `{ name, class, frames }` — кадры без дат и id навыков (день пути, уровень, тир, атрибуты, аспект, реликвии без id/часов, подписи); null, если скрыта |
+| `get_invite_preview(code)`     | `{ name, class, level, tier, og_image_owner }` или null                                                                                               |
+| `get_challenge_invite(token)`  | поля вызова из `challenges.md` + `og_image_owner` или null                                                                                            |
+
+- authenticated: `set_handle`, `suggest_handle`, `set_og_meta(hash)` (только `^[a-f0-9]{8,64}$`, иначе
+  `INVALID_HASH`), `get_my_evolution`. profiles: `GRANT UPDATE (public_profile)` своей строки.
+- Внутренние без GRANT: `_handle_reserved`, `_handle_error`, `_handle_translit`, `_skill_rank`, `_path_first_day`,
+  `_public_relics`, `_public_profile_id`, `_evolution_keyframes`, `_evolution_payload`, `_og_image_owner`.
+- `og_image_owner` — это user id. Он виден anon только тем, кто знает ник публичной страницы, код приглашения
+  или токен вызова, и только когда картинки уже загружены.
+- **Storage, бакет `og`** (public: чтение файла по точному URL без ключа): политики `storage.objects` для
+  authenticated — insert/update только `bucket_id = 'og'`, первая папка = `auth.uid()`, ровно одна папка, имя
+  `character.png` или `invite.png`; select/delete — только своя папка. Для anon политик нет → запись и
+  перечисление бакета запрещены.
+- Известное ограничение: при выключении публичной страницы `character.png` не удаляется — его по-прежнему можно
+  открыть по прямому URL, если знать user id (например, из старого превью приглашения).
+- Middleware Cloudflare Pages ходит только с anon-ключом (заголовок `apikey`) и только в три anon-RPC превью.
+- Проверено: PGlite (`public_character.test.ts`, `og.test.ts`, `invite_preview.test.ts`, `challenges.test.ts`);
+  живая база 05.12.2026 — окно без входа на `/c/tester_sim`: два запроса (`get_public_character`,
+  `get_public_evolution`), набор ключей ответа совпал со списком; приватная страница → оба null; anon list бакета →
+  `[]`, anon upload → `new row violates row-level security policy`; картинки по публичному URL — 200, 1200×630.
 
 ## Вызовы и союзы (04.12.2026, `challenges.md`)
 

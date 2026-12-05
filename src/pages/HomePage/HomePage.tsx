@@ -31,6 +31,8 @@ import { RelicRow } from "@/entities/character/ui/Relic";
 import { SkillCard, SkillTitlePlate } from "@/entities/character/ui/SkillBadge";
 import { StreakBlock } from "@/entities/character/ui/Streak";
 import { AwardsBadge, useMyAwards } from "@/entities/league";
+import { useProfile } from "@/entities/profile/model/useProfile";
+import { OgImagesSync } from "@/features/og/ui/OgImagesSync";
 import { serverNow } from "@/shared/lib/serverClock";
 import { isInUserDay } from "@/shared/lib/userDay";
 import { Badge } from "@/shared/ui/Badge/ui/Badge";
@@ -230,6 +232,7 @@ const HomePage = () => {
   const { data: relicProgress } = useMyRelics(userId);
   const { data: awards } = useMyAwards(Boolean(userId));
   const { data: seals } = useMySeals(Boolean(userId));
+  const { data: profile } = useProfile(userId);
   const sealCount = (seals?.duelWin ?? 0) + (seals?.alliance ?? 0);
 
   if (isLoading) {
@@ -296,6 +299,16 @@ const HomePage = () => {
 
   return (
     <div className={styles.page}>
+      {userId && (
+        <OgImagesSync
+          userId={userId}
+          profile={profile}
+          character={character}
+          attributes={attributes}
+          characterSkills={characterSkills}
+          relicProgress={relicProgress}
+        />
+      )}
       {streak?.brokenRecently && streak.brokenOn && <WelcomeBackCard brokenOn={streak.brokenOn} />}
 
       {/* ══════════════════════════════════════════════════════════

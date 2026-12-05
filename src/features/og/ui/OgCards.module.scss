@@ -1,0 +1,113 @@
+/* Off screen while it is drawn; the render resets the position (see shareImage.ts) */
+.card {
+  position: fixed;
+  left: -14000px;
+  top: 0;
+  width: 1200px;
+  height: 630px;
+  overflow: hidden;
+  pointer-events: none;
+  font-family: var(--font-family);
+}
+
+.preview {
+  position: relative;
+  left: 0;
+}
+
+/* 600×315 layout ×2 */
+.stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 600px;
+  height: 315px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 28px 18px 14px;
+  box-sizing: border-box;
+  transform: scale(2);
+  transform-origin: 0 0;
+  color: #ffffff;
+}
+
+.hero {
+  flex: 0 0 270px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.side {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+
+.name {
+  margin: 0;
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgb(255 255 255 / 80%);
+}
+
+.title {
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+.relics {
+  display: flex;
+  gap: 6px;
+}
+
+.benefits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: rgb(255 255 255 / 80%);
+
+  /* one line each: the foreignObject wraps a hair earlier than the page — a near-full line broke in two */
+  li {
+    white-space: nowrap;
+  }
+
+  li::before {
+    content: "✦ ";
+    color: rgb(255 255 255 / 55%);
+  }
+}
+
+.brand {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 70%);
+  text-align: right;
+}

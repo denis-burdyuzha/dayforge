@@ -6,6 +6,7 @@ import { ChallengeInvitePage } from "@/features/challenges/ui/ChallengeInvitePag
 import { ChallengeScreen } from "@/features/challenges/ui/ChallengeScreen";
 import { DailyPlanPage } from "@/features/daily-plan/ui/DailyPlanPage";
 import { DailyReportPage } from "@/features/daily-report/ui/DailyReportPage";
+import { MyEvolutionPage, PublicEvolutionPage } from "@/features/evolution/ui/EvolutionPage";
 import { FriendProfilePage } from "@/features/friends/ui/FriendProfilePage";
 import { OnboardingPage } from "@/features/onboarding/ui/OnboardingPage";
 import { ShowcasePage } from "@/features/showcase/ui/ShowcasePage";
@@ -16,6 +17,8 @@ import { InvitePage } from "@/pages/InvitePage/InvitePage";
 import { LandingPage } from "@/pages/LandingPage/LandingPage";
 import { LeaguePage } from "@/pages/LeaguePage/LeaguePage";
 import { LoginPage } from "@/pages/LoginPage/LoginPage";
+import { OgPreviewPage } from "@/pages/OgPreviewPage/OgPreviewPage";
+import { PublicCharacterPage } from "@/pages/PublicCharacterPage/PublicCharacterPage";
 import { SettingsPage } from "@/pages/SettingsPage/SettingsPage";
 import { WeekReviewDetailPage, WeekReviewsPage } from "@/pages/WeekReviewsPage/WeekReviewsPage";
 
@@ -28,6 +31,11 @@ export const appRouter = createBrowserRouter([
   {
     path: "/dev/avatar",
     element: <AvatarPlaygroundPage />,
+  },
+  // Dev-only: the og images (1200×630) on any class / name
+  {
+    path: "/dev/og",
+    element: <OgPreviewPage />,
   },
   // Guest accessible routes
   {
@@ -52,6 +60,16 @@ export const appRouter = createBrowserRouter([
     path: "/invite/:code",
     element: <InvitePage />,
   },
+  // Public character page: works signed in and out; private / unknown → «скрыт или не найден»
+  {
+    path: "/c/:handle",
+    element: <PublicCharacterPage />,
+  },
+  // «Мой путь» of a public character (same access as /c/:handle)
+  {
+    path: "/c/:handle/path",
+    element: <PublicEvolutionPage />,
+  },
   // Challenge link: public, works signed in and out (see ChallengeInvitePage)
   {
     path: "/challenge/:token",
@@ -71,6 +89,10 @@ export const appRouter = createBrowserRouter([
       {
         path: "showcase",
         element: <ShowcasePage />,
+      },
+      {
+        path: "path",
+        element: <MyEvolutionPage />,
       },
       {
         element: <AppShell />,

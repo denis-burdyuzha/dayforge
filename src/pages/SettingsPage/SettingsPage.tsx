@@ -26,13 +26,13 @@ interface SectionContext {
  */
 const SECTIONS: ReadonlyArray<{ id: string; render: (ctx: SectionContext) => ReactNode }> = [
   { id: "character", render: ({ userId }) => <CharacterSection userId={userId} /> },
-  { id: "account", render: ({ email }) => <AccountSection email={email} /> },
-  { id: "day", render: ({ userId, profile }) => <DaySection userId={userId} profile={profile} /> },
   {
     id: "privacy",
     render: ({ userId, profile }) => <PrivacySection userId={userId} profile={profile} />,
   },
-  { id: "history", render: () => <HistorySection /> },
+  { id: "day", render: ({ userId, profile }) => <DaySection userId={userId} profile={profile} /> },
+  { id: "history", render: ({ userId }) => <HistorySection userId={userId} /> },
+  { id: "account", render: ({ email }) => <AccountSection email={email} /> },
 ];
 
 export function SettingsPage() {

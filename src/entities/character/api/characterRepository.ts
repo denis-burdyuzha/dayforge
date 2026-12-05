@@ -99,15 +99,17 @@ export const characterRepository = {
   },
 
   /**
-   * Returns recent XP transactions for a character with linked report event details.
+   * One page of XP transactions of a character (newest first) with the linked report event details:
+   * `limit` rows starting at `offset`. RLS: only the owner's rows.
    */
-  async getRecentXpEvents(characterId: string, limit = 20): Promise<XpEvent[]> {
+  async getXpEventsPage(characterId: string, offset: number, limit: number): Promise<XpEvent[]> {
     const { data, error } = await supabase
       .from("xp_transactions")
       .select("id, amount, reason, created_at, report_events(type, description)")
       .eq("character_id", characterId)
       .order("created_at", { ascending: false })
-      .limit(limit);
+      .order("id", { ascending: false })
+      .range(offset, offset + limit - 1);
 
     if (error) {
       throw new Error(error.message);

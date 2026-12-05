@@ -6,12 +6,11 @@ import { useUserToday } from "@/entities/profile/model/useProfile";
 import { characterRepository } from "../api/characterRepository";
 import type { CharacterSkill } from "../model/characterSkillTypes";
 import { enrichSkillWithStats } from "../model/characterSkillTypes";
-import type { CharacterAttribute, DailyState, XpEvent } from "./characterTypes";
+import type { CharacterAttribute, DailyState } from "./characterTypes";
 import { useCharacter } from "./useCharacter";
 
 // stable «no data» values: a fresh [] per render would break every memo downstream (the avatar redraws)
 const NO_ATTRIBUTES: CharacterAttribute[] = [];
-const NO_XP_EVENTS: XpEvent[] = [];
 const NO_SKILLS: CharacterSkill[] = [];
 
 /**
@@ -39,16 +38,6 @@ export function useCharacterData(userId: string | undefined) {
   });
 
   /**
-   * XP transactions — surfaced in "Recent Events" / "Today's Growth" sections.
-   */
-  const xpEventsQuery = useQuery<XpEvent[]>({
-    queryKey: ["character", characterId, "xp-events"],
-    queryFn: () => characterRepository.getRecentXpEvents(characterId!, 20),
-    enabled: Boolean(characterId),
-    staleTime: 30_000,
-  });
-
-  /**
    * User-defined skills from character_skills table.
    * Enriched with computed level, formPercentage, formMultiplier.
    */
@@ -62,17 +51,10 @@ export function useCharacterData(userId: string | undefined) {
   const isLoading =
     characterQuery.isLoading ||
     (Boolean(characterId) &&
-      (attributesQuery.isLoading ||
-        stateQuery.isLoading ||
-        xpEventsQuery.isLoading ||
-        characterSkillsQuery.isLoading));
+      (attributesQuery.isLoading || stateQuery.isLoading || characterSkillsQuery.isLoading));
 
   const error =
-    characterQuery.error ??
-    attributesQuery.error ??
-    stateQuery.error ??
-    xpEventsQuery.error ??
-    characterSkillsQuery.error;
+    characterQuery.error ?? attributesQuery.error ?? stateQuery.error ?? characterSkillsQuery.error;
 
   // the same array while the query data is the same (memoised avatar params depend on it)
   const characterSkills = useMemo(
@@ -84,7 +66,6 @@ export function useCharacterData(userId: string | undefined) {
     character: characterQuery.data ?? null,
     attributes: attributesQuery.data ?? NO_ATTRIBUTES,
     todayState: stateQuery.data ?? null,
-    xpEvents: xpEventsQuery.data ?? NO_XP_EVENTS,
     /** User-defined skills with computed level + form stats */
     characterSkills,
     /** the user's day (by the profile's day boundary) */

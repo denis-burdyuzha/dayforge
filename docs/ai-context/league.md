@@ -68,8 +68,8 @@ result, old_division, new_division, award_place }` или null; `mark_league_res
 
 ## Клиент
 
-- Вкладка «Лига» (`/app/league`, lucide Trophy) с переключателем «Лига | Друзья» (`?section=friends`; старый
-  `/app/friends` редиректит туда). `pages/LeaguePage` собирает `features/league` (LeagueSection) и
+- Вкладка «Соперники» (`/app/rivals`, lucide Swords; с 05.12.2026, раньше «Лига» `/app/league`) с переключателем
+  «Лига | Вызовы | Друзья» (`?section=`; старые `/app/league`, `/app/friends` редиректят). `pages/RivalsPage` собирает `features/league` (LeagueSection) и
   `features/friends` (FriendsPage без изменений).
 - `entities/league`: типы и маппинг, `leagueRepository`, запросы, `DivisionBadge` (5 цветов; мифический — цвет
   аспекта игрока с переливом), `AwardsBadge` («🏆 ×N» на главной рядом с реликвиями и в профиле друга).

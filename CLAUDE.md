@@ -97,7 +97,7 @@ solution-style с `"files": []`). Все прошлые отчёты «tsc ✅ 0
 союзы друзей и печати (04.12.2026, `challenges.md`, `features/challenges`); итоги — в очереди `WeeklyGates`.
 Социальный слой (28.11.2026, `social.md`): имя с бан-листом, серия с недельной заморозкой, друзья по коду/ссылке
 `/invite/:code`; данные друзей — только RPC, отбирающие поля (`features/friends`).
-Реликвии и витрина `/app/showcase` (28.11.2026, `relics-and-showcase.md`); отчёт/отметки — сегодня и вчера.
+Реликвии и витрина (`relics-and-showcase.md`), отчёт/отметки — сегодня и вчера; ник, `/c/:handle`, og, «Мой путь» — `public.md`.
 AI-разбор отчёта и AI-план дня (26.11.2026). Следующий шаг — экспорт плана во внешние календари через фид-подписку.
 Supabase CLI: Docker не запускать; `db push --remote`, типы — `gen types --linked`; телефон — `phone-testing.md`.
 
@@ -140,7 +140,7 @@ Supabase CLI: Docker не запускать; `db push --remote`, типы — `
 - [social.md](docs/ai-context/social.md) — имя, серия, друзья, приглашение; [challenges.md](docs/ai-context/challenges.md) — вызовы и союзы.
 - [relics-and-showcase.md](docs/ai-context/relics-and-showcase.md) — реликвии, даты отчёта, витрина и картинка.
 - [league.md](docs/ai-context/league.md) — лига и обзор; [simulator.md](docs/ai-context/simulator.md) — боты (перед бетой `sim:disable`).
-- [security.md](docs/ai-context/security.md) — доступ к данным: что клиент может, RPC записи, проверки.
+- [security.md](docs/ai-context/security.md) — доступ к данным; [public.md](docs/ai-context/public.md) — ник, публичная страница, og, «Мой путь»; [deploy.md](docs/ai-context/deploy.md) — Cloudflare Pages.
 - [progress.md](docs/ai-context/progress.md) — что сделано, текущий статус, открытые задачи, расхождения, результат сборки.
 
 ## Инструкция себе

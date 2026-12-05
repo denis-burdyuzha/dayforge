@@ -1,4 +1,4 @@
-# Архитектура (по коду, состояние на 04.12.2026)
+# Архитектура (по коду, состояние на 05.12.2026)
 
 Всё ниже проверено чтением кода. Аватар — отдельно в `avatar-system.md`.
 
@@ -24,7 +24,10 @@
 - `/auth/callback` — завершение OAuth + досабмит онбординга из `localStorage["dayforge:onboarding:draft"]`.
 - `/invite/:code` — публичная, вне Guest/Protected (приглашение в друзья, см. `social.md`).
 - `/challenge/:token` — публичная, вне Guest/Protected (вызов по ссылке, см. `challenges.md`).
-- ProtectedLayout без AppShell: `/app/showcase` — полноэкранная витрина персонажа (`relics-and-showcase.md`).
+- `/c/:handle` — публичная страница персонажа, `/c/:handle/path` — его «Мой путь» (вне Guest/Protected, `public.md`).
+- `/dev/og` — dev-превью og-карточек и `og-default.png` (без защиты, как `/dev/avatar`).
+- ProtectedLayout без AppShell: `/app/showcase` — полноэкранная витрина персонажа (`relics-and-showcase.md`),
+  `/app/path` — «Мой путь», повтор эволюции из снимков (`public.md`).
 - ProtectedLayout → AppShell: `/app` (HomePage), `/app/plan` (`?date=`), `/app/calendar` (`?date=&view=day|week`),
   `/app/report`, `/app/league` (`?section=friends` — «Друзья», `?section=challenges` — «Вызовы»), `/app/friends` →
   редирект на `/app/league?section=friends`, `/app/friends/:userId`, `/app/challenges/:id`, `/app/alliances/:id`, `/app/settings`, `/app/settings/reviews`,
@@ -196,7 +199,7 @@ GuestLayout: ready на `/`, `/login`, `/onboarding` → `/app`; needs-onboardin
 заполнение в миграции — CURRENT_DATE (UTC) для всех персонажей. Повторное начисление в тот же день обновляет строку.
 `apply_day_plan` и `create_skill` снимок не пишут — XP не меняется, `skills_count`
 обновится при следующем начислении. Чтение: `characterRepository.getCharacterSnapshots(characterId)` (по возрастанию
-даты, `model/characterSnapshotTypes.ts`); UI пока нет. RLS: владелец читает свои, писать клиентам нельзя.
+даты, `model/characterSnapshotTypes.ts`); UI — «Мой путь» (кадры строит `_evolution_keyframes`, `public.md`). RLS: владелец читает свои, писать клиентам нельзя.
 
 ## RLS и права (`20261128120000_lock_game_data.sql`, 27.11.2026)
 
@@ -221,6 +224,9 @@ RLS включён на всех таблицах. Клиент только ч�
 
 ## Инфраструктура
 
+- Хостинг: Cloudflare Pages (`deploy.md`): сборка `npm run build` → `dist`, SPA-фолбэк Pages; `functions/_middleware.ts`
+  — og-теги для `/c/:handle`, `/invite/:code`, `/challenge/:token` (логика `functions/_shared/ogMeta.ts`, тест там же,
+  тип-проверка — `tsconfig.supabase.json`). Картинки превью — Supabase Storage, бакет `og`.
 - CI: `.github/workflows/ci.yml` (typecheck, lint, test, build на push main/develop) — по словам владельца отключён
   в GitHub (падал без тестов); файл в репозитории остался.
 - Тесты (vitest): attributeFx, аватар, клиентские модели отчёта и плана, раскладка таймлайна; SQL — на PGlite

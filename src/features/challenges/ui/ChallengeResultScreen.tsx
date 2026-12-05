@@ -168,10 +168,10 @@ function ChallengeBody({ c, me, soft }: { c: Challenge; me: ChallengePlayer | nu
         {...soft(0.3)}
       >
         {c.result === "win"
-          ? "Победа! Ты был сильнее"
+          ? "Победа за тобой!"
           : c.result === "draw"
             ? "Ничья! Силы равны"
-            : `${opponentName} был сильнее на этот раз`}
+            : `На этот раз сильнее — ${opponentName}`}
       </motion.p>
       <motion.p className={styles.resultSoft} {...soft(0.4)}>
         {conditionText(c.metric, c.skill, c.durationDays)}

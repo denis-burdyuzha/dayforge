@@ -30,7 +30,7 @@ import styles from "./Challenges.module.scss";
 const MEMBER_STATUS: Record<string, string> = {
   invited: "ждём ответа",
   joined: "в союзе",
-  declined: "отказался",
+  declined: "не присоединится",
 };
 
 function statusText(a: Alliance, today: string): string {
@@ -135,7 +135,7 @@ export function AllianceScreen() {
                   {m.isMe ? " (ты)" : ""}
                 </span>
                 <span className={styles.optionHint}>
-                  {m.isCreator ? "собрал союз · " : ""}
+                  {m.isCreator ? "создатель союза · " : ""}
                   {m.status === "invited" && a.status === "active" && m.joinDaysLeft > 0
                     ? lateJoinLabel(m.joinDaysLeft)
                     : MEMBER_STATUS[m.status]}
@@ -177,7 +177,7 @@ export function AllianceScreen() {
             onClick={() =>
               void run(
                 () => challengeRepository.leaveAlliance(a.id),
-                a.isCreator ? "Союз распущен" : "Ты вышел из союза",
+                a.isCreator ? "Союз распущен" : "Ты больше не в союзе",
               )
             }
             data-testid="alliance-leave"

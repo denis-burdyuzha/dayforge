@@ -17,7 +17,7 @@ export const DIVISIONS: Record<DivisionId, DivisionInfo> = {
   5: { id: 5, name: "Мифический", color: null },
 };
 
-/** «Мифический» → «в Мифический», «Бронза» → «в Бронзу» … (the result screen: «Ты поднялся в …») */
+/** «Мифический» → «в Мифический», «Бронза» → «в Бронзу» … (the result screen: «Ты поднимаешься в …») */
 export const DIVISION_ACCUSATIVE: Record<DivisionId, string> = {
   1: "Бронзу",
   2: "Серебро",

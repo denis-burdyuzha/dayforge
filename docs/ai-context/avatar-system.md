@@ -342,6 +342,9 @@ diff).
   (`tierHalfwaySteps`: тир 2 ≥ 6, тир 3 ≥ 15, тир 4 ≥ 27, тир 5 ≥ 50 и ≥ 75): rim +0.1 (толщина +0.3), +2 частицы,
   аура ×1.15. Лиса — то же правило (`getFoxFxConfig`, `getFoxTierConfigForLevel`). `BEAR/LION/DEER_FX_MATRIX` =
   значения `WOLF_FX_MATRIX`. У оленя пока нет L4–L5 → на уровнях 20+ показывается L3.
+- Русские названия форм для «Моего пути» — `formName(classId, tier)` (`entities/evolution/model/evolution.ts`):
+  Детёныш / Молодой / Взрослый / Встаёт / Высшая форма, у лисы 5-я — «Кицунэ». В `tierNames` реестра — английские
+  мифы (не показываются).
 - Реестр `creatures/creatureRegistry.ts`: classId → `{ animal, label, tierAssets, fxMatrix, tierNames }`;
   `ModularAvatar`: explorer → лиса, остальное → реестр. Добавление зверя — `adding-creature.md`.
 - **Ленивая загрузка (27.11.2026):** полигоны каждого (класс, тир) — отдельный чанк; лиса так же
